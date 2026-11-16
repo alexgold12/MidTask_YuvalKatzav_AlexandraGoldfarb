@@ -4,32 +4,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>הפרויקט שלנו</title>
+    <meta name="description" content="יחידת למידה אינטראקטיבית למאמני כלבי נחייה בתחילת דרכם — הגדרת מטרה ברורה למפגש יומי ותיעוד עובדתי ואפקטיבי.">
+    <title>מגדירים מטרה לאימון יומי — המרכז הישראלי לכלבי נחייה</title>
 
-    <!-- CSS -->
+    <!-- Google Fonts: Rubik (כותרות) + Assistant (טקסט רץ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 RTL מקומי -->
     <link href="styles/bootstrap.rtl.min.css" rel="stylesheet" />
+
+    <!-- קובץ עיצוב ראשי של הפרויקט -->
     <link href="styles/ourStyle.css" rel="stylesheet" />
 
-    <!-- JS -->
-    <script src="js/bootstrap.bundle.min.js"></script>
-    <script src="js/main.js"></script>
-
+    <!-- Bootstrap 5 JS מקומי -->
+    <script src="js/bootstrap.bundle.min.js" defer></script>
+    <!-- סקריפט ראשי של הפרויקט -->
+    <script src="js/main.js" defer></script>
 </head>
 
 <body>
-    <header>
-        <h1>הפרויקט שלנו</h1>
+    <!-- קישור דילוג נגיש לתוכן המרכזי (WCAG 2.1 AA) -->
+    <a href="#main-content" class="skip-link">דילוג לתוכן המרכזי</a>
+
+    <!-- סרגל ניווט עליון דביק ומד התקדמות -->
+    <header id="site-header" class="site-header sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white" aria-label="תפריט ניווט ראשי">
+            <div class="container">
+                <!-- לוגו הארגון מימין (RTL) -->
+                <a class="navbar-brand d-flex align-items-center" href="#section-hero">
+                    <img src="assets/images/projectLogo.png" alt="לוגו המרכז הישראלי לכלבי נחייה" class="site-logo" height="44">
+                </a>
+
+                <!-- כפתור המבורגר למובייל -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMainContent" 
+                        aria-controls="navbarMainContent" aria-expanded="false" aria-label="פתיחת תפריט הניווט">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- קישורי התפריט משמאל (RTL: ms-auto) -->
+                <div class="collapse navbar-collapse" id="navbarMainContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-1 align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="#section-hero">פתיחה</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#section-milo-card">מבוא וכרטיס אימון</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#section-focus">בוחרים מיקוד</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#section-documentation">מתעדים מה שחשוב</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#section-assessment">תרגול והערכה</a>
+                        </li>
+                        <!-- קישור לסיכום מוסתר כברירת מחדל ויוצג רק לאחר הצלחה בטופס -->
+                        <li class="nav-item d-none" id="nav-item-summary">
+                            <a class="nav-link" href="#section-summary">סיכום היחידה</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- מד התקדמות אופקי בתחתית הסרגל הדביק -->
+        <div class="header-progress-container" aria-hidden="true">
+            <div id="scroll-progress" class="header-progress-bar" role="progressbar" 
+                 aria-label="התקדמות ביחידת הלמידה" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+        </div>
     </header>
 
-    <main>
-        <!-- תוכן האתר יתווסף כאן בהמשך -->
+    <!-- תוכן ראשי -->
+    <main id="main-content">
+        <!-- מקטעים עתידיים שיפותחו בשלבים הבאים -->
+        <section id="section-hero" class="section-placeholder" aria-label="פתיחה"></section>
+        <section id="section-milo-card" class="section-placeholder" aria-label="מבוא וכרטיס אימון"></section>
+        <section id="section-focus" class="section-placeholder" aria-label="בוחרים מיקוד"></section>
+        <section id="section-documentation" class="section-placeholder" aria-label="מתעדים מה שחשוב"></section>
+        <section id="section-assessment" class="section-placeholder" aria-label="תרגול והערכה"></section>
+        <section id="section-summary" class="section-placeholder d-none" aria-label="סיכום היחידה"></section>
     </main>
 
-    <footer>
-        <!-- זכויות יוצרים ומידע נוסף -->
+    <!-- תחתית העמוד (תתווסף בשלב 8) -->
+    <footer id="site-footer">
     </footer>
-
-
 </body>
 
 </html>
