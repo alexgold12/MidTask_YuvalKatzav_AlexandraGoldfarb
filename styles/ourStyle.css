@@ -684,364 +684,141 @@ p {
    10. חלק 4: מתעדים מה שחשוב (שלב 3)
    -------------------------------------------------------------------------- */
 .documentation-section {
+  background-color: var(--igdcb-bg);
+}
+
+.doc-example-card,
+.doc-breakdown-card {
   background-color: var(--igdcb-surface);
+  border: 1px solid var(--igdcb-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
-.useful-doc-card {
-  border-top: 4px solid var(--color-success);
+.doc-divider {
+  height: 1px;
+  background-color: var(--igdcb-border);
+  width: 100%;
 }
 
-.useful-doc-quote {
-  background-color: var(--color-success-bg);
-  border-right: 4px solid var(--color-success);
-  font-size: 1.125rem;
-  line-height: 1.85;
-  color: var(--igdcb-text);
+.doc-quote-clean {
   margin: 0;
+  line-height: 1.8;
+  color: var(--igdcb-text);
+  font-size: 1.125rem;
 }
 
-/* מרקורים בטקסט */
-.doc-mark {
-  padding: 0.15rem 0.35rem;
-  border-radius: var(--radius-sm);
-  display: inline;
-  font-weight: 600;
+.doc-component-row {
+  border-bottom: 1px solid var(--igdcb-border);
+}
+
+.component-num-title {
+  letter-spacing: -0.01em;
+}
+
+.component-subtext {
+  color: #64748B;
+  line-height: 1.4;
+}
+
+.component-body {
+  color: var(--igdcb-text);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+/* בדיקת ידע קצרה: תיעוד עובדתי ואפקטיבי */
+.doc-knowledge-check-block {
+  border-top: 1px solid var(--igdcb-border);
+  padding-top: 2rem;
+}
+
+.doc-general-sample-box {
+  background-color: #F1F5F9;
+  border-radius: var(--radius-md);
+  min-height: 100px;
+}
+
+.doc-check-actions {
+  max-width: 280px;
+}
+
+.doc-check-btn {
+  background-color: var(--igdcb-surface);
+  border: 2px solid var(--igdcb-border);
+  border-radius: var(--radius-pill);
+  color: var(--igdcb-navy);
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 0.6rem 1.5rem;
+  min-height: 48px;
+  min-width: 90px;
+  transition: all 0.2s ease-in-out;
   cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
 }
 
-.doc-mark:focus-visible {
+.doc-check-btn:hover {
+  border-color: var(--igdcb-teal-dark);
+  background-color: #F8FAFC;
+  transform: translateY(-1px);
+}
+
+.doc-check-btn:focus-visible {
   outline: 3px solid var(--igdcb-orange) !important;
   outline-offset: 2px !important;
 }
 
-.doc-mark-context {
-  background-color: var(--mark-context-bg);
-  color: var(--mark-context-text);
-  border-bottom: 2px solid #93C5FD;
-}
-
-.doc-mark-behavior {
-  background-color: var(--mark-behavior-bg);
-  color: var(--mark-behavior-text);
-  border-bottom: 2px solid #FCD34D;
-}
-
-.doc-mark-intervention {
-  background-color: var(--mark-intervention-bg);
-  color: var(--mark-intervention-text);
-  border-bottom: 2px solid #F472B6;
-}
-
-.doc-mark-conclusion {
-  background-color: var(--mark-conclusion-bg);
-  color: var(--mark-conclusion-text);
-  border-bottom: 2px solid #6EE7B7;
-}
-
-/* מצב הדגשה אינטראקטיבי */
-.doc-mark.is-active-cat {
-  outline: 2.5px solid currentColor;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
-}
-
-.doc-mark.is-dimmed {
-  opacity: 0.45;
-  filter: grayscale(40%);
-}
-
-.doc-quote-explanation {
-  background-color: #F8FAFC;
-  border: 1px solid var(--igdcb-border);
-}
-
-/* פאנל מקרא */
-.legend-panel {
-  background-color: #F8FAFC;
-  border: 1px solid var(--igdcb-border);
-}
-
-.legend-item-btn {
-  background-color: var(--igdcb-surface);
-  border: 1px solid var(--igdcb-border);
-  border-radius: var(--radius-md);
-  transition: all 0.2s ease;
-  min-height: 48px;
-}
-
-.legend-item-btn:hover {
-  border-color: var(--igdcb-navy);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-subtle);
-}
-
-.legend-item-btn.is-active,
-.legend-item-btn[aria-pressed="true"] {
+.doc-check-btn.is-selected,
+.doc-check-btn[aria-pressed="true"] {
   background-color: var(--igdcb-teal-soft);
   border-color: var(--igdcb-navy);
-  box-shadow: 0 2px 8px rgba(27, 54, 93, 0.18);
-  font-weight: 700;
-}
-
-.legend-color-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: inline-block;
-}
-
-.legend-dot-context {
-  background-color: var(--mark-context-text);
-  border: 2px solid #93C5FD;
-}
-
-.legend-dot-behavior {
-  background-color: var(--mark-behavior-text);
-  border: 2px solid #FCD34D;
-}
-
-.legend-dot-intervention {
-  background-color: var(--mark-intervention-text);
-  border: 2px solid #F472B6;
-}
-
-.legend-dot-conclusion {
-  background-color: var(--mark-conclusion-text);
-  border: 2px solid #6EE7B7;
-}
-
-.legend-item-title {
   color: var(--igdcb-navy);
-  font-size: 0.95rem;
+  box-shadow: 0 0 0 2px rgba(27, 54, 93, 0.2);
 }
 
-.legend-badge-context {
-  background-color: var(--mark-context-bg);
-  color: var(--mark-context-text);
-  border: 1px solid #93C5FD;
+/* חלונית משוב מאוחדת ונגישה */
+.doc-check-feedback-panel {
+  background-color: #E2E8F0;
+  border: 1px solid #CBD5E1;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.legend-badge-behavior {
-  background-color: var(--mark-behavior-bg);
-  color: var(--mark-behavior-text);
-  border: 1px solid #FCD34D;
+.doc-check-feedback-panel.feedback-correct {
+  background-color: #E6F4EA;
+  border: 1px solid #A8DAB5;
+  border-right: 5px solid var(--color-success);
 }
 
-.legend-badge-intervention {
-  background-color: var(--mark-intervention-bg);
-  color: var(--mark-intervention-text);
-  border: 1px solid #F472B6;
+.doc-check-feedback-panel.feedback-correct .doc-feedback-badge {
+  color: #137333;
 }
 
-.legend-badge-conclusion {
-  background-color: var(--mark-conclusion-bg);
-  color: var(--mark-conclusion-text);
-  border: 1px solid #6EE7B7;
+.doc-check-feedback-panel.feedback-incorrect {
+  background-color: #FCE8E6;
+  border: 1px solid #F5B7B1;
+  border-right: 5px solid var(--color-danger);
 }
 
-.fs-7 {
-  font-size: 0.75rem;
+.doc-check-feedback-panel.feedback-incorrect .doc-feedback-badge {
+  color: #C5221F;
 }
 
-/* כרטיס תיעוד כללי */
-.general-doc-card {
-  border-top: 4px solid var(--color-danger);
+.doc-feedback-explanation {
+  line-height: 1.6;
 }
 
-.general-doc-quote {
-  background-color: var(--color-danger-bg);
-  border-right: 4px solid var(--color-danger);
-  margin: 0;
-}
+@media (max-width: 767.98px) {
+  .doc-check-actions {
+    max-width: 100%;
+  }
 
-.doc-not-enough-box {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-right: 4px solid var(--color-danger);
-}
+  .doc-quote-clean {
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
 
-/* --------------------------------------------------------------------------
-   10. חלק 4: מתעדים מה שחשוב (שלב 3)
-   -------------------------------------------------------------------------- */
-.documentation-section {
-  background-color: var(--igdcb-surface);
-}
-
-.useful-doc-card {
-  border-top: 4px solid var(--color-success);
-}
-
-.useful-doc-quote {
-  background-color: var(--color-success-bg);
-  border-right: 4px solid var(--color-success);
-  font-size: 1.125rem;
-  line-height: 1.85;
-  color: var(--igdcb-text);
-  margin: 0;
-}
-
-/* מרקורים בטקסט */
-.doc-mark {
-  padding: 0.15rem 0.35rem;
-  border-radius: var(--radius-sm);
-  display: inline;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.doc-mark:focus-visible {
-  outline: 3px solid var(--igdcb-orange) !important;
-  outline-offset: 2px !important;
-}
-
-.doc-mark-context {
-  background-color: var(--mark-context-bg);
-  color: var(--mark-context-text);
-  border-bottom: 2px solid #93C5FD;
-}
-
-.doc-mark-behavior {
-  background-color: var(--mark-behavior-bg);
-  color: var(--mark-behavior-text);
-  border-bottom: 2px solid #FCD34D;
-}
-
-.doc-mark-intervention {
-  background-color: var(--mark-intervention-bg);
-  color: var(--mark-intervention-text);
-  border-bottom: 2px solid #F472B6;
-}
-
-.doc-mark-conclusion {
-  background-color: var(--mark-conclusion-bg);
-  color: var(--mark-conclusion-text);
-  border-bottom: 2px solid #6EE7B7;
-}
-
-/* מצב הדגשה אינטראקטיבי */
-.doc-mark.is-active-cat {
-  outline: 2.5px solid currentColor;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: translateY(-1px);
-}
-
-.doc-mark.is-dimmed {
-  opacity: 0.45;
-  filter: grayscale(40%);
-}
-
-.doc-quote-explanation {
-  background-color: #F8FAFC;
-  border: 1px solid var(--igdcb-border);
-}
-
-/* פאנל מקרא */
-.legend-panel {
-  background-color: #F8FAFC;
-  border: 1px solid var(--igdcb-border);
-}
-
-.legend-item-btn {
-  background-color: var(--igdcb-surface);
-  border: 1px solid var(--igdcb-border);
-  border-radius: var(--radius-md);
-  transition: all 0.2s ease;
-  min-height: 48px;
-}
-
-.legend-item-btn:hover {
-  border-color: var(--igdcb-navy);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-subtle);
-}
-
-.legend-item-btn.is-active,
-.legend-item-btn[aria-pressed="true"] {
-  background-color: var(--igdcb-teal-soft);
-  border-color: var(--igdcb-navy);
-  box-shadow: 0 2px 8px rgba(27, 54, 93, 0.18);
-  font-weight: 700;
-}
-
-.legend-color-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: inline-block;
-}
-
-.legend-dot-context {
-  background-color: var(--mark-context-text);
-  border: 2px solid #93C5FD;
-}
-
-.legend-dot-behavior {
-  background-color: var(--mark-behavior-text);
-  border: 2px solid #FCD34D;
-}
-
-.legend-dot-intervention {
-  background-color: var(--mark-intervention-text);
-  border: 2px solid #F472B6;
-}
-
-.legend-dot-conclusion {
-  background-color: var(--mark-conclusion-text);
-  border: 2px solid #6EE7B7;
-}
-
-.legend-item-title {
-  color: var(--igdcb-navy);
-  font-size: 0.95rem;
-}
-
-.legend-badge-context {
-  background-color: var(--mark-context-bg);
-  color: var(--mark-context-text);
-  border: 1px solid #93C5FD;
-}
-
-.legend-badge-behavior {
-  background-color: var(--mark-behavior-bg);
-  color: var(--mark-behavior-text);
-  border: 1px solid #FCD34D;
-}
-
-.legend-badge-intervention {
-  background-color: var(--mark-intervention-bg);
-  color: var(--mark-intervention-text);
-  border: 1px solid #F472B6;
-}
-
-.legend-badge-conclusion {
-  background-color: var(--mark-conclusion-bg);
-  color: var(--mark-conclusion-text);
-  border: 1px solid #6EE7B7;
-}
-
-.fs-7 {
-  font-size: 0.75rem;
-}
-
-/* כרטיס תיעוד כללי */
-.general-doc-card {
-  border-top: 4px solid var(--color-danger);
-}
-
-.general-doc-quote {
-  background-color: var(--color-danger-bg);
-  border-right: 4px solid var(--color-danger);
-  margin: 0;
-}
-
-.doc-not-enough-box {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-right: 4px solid var(--color-danger);
+  .component-body {
+    font-size: 1rem;
+    margin-top: 0.25rem;
+  }
 }
