@@ -9,24 +9,40 @@
    -------------------------------------------------------------------------- */
 :root {
   /* פלטת צבעי מותג */
-  --igdcb-navy: #1B365D;          /* צבע ראשי: כותרות, כפתורים מרכזיים, Footer */
-  --igdcb-teal: #38B6C8;          /* צבע מותג משני: קווים ואלמנטים דקורטיביים */
-  --igdcb-teal-dark: #00859B;     /* טורקיז עמוק נגיש (יחס ניגודיות 4.5:1 ומעלה) */
-  --igdcb-teal-soft: #E8F7F9;     /* רקע מודגש רך: Hero, כרטיסים פעילים */
-  --igdcb-orange: #E87722;        /* צבע הדגשה/אקסנט: Focus Ring, התראות רכות, כפתור מעבר לסיכום */
-  --igdcb-bg: #F8FAFC;            /* רקע עמוד ראשי (אפור-שלג בהיר) */
-  --igdcb-surface: #FFFFFF;       /* רקע כרטיסי תוכן ומשטחים לבנים */
-  --igdcb-text: #1E293B;          /* טקסט גוף ראשי (פחם כהה, ניגודיות מעל 12:1) */
-  --igdcb-text-muted: #64748B;    /* טקסט משני/הנחיות */
-  --igdcb-border: #CBD5E1;        /* מסגרות כרטיסים וקווי הפרדה */
+  --igdcb-navy: #1B365D;
+  /* צבע ראשי: כותרות, כפתורים מרכזיים, Footer */
+  --igdcb-teal: #38B6C8;
+  /* צבע מותג משני: קווים ואלמנטים דקורטיביים */
+  --igdcb-teal-dark: #00859B;
+  /* טורקיז עמוק נגיש (יחס ניגודיות 4.5:1 ומעלה) */
+  --igdcb-teal-soft: #E8F7F9;
+  /* רקע מודגש רך: Hero, כרטיסים פעילים */
+  --igdcb-orange: #E87722;
+  /* צבע הדגשה/אקסנט: Focus Ring, התראות רכות, כפתור מעבר לסיכום */
+  --igdcb-bg: #F8FAFC;
+  /* רקע עמוד ראשי (אפור-שלג בהיר) */
+  --igdcb-surface: #FFFFFF;
+  /* רקע כרטיסי תוכן ומשטחים לבנים */
+  --igdcb-text: #1E293B;
+  /* טקסט גוף ראשי (פחם כהה, ניגודיות מעל 12:1) */
+  --igdcb-text-muted: #64748B;
+  /* טקסט משני/הנחיות */
+  --igdcb-border: #CBD5E1;
+  /* מסגרות כרטיסים וקווי הפרדה */
 
   /* צבעי משוב ואינדיקציה */
-  --color-success: #10B981;       /* משוב נכון / הצלחה */
-  --color-success-bg: #ECFDF5;    /* רקע משוב הצלחה */
-  --color-warning: #F59E0B;       /* משוב חלקי / אזהרה */
-  --color-warning-bg: #FEF3C7;    /* רקע משוב אזהרה */
-  --color-danger: #EF4444;        /* משוב שגוי / חסר */
-  --color-danger-bg: #FEF2F2;     /* רקע משוב שגיאה */
+  --color-success: #10B981;
+  /* משוב נכון / הצלחה */
+  --color-success-bg: #ECFDF5;
+  /* רקע משוב הצלחה */
+  --color-warning: #F59E0B;
+  /* משוב חלקי / אזהרה */
+  --color-warning-bg: #FEF3C7;
+  /* רקע משוב אזהרה */
+  --color-danger: #EF4444;
+  /* משוב שגוי / חסר */
+  --color-danger-bg: #FEF2F2;
+  /* רקע משוב שגיאה */
 
   /* צבעי מקרא ומרקור תיעוד (שלב 3) */
   --mark-context-bg: #DBEAFE;
@@ -43,9 +59,12 @@
   --font-body: 'Assistant', sans-serif;
 
   /* מרווחים ורדיוסים */
-  --radius-sm: 0.5rem;    /* 8px */
-  --radius-md: 0.75rem;   /* 12px */
-  --radius-lg: 1rem;      /* 16px */
+  --radius-sm: 0.5rem;
+  /* 8px */
+  --radius-md: 0.75rem;
+  /* 12px */
+  --radius-lg: 1rem;
+  /* 16px */
   --radius-pill: 50rem;
 
   /* צלליות עדינות */
@@ -59,14 +78,18 @@
    -------------------------------------------------------------------------- */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px; /* קיזוז גובה הסרגל הדביק בעת ניווט עוגנים */
+  scroll-padding-top: 80px;
+  /* קיזוז גובה הסרגל הדביק בעת ניווט עוגנים */
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -124,26 +147,34 @@ select:focus-visible,
 /* --------------------------------------------------------------------------
    4. היררכיית טיפוגרפיה
    -------------------------------------------------------------------------- */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   color: var(--igdcb-navy);
   margin-top: 0;
 }
 
 h1 {
-  font-size: 2.25rem; /* 36px */
+  font-size: 2.25rem;
+  /* 36px */
   font-weight: 800;
   line-height: 1.2;
 }
 
 h2 {
-  font-size: 1.75rem; /* 28px */
+  font-size: 1.75rem;
+  /* 28px */
   font-weight: 700;
   line-height: 1.3;
 }
 
 h3 {
-  font-size: 1.3rem; /* 21px */
+  font-size: 1.3rem;
+  /* 21px */
   font-weight: 700;
   line-height: 1.35;
 }
@@ -280,4 +311,371 @@ p {
   width: 0%;
   background-color: var(--igdcb-navy);
   transition: width 0.1s ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   7. חלק 1: עמוד נחיתה ופתיחת היחידה (Hero)
+   -------------------------------------------------------------------------- */
+.hero-section {
+  background-color: var(--igdcb-teal-soft);
+  border-bottom: 1px solid rgba(56, 182, 200, 0.25);
+  position: relative;
+}
+
+.hero-title {
+  color: var(--igdcb-navy);
+  margin-bottom: 1rem;
+}
+
+.hero-desc {
+  color: var(--igdcb-text);
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+
+.btn-cta {
+  background-color: var(--igdcb-navy);
+  color: #FFFFFF;
+  border: 2px solid var(--igdcb-navy);
+  border-radius: var(--radius-pill);
+  padding: 0.75rem 1.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+}
+
+.btn-cta:hover,
+.btn-cta:focus {
+  background-color: #12243e;
+  border-color: #12243e;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.btn-cta:active {
+  transform: translateY(0);
+}
+
+.info-badge {
+  background-color: var(--igdcb-surface);
+  color: var(--igdcb-navy);
+  border: 1px solid var(--igdcb-border);
+  border-radius: var(--radius-pill);
+  padding: 0.65rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-height: 48px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.learning-goals-card {
+  background-color: var(--igdcb-surface);
+  border: 1px solid var(--igdcb-border);
+  border-top: 4px solid var(--igdcb-teal-dark);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-card);
+}
+
+.learning-goals-title {
+  color: var(--igdcb-navy);
+  font-size: 1.35rem;
+}
+
+.learning-goals-list li {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--igdcb-text);
+}
+
+.goal-icon {
+  stroke: var(--color-success);
+}
+
+/* --------------------------------------------------------------------------
+   8. חלק 2: מבוא וכרטיס אימון מילו (שלב 1)
+   -------------------------------------------------------------------------- */
+.milo-section {
+  background-color: var(--igdcb-bg);
+}
+
+.milo-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--igdcb-border);
+  box-shadow: var(--shadow-card);
+}
+
+.milo-header {
+  background-color: var(--igdcb-navy);
+  border-bottom: 3px solid var(--igdcb-teal);
+}
+
+.milo-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #FFFFFF;
+  background-color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.milo-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.milo-type-badge {
+  font-size: 0.95rem;
+  color: var(--igdcb-teal-soft);
+}
+
+.milo-background-box {
+  background-color: #F8FAFC;
+  border: 1px solid var(--igdcb-border);
+  border-right: 4px solid var(--igdcb-teal-dark);
+}
+
+.choice-card {
+  background-color: var(--igdcb-surface);
+  border: 2px solid var(--igdcb-border);
+  border-radius: var(--radius-md);
+  color: var(--igdcb-navy);
+  transition: all 0.2s ease-in-out;
+  cursor: pointer;
+  box-shadow: var(--shadow-subtle);
+  min-height: 90px;
+}
+
+.choice-card:hover {
+  border-color: var(--igdcb-teal-dark);
+  background-color: #F8FAFC;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.choice-card.active,
+.choice-card[aria-pressed="true"] {
+  background-color: var(--igdcb-teal-soft);
+  border-color: var(--igdcb-navy);
+  color: var(--igdcb-navy);
+  box-shadow: 0 0 0 2px rgba(27, 54, 93, 0.2);
+}
+
+.choice-card.active .topic-title,
+.choice-card[aria-pressed="true"] .topic-title {
+  color: var(--igdcb-navy);
+}
+
+.topic-explanation-box {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--igdcb-border);
+  transition: all 0.3s ease;
+}
+
+.topic-explanation-box.is-selected-topic {
+  background-color: var(--color-success-bg);
+  border-right: 5px solid var(--color-success);
+}
+
+.topic-explanation-box.is-secondary-topic {
+  background-color: var(--igdcb-teal-soft);
+  border-right: 5px solid var(--igdcb-teal-dark);
+}
+
+/* --------------------------------------------------------------------------
+   9. חלק 3: בוחרים מיקוד ומנסחים מטרה (שלב 2)
+   -------------------------------------------------------------------------- */
+.focus-section {
+  background-color: var(--igdcb-bg);
+}
+
+.formula-card {
+  border-top: 4px solid var(--igdcb-teal-dark);
+}
+
+.formula-item {
+  background-color: #F8FAFC;
+  border: 1px solid var(--igdcb-border);
+  transition: transform 0.2s ease;
+}
+
+.formula-item:hover {
+  transform: translateY(-2px);
+}
+
+.formula-num-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--igdcb-navy);
+  color: #FFFFFF;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+}
+
+.selected-goal-card {
+  background-color: var(--igdcb-teal-soft);
+  border: 1px solid rgba(56, 182, 200, 0.4);
+}
+
+.goal-quote {
+  background-color: #FFFFFF;
+  border-right: 4px solid var(--igdcb-navy);
+  box-shadow: var(--shadow-subtle);
+}
+
+.breakdown-item {
+  background-color: #FFFFFF;
+  border: 1px solid var(--igdcb-border);
+}
+
+.text-teal-dark {
+  color: var(--igdcb-teal-dark);
+}
+
+.mini-activity-card {
+  border-top: 4px solid var(--igdcb-orange);
+}
+
+.mini-activity-btn {
+  min-height: 110px;
+}
+
+.mini-activity-result-box {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--igdcb-border);
+  transition: all 0.3s ease;
+}
+
+.mini-activity-result-box.result-focused {
+  background-color: var(--color-success-bg);
+  border-right: 5px solid var(--color-success);
+}
+
+.mini-activity-result-box.result-general {
+  background-color: var(--color-warning-bg);
+  border-right: 5px solid var(--color-warning);
+}
+
+.mini-activity-result-box.result-overloaded {
+  background-color: var(--color-danger-bg);
+  border-right: 5px solid var(--color-danger);
+}
+
+/* פריסה מותאמת לכרטיסי ההתנסות (דסקטופ מול מובייל) */
+.mini-activity-col {
+  display: block;
+  /* זרימה טבעית במובייל */
+}
+
+.mini-activity-btn {
+  height: auto;
+  min-height: 80px;
+}
+
+@media (min-width: 768px) {
+  .mini-activity-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mini-activity-btn {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 110px;
+  }
+}
+
+/* אייקון חץ - מוצג אך ורק במובייל */
+.chevron-icon {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .chevron-icon {
+    display: inline-block;
+    transition: transform 250ms ease;
+    color: var(--igdcb-navy);
+    flex-shrink: 0;
+  }
+
+  .choice-card[aria-expanded="true"] .chevron-icon {
+    transform: rotate(180deg);
+  }
+}
+
+/* אקורדיון משוב למובייל עם CSS Grid Animation ו-Visibility */
+.mobile-feedback-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 250ms;
+  visibility: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-feedback-accordion.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 250ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0s;
+}
+
+.mobile-feedback-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.mobile-feedback-card {
+  margin-top: 0.75rem;
+  border: 1px solid var(--igdcb-border);
+  border-radius: var(--radius-md);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-feedback-card.result-focused {
+  background-color: var(--color-success-bg);
+  border-right: 5px solid var(--color-success);
+}
+
+.mobile-feedback-card.result-general {
+  background-color: var(--color-warning-bg);
+  border-right: 5px solid var(--color-warning);
+}
+
+.mobile-feedback-card.result-overloaded {
+  background-color: var(--color-danger-bg);
+  border-right: 5px solid var(--color-danger);
+}
+
+@media (max-width: 767.98px) {
+  #mini-activity-result-panel {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-feedback-accordion {
+    display: none !important;
+  }
+}
+
+/* ביטול אנימציות עבור העדפת הפחתת תנועה (prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-feedback-accordion {
+    transition: none !important;
+  }
+
+  .chevron-icon {
+    transition: none !important;
+  }
 }
