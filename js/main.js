@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroCta();
     initMiloTopics();
     initMiniActivity();
+    initDocumentationMarks();
 });
 
 /**
@@ -309,4 +310,72 @@ function initMiniActivity() {
 
     // מצב התחלתי: הכל סגור ומאופס
     renderState();
+}
+
+
+/**
+ * אינטראקציה של מרקורים ומקרא בפרק התיעוד (שלב 3)
+ * מאפשרת לחיצה על פריט במקרא או על מרקור בטקסט להדגשה הדדית
+ */
+function initDocumentationMarks() {
+    const legendButtons = document.querySelectorAll('.legend-item-btn');
+    const marks = document.querySelectorAll('.doc-mark');
+    if (!legendButtons.length || !marks.length) return;
+
+    let activeCategory = null;
+
+    function applyCategory(category) {
+        // לחיצה על אותה קטגוריה מבטלת את ההדגשה (איפוס למצב רגיל)
+        if (activeCategory === category) {
+            activeCategory = null;
+        } else {
+            activeCategory = category;
+        }
+
+        // עדכון כפתורי המקרא
+        legendButtons.forEach(btn => {
+            const cat = btn.getAttribute('data-legend-cat');
+            const isActive = (cat === activeCategory);
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+
+        // עדכון מרקורים בטקסט
+        marks.forEach(mark => {
+            const cat = mark.getAttribute('data-category');
+            if (!activeCategory) {
+                mark.classList.remove('is-active-cat', 'is-dimmed');
+            } else if (cat === activeCategory) {
+                mark.classList.add('is-active-cat');
+                mark.classList.remove('is-dimmed');
+            } else {
+                mark.classList.remove('is-active-cat');
+                mark.classList.add('is-dimmed');
+            }
+        });
+    }
+
+    // האזנה לכפתורי המקרא
+    legendButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const category = btn.getAttribute('data-legend-cat');
+            applyCategory(category);
+        });
+    });
+
+    // האזנה למרקורים בטקסט (לחיצה או הפעלה במקלדת)
+    marks.forEach(mark => {
+        mark.addEventListener('click', () => {
+            const category = mark.getAttribute('data-category');
+            applyCategory(category);
+        });
+
+        mark.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const category = mark.getAttribute('data-category');
+                applyCategory(category);
+            }
+        });
+    });
 }

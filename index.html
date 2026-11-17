@@ -513,7 +513,122 @@
                 </div>
             </div>
         </section>
-        <section id="section-documentation" class="section-placeholder" aria-label="מתעדים מה שחשוב"></section>
+        <!-- חלק 4: מתעדים מה שחשוב (שלב 3) -->
+        <section id="section-documentation" class="documentation-section section-padding" aria-labelledby="section-doc-title">
+            <div class="container">
+                <!-- כותרת ראשית של שלב 3 ופסקת פתיחה -->
+                <div class="row mb-4">
+                    <div class="col-12 col-lg-10">
+                        <h2 id="section-doc-title" class="section-title mb-3">שלב 3: מתעדים מה שחשוב</h2>
+                        <p class="lead-text mb-0">
+                            בסיום המפגש לא מספיק לכתוב שהאימון היה טוב או לא טוב. תיעוד מועיל מתאר עובדות שקשורות למטרה שנבחרה, כדי שאפשר יהיה להבין מה התרחש ולהחליט מה כדאי לבדוק בהמשך.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- תצוגה 1: דוגמה לתיעוד מועיל ומקרא מרקורים צמוד (מוצגת ראשונה) -->
+                <div class="content-card useful-doc-card mb-4">
+                    <div class="row g-4 align-items-stretch">
+                        <!-- עמודה ימנית (דסקטופ): פסקת התיעוד המועיל עם מרקורים -->
+                        <div class="col-12 col-lg-7 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <span class="badge bg-success text-white py-1 px-2 fs-6">דוגמה לתיעוד מועיל</span>
+                                    <h3 class="h5 fw-bold mb-0 text-navy">איך נראה תיעוד עובדתי ואפקטיבי?</h3>
+                                </div>
+                                <blockquote class="useful-doc-quote p-3 p-md-4 rounded-3 mb-3" aria-label="פסקת תיעוד מועיל לדוגמה">
+                                    “<mark class="doc-mark doc-mark-context" data-category="context" tabindex="0" role="button" aria-label="הקשר: במקטע החדש חלפו ליד מילו שני רוכבי אופניים, בזה אחר זה. לחצו לסינון">במקטע החדש חלפו ליד מילו שני רוכבי אופניים, בזה אחר זה.</mark> <mark class="doc-mark doc-mark-behavior" data-category="behavior" tabindex="0" role="button" aria-label="התנהגות: בפעם הראשונה מילו נעצר. לחצו לסינון">בפעם הראשונה מילו נעצר</mark> <mark class="doc-mark doc-mark-intervention" data-category="intervention" tabindex="0" role="button" aria-label="התערבות: ונדרשה התערבות כדי לחזור להליכה. לחצו לסינון">ונדרשה התערבות כדי לחזור להליכה.</mark> <mark class="doc-mark doc-mark-behavior" data-category="behavior" tabindex="0" role="button" aria-label="התנהגות: בפעם השנייה מילו המשיך במסלול. לחצו לסינון">בפעם השנייה מילו המשיך במסלול</mark> <mark class="doc-mark doc-mark-intervention" data-category="intervention" tabindex="0" role="button" aria-label="התערבות: ללא התערבות. לחצו לסינון">ללא התערבות.</mark> <mark class="doc-mark doc-mark-conclusion" data-category="conclusion" tabindex="0" role="button" aria-label="מסקנה קצרה: במפגש הבא כדאי לבחון שוב את התגובה לגירוי דומה. לחצו לסינון">במפגש הבא כדאי לבחון שוב את התגובה לגירוי דומה.</mark>”
+                                </blockquote>
+                            </div>
+                            <div class="doc-quote-explanation p-3 rounded-2 bg-light border">
+                                <strong class="text-navy d-block mb-1">
+                                    <span aria-hidden="true">💡 </span>הסבר מקצועי:
+                                </strong>
+                                <p class="small text-muted mb-0">
+                                    המידע מתאר תנאים, התנהגות והתערבות, ולכן מאפשר לבחון את המטרה שהוגדרה בתחילת המפגש ולהפיק לקחים להמשך.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- עמודה שמאלית (דסקטופ): מקרא מרקורים צמוד -->
+                        <div class="col-12 col-lg-5">
+                            <div class="legend-panel p-3 p-md-4 rounded-3 h-100">
+                                <h3 class="h6 fw-bold text-navy mb-2">אילו פרטים כדאי שתתעדו?</h3>
+                                <p class="small text-muted mb-3">
+                                    לחצו על פריט במקרא להדגשת המקטעים התואמים בטקסט:
+                                </p>
+                                <div class="d-flex flex-column gap-2" role="group" aria-label="מקרא קטגוריות תיעוד">
+                                    <button type="button" class="btn legend-item-btn d-flex align-items-center justify-content-between p-2 text-start w-100" data-legend-cat="context" aria-pressed="false">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="legend-color-dot legend-dot-context" aria-hidden="true"></span>
+                                            <div>
+                                                <strong class="legend-item-title d-block">ההקשר:</strong>
+                                                <span class="small text-muted">אילו גירויים הופיעו ובאילו תנאים</span>
+                                            </div>
+                                        </div>
+                                        <span class="badge legend-badge-context fs-7">הקשר</span>
+                                    </button>
+
+                                    <button type="button" class="btn legend-item-btn d-flex align-items-center justify-content-between p-2 text-start w-100" data-legend-cat="behavior" aria-pressed="false">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="legend-color-dot legend-dot-behavior" aria-hidden="true"></span>
+                                            <div>
+                                                <strong class="legend-item-title d-block">ההתנהגות:</strong>
+                                                <span class="small text-muted">מה מילו עשה בפועל</span>
+                                            </div>
+                                        </div>
+                                        <span class="badge legend-badge-behavior fs-7">התנהגות</span>
+                                    </button>
+
+                                    <button type="button" class="btn legend-item-btn d-flex align-items-center justify-content-between p-2 text-start w-100" data-legend-cat="intervention" aria-pressed="false">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="legend-color-dot legend-dot-intervention" aria-hidden="true"></span>
+                                            <div>
+                                                <strong class="legend-item-title d-block">התערבות:</strong>
+                                                <span class="small text-muted">האם נדרשה ומתי</span>
+                                            </div>
+                                        </div>
+                                        <span class="badge legend-badge-intervention fs-7">התערבות</span>
+                                    </button>
+
+                                    <button type="button" class="btn legend-item-btn d-flex align-items-center justify-content-between p-2 text-start w-100" data-legend-cat="conclusion" aria-pressed="false">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="legend-color-dot legend-dot-conclusion" aria-hidden="true"></span>
+                                            <div>
+                                                <strong class="legend-item-title d-block">מסקנה קצרה:</strong>
+                                                <span class="small text-muted">מה לבדוק באימון הבא</span>
+                                            </div>
+                                        </div>
+                                        <span class="badge legend-badge-conclusion fs-7">מסקנה</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- תצוגה 2: דוגמה לתיעוד כללי (למה זה לא מספיק?) -->
+                <div class="content-card general-doc-card">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-danger text-white py-1 px-2 fs-6">דוגמה לתיעוד כללי</span>
+                        <h3 class="h5 fw-bold mb-0 text-navy">ניסוח עמום שאינו מסייע להמשך</h3>
+                    </div>
+
+                    <blockquote class="general-doc-quote p-3 p-md-4 rounded-3 mb-3" aria-label="פסקת תיעוד כללי לדוגמה">
+                        <span class="fs-5 fw-bold text-dark">“היה אימון טוב. מילו התנהג יפה והתרגל לסביבה.”</span>
+                    </blockquote>
+
+                    <div class="doc-not-enough-box p-3 rounded-2">
+                        <strong class="text-danger d-block mb-1">
+                            <span aria-hidden="true">⚠️ </span>למה זה לא מספיק?
+                        </strong>
+                        <p class="mb-0 text-dark">
+                            התיאור לא מפרט אילו גירויים הופיעו, כיצד מילו הגיב ואם נדרשה התערבות.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
         <section id="section-assessment" class="section-placeholder" aria-label="תרגול והערכה"></section>
         <section id="section-summary" class="section-placeholder d-none" aria-label="סיכום היחידה"></section>
     </main>
