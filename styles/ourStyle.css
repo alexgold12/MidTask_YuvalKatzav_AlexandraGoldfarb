@@ -1008,4 +1008,43 @@ p {
   box-shadow: var(--shadow-subtle);
 }
 
+/* --------------------------------------------------------------------------
+   13. חלק 7: תחתית העמוד (Footer)
+   -------------------------------------------------------------------------- */
+.site-footer {
+  background-color: var(--igdcb-navy);
+  border-top: 3px solid var(--igdcb-teal);
+  color: #E2E8F0;
+}
+
+.footer-title {
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+.footer-text {
+  color: #CBD5E1;
+  line-height: 1.6;
+}
+
+.footer-disclaimer {
+  color: #94A3B8;
+}
+
+.footer-label {
+  color: var(--igdcb-teal-soft);
+  font-size: 0.95rem;
+}
+
+.footer-bottom-bar {
+  border-top-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.footer-copyright {
+  color: #94A3B8;
+  line-height: 1.5;
+}
+
+
 
