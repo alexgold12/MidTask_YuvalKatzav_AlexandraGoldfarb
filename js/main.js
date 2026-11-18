@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMiloTopics();
     initMiniActivity();
     initDocKnowledgeCheck();
+    initAssessment();
 });
 
 /**
@@ -354,4 +355,341 @@ function initDocKnowledgeCheck() {
             feedbackText.textContent = explanationContent;
         });
     });
+}
+
+/**
+ * טופס תרגול והערכה (שלב 4)
+ * בדיקת שדות חובה, בדיקת שאלות יחידה/מרובה, משובים צמודי שאלות ו-CTA מותנה
+ */
+function initAssessment() {
+    const form = document.getElementById('assessment-form');
+    if (!form) return;
+
+    const nameInput = document.getElementById('learner-name');
+    const dateInput = document.getElementById('meeting-date');
+    const nameError = document.getElementById('learner-name-error');
+    const dateError = document.getElementById('meeting-date-error');
+
+    const q1Fieldset = document.getElementById('q1-fieldset');
+    const q1Error = document.getElementById('q1-error');
+    const q1Feedback = document.getElementById('q1-feedback');
+
+    const q2Fieldset = document.getElementById('q2-fieldset');
+    const q2Error = document.getElementById('q2-error');
+    const q2Feedback = document.getElementById('q2-feedback');
+
+    const validationAlert = document.getElementById('form-validation-alert');
+    const completionCta = document.getElementById('assessment-completion-cta');
+    const goToSummaryBtn = document.getElementById('go-to-summary-btn');
+
+    const summarySection = document.getElementById('section-summary');
+    const summaryLearnerName = document.getElementById('summary-learner-name');
+    const navItemSummary = document.getElementById('nav-item-summary');
+
+    // משתנה מעקב האם ההערכה הושלמה בהצלחה
+    let isAssessmentPassed = false;
+
+    // טקסט המשובים המאושרים לפי המפרט
+    const feedbackTexts = {
+        q1: {
+            correct: 'נכון. המטרה מתארת התנהגות שאפשר לצפות בה ומידע שאפשר לתעד בסיום. היא גם קשורה לנושא שנבחר מתוך תוכנית האימון.',
+            errA: 'זו כוונה כללית, אבל לא ברור איזו התנהגות תעיד שמילו מכיר את הסביבה.',
+            errB: 'הניסוח מתייחס לתחושה כללית שקשה לבחון ישירות. מטרה מועילה מתמקדת במה שאפשר לראות ולתעד.'
+        },
+        q2: {
+            correct: 'מצוין. בחרתם פרטים שמתארים את ההקשר, ההתנהגות וההתערבות שנדרשה.',
+            distractorC: 'ההנאה שלכם אינה מספקת מידע ישיר לבחינת המטרה. התמקדו בעובדות הקשורות להתנהגות מילו בתנאים שנצפו.',
+            partial: 'בחרתם פרטים רלוונטיים, אבל חסר מידע. צריך לדעת מה התרחש בסביבה, כיצד מילו הגיב ואם נדרשה התערבות.'
+        }
+    };
+
+    // ביטול זכאות להשלמת היחידה והסתרת הסיכום וה-CTA
+    function invalidateCompletion() {
+        isAssessmentPassed = false;
+        if (completionCta) {
+            completionCta.classList.add('d-none');
+        }
+        if (summarySection && !summarySection.classList.contains('d-none')) {
+            // ניהול פוקוס: אם הפוקוס נמצא כרגע בתוך הסיכום, מועבר לפקד בטוח בטופס
+            if (summarySection.contains(document.activeElement) || document.activeElement === summarySection) {
+                if (submitBtn) {
+                    submitBtn.focus();
+                } else if (nameInput) {
+                    nameInput.focus();
+                }
+            }
+            summarySection.classList.add('d-none');
+        }
+        if (navItemSummary) {
+            navItemSummary.classList.add('d-none');
+        }
+    }
+
+    const submitBtn = document.getElementById('submit-assessment-btn');
+
+    // טיפול בשינוי שדה שם:
+    // שינוי שם תקף לשם תקף אחר אינו מבטל את ההערכה, אלא מעדכן את הברכה
+    // ריקון השם מבטל את הזכאות
+    if (nameInput) {
+        nameInput.addEventListener('input', () => {
+            const currentName = nameInput.value.trim();
+            if (currentName) {
+                nameInput.classList.remove('is-invalid');
+                if (nameError) nameError.classList.add('d-none');
+                if (summaryLearnerName) {
+                    summaryLearnerName.textContent = currentName;
+                }
+            } else {
+                // שם רוקן לחלוטין - חובה להזין שם, לכן ביטול זכאות
+                invalidateCompletion();
+            }
+            if (validationAlert) validationAlert.classList.add('d-none');
+        });
+    }
+
+    // חישוב והגדרת טווח תאריכים דינמי לפי התאריך המקומי של מכשיר המשתמש
+    if (dateInput) {
+        function formatLocalDate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        const now = new Date();
+        const todayStr = formatLocalDate(now);
+
+        // תאריך מקסימלי: יום לפני התאריך בעוד שנתיים קלנדריות בדיוק
+        const maxDate = new Date(now.getFullYear() + 2, now.getMonth(), now.getDate());
+        maxDate.setDate(maxDate.getDate() - 1);
+        const maxStr = formatLocalDate(maxDate);
+
+        dateInput.min = todayStr;
+        dateInput.max = maxStr;
+
+        // פתיחת בורר לוח השנה בלחיצה על השדה בדפדפנים תומכים
+        dateInput.addEventListener('click', () => {
+            if (typeof dateInput.showPicker === 'function') {
+                try {
+                    dateInput.showPicker();
+                } catch (err) {}
+            }
+        });
+
+        // חסימת הקלדה ישירה במקלדת אך אפשור מקשי ניווט, מחיקה (Backspace/Delete) ו-Tab/Enter
+        dateInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab' || e.key === 'Escape' || e.key === 'Enter') {
+                return;
+            }
+            if (e.key === 'Backspace' || e.key === 'Delete') {
+                dateInput.value = '';
+                invalidateCompletion();
+                return;
+            }
+            // מניעת הקלדת תווים ידנית כדי לעודד שימוש בלוח השנה
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                if (typeof dateInput.showPicker === 'function') {
+                    try {
+                        dateInput.showPicker();
+                    } catch (err) {}
+                }
+            }
+        });
+
+        dateInput.addEventListener('change', () => {
+            // וידוא שהתאריך הנבחר נמצא בטווח המותר אם הוזן בדרך כלשהי
+            if (dateInput.value) {
+                if (dateInput.value < dateInput.min) {
+                    dateInput.value = dateInput.min;
+                } else if (dateInput.value > dateInput.max) {
+                    dateInput.value = dateInput.max;
+                }
+            }
+            if (validationAlert) validationAlert.classList.add('d-none');
+            invalidateCompletion();
+        });
+    }
+
+    // ניקוי משוב ישן של שאלה 1 בעת שינוי בחירה
+    const q1Radios = form.querySelectorAll('input[name="question1"]');
+    q1Radios.forEach(radio => {
+        radio.addEventListener('change', () => {
+            if (q1Error) q1Error.classList.add('d-none');
+            if (q1Feedback) {
+                q1Feedback.classList.add('d-none');
+                q1Feedback.innerHTML = '';
+            }
+            if (validationAlert) validationAlert.classList.add('d-none');
+            invalidateCompletion();
+
+            // עדכון מחלקת is-selected לתוויות
+            q1Radios.forEach(r => {
+                const label = r.closest('.choice-label');
+                if (label) label.classList.toggle('is-selected', r.checked);
+            });
+        });
+    });
+
+    // ניקוי משוב ישן של שאלה 2 בעת שינוי בחירה
+    const q2Checkboxes = form.querySelectorAll('input[name="question2"]');
+    q2Checkboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+            if (q2Error) q2Error.classList.add('d-none');
+            if (q2Feedback) {
+                q2Feedback.classList.add('d-none');
+                q2Feedback.innerHTML = '';
+            }
+            if (validationAlert) validationAlert.classList.add('d-none');
+            invalidateCompletion();
+
+            // עדכון מחלקת is-selected לתווית
+            const label = cb.closest('.choice-label');
+            if (label) label.classList.toggle('is-selected', cb.checked);
+        });
+    });
+
+    // טיפול בהגשת הטופס
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        let hasValidationErrors = false;
+
+        // 1. ולידציה לשם (שדה חובה)
+        const nameVal = nameInput ? nameInput.value.trim() : '';
+        if (!nameVal) {
+            hasValidationErrors = true;
+            if (nameInput) nameInput.classList.add('is-invalid');
+            if (nameError) nameError.classList.remove('d-none');
+        } else {
+            if (nameInput) nameInput.classList.remove('is-invalid');
+            if (nameError) nameError.classList.add('d-none');
+        }
+
+        // 2. תאריך המפגש הינו אופציונלי - אין חסימת ולידציה
+
+        // 3. ולידציה לשאלה 1 (נבחרה תשובה כלשהי - שדה חובה)
+        const selectedQ1 = form.querySelector('input[name="question1"]:checked');
+        if (!selectedQ1) {
+            hasValidationErrors = true;
+            if (q1Error) q1Error.classList.remove('d-none');
+            if (q1Feedback) q1Feedback.classList.add('d-none');
+        } else {
+            if (q1Error) q1Error.classList.add('d-none');
+        }
+
+        // 4. ולידציה לשאלה 2 (נבחרה לפחות תשובה אחת - שדה חובה)
+        const selectedQ2Checkboxes = Array.from(form.querySelectorAll('input[name="question2"]:checked'));
+        if (selectedQ2Checkboxes.length === 0) {
+            hasValidationErrors = true;
+            if (q2Error) q2Error.classList.remove('d-none');
+            if (q2Feedback) q2Feedback.classList.add('d-none');
+        } else {
+            if (q2Error) q2Error.classList.add('d-none');
+        }
+
+        // אם יש שדות חסרים — מצב קצה 1
+        if (hasValidationErrors) {
+            if (validationAlert) validationAlert.classList.remove('d-none');
+            invalidateCompletion();
+
+            // העברת פוקוס לשדה החסר הראשון בצורה נגישה
+            if (!nameVal && nameInput) {
+                nameInput.focus();
+            } else if (!selectedQ1) {
+                const firstQ1 = form.querySelector('input[name="question1"]');
+                if (firstQ1) firstQ1.focus();
+            } else if (selectedQ2Checkboxes.length === 0) {
+                const firstQ2 = form.querySelector('input[name="question2"]');
+                if (firstQ2) firstQ2.focus();
+            }
+            return;
+        }
+
+        if (validationAlert) validationAlert.classList.add('d-none');
+
+        // בדיקת שאלה 1
+        let isQ1Correct = false;
+        if (q1Feedback) {
+            q1Feedback.classList.remove('d-none', 'feedback-success', 'feedback-error', 'feedback-partial');
+            if (selectedQ1.value === 'c') {
+                isQ1Correct = true;
+                q1Feedback.classList.add('feedback-success');
+                q1Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q1.correct}`;
+            } else if (selectedQ1.value === 'a') {
+                q1Feedback.classList.add('feedback-error');
+                q1Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q1.errA}`;
+            } else if (selectedQ1.value === 'b') {
+                q1Feedback.classList.add('feedback-error');
+                q1Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q1.errB}`;
+            }
+        }
+
+        // בדיקת שאלה 2
+        let isQ2Correct = false;
+        const selectedQ2Values = selectedQ2Checkboxes.map(cb => cb.value);
+        const hasC = selectedQ2Values.includes('c');
+        const hasA = selectedQ2Values.includes('a');
+        const hasB = selectedQ2Values.includes('b');
+        const hasD = selectedQ2Values.includes('d');
+
+        if (q2Feedback) {
+            q2Feedback.classList.remove('d-none', 'feedback-success', 'feedback-error', 'feedback-partial');
+
+            if (hasC) {
+                // מצב קצה 3: סומן מסיח ג' - תמיד שגוי
+                q2Feedback.classList.add('feedback-error');
+                q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.distractorC}`;
+            } else if (hasA && hasB && hasD && selectedQ2Values.length === 3) {
+                // מצב קצה 5: מענה מלא ותקין (א', ב', ד' בלבד)
+                isQ2Correct = true;
+                q2Feedback.classList.add('feedback-success');
+                q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.correct}`;
+            } else {
+                // מצב קצה 4: ללא ג', אך חסר אחד מתוך א', ב', ד'
+                q2Feedback.classList.add('feedback-partial');
+                q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.partial}`;
+            }
+        }
+
+        // בדיקת תנאי הצלחה מלאים לחשיפת ה-CTA
+        if (isQ1Correct && isQ2Correct) {
+            isAssessmentPassed = true;
+            if (completionCta) {
+                completionCta.classList.remove('d-none');
+                completionCta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        } else {
+            invalidateCompletion();
+        }
+    });
+
+    // כפתור מעבר לסיכום - חשיפת מסך הסיכום, עדכון ברכה אישית, גלילה וניהול פוקוס
+    if (goToSummaryBtn) {
+        goToSummaryBtn.addEventListener('click', () => {
+            if (!isAssessmentPassed || !summarySection) return;
+
+            // עדכון השם בברכה באופן מאובטח כטקסט בלבד
+            const currentName = nameInput ? nameInput.value.trim() : '';
+            if (summaryLearnerName) {
+                summaryLearnerName.textContent = currentName;
+            }
+
+            // חשיפת מקטע הסיכום וקישור התפריט העליון
+            summarySection.classList.remove('d-none');
+            if (navItemSummary) {
+                navItemSummary.classList.remove('d-none');
+            }
+
+            // גלילה חלקה תוך התחשבות בהעדפת הפחתת תנועה (prefers-reduced-motion)
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            summarySection.scrollIntoView({
+                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                block: 'start'
+            });
+
+            // העברת פוקוס תכנותי נגיש אל הסקשן ללא גלילה כפולה מתנגשת
+            summarySection.focus({ preventScroll: true });
+        });
+    }
 }

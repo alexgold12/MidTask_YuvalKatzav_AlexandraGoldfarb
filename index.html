@@ -718,8 +718,291 @@
                 </div>
             </div>
         </section>
-        <section id="section-assessment" class="section-placeholder" aria-label="תרגול והערכה"></section>
-        <section id="section-summary" class="section-placeholder d-none" aria-label="סיכום היחידה"></section>
+        <!-- חלק 5: תרגול והערכה -->
+        <section id="section-assessment" class="assessment-section section-padding"
+            aria-labelledby="section-assessment-title">
+            <div class="container">
+                <!-- כותרת ראשית של שלב 4 ופסקת פתיחה -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-12 col-lg-10 text-center">
+                        <h2 id="section-assessment-title" class="section-title mb-3">תרגול והערכה</h2>
+                        <p class="section-lead lead mx-auto text-muted" style="max-width: 800px;">
+                            קראו שוב את המקרה של מילו ובחרו את התשובות המתאימות. לאחר מכן תקבלו משוב שיסייע לכם להבחין
+                            בין ניסוח כללי לבין מידע שאפשר להתבונן בו וללמוד ממנו.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-10">
+                        <div class="content-card assessment-card p-4 p-md-5">
+                            <form id="assessment-form" novalidate aria-labelledby="section-assessment-title">
+                                <!-- שדות פרטי מפגש (שם ותאריך) -->
+                                <div class="row g-3 mb-4 align-items-start">
+                                    <div class="col-12 col-md-7">
+                                        <label for="learner-name" class="form-label fw-bold text-navy">
+                                            השם שלכם <span class="required-indicator" aria-hidden="true">*</span>
+                                            <span class="required-text">(שדה חובה)</span>:
+                                        </label>
+                                        <input type="text" id="learner-name" name="learnerName" class="form-control"
+                                            placeholder="לדוגמה: דנה כהן" required
+                                            aria-describedby="learner-name-error">
+                                        <div id="learner-name-error" class="invalid-feedback d-none" role="alert">נא
+                                            להזין את שמכם.</div>
+                                    </div>
+                                    <div class="col-12 col-md-5 col-lg-4">
+                                        <label for="meeting-date" class="form-label fw-bold text-navy">
+                                            תאריך המפגש הקרוב <span
+                                                class="optional-text text-muted fw-normal">(אופציונלי)</span>:
+                                        </label>
+                                        <input type="date" id="meeting-date" name="meetingDate"
+                                            class="form-control compact-date-input"
+                                            aria-describedby="meeting-date-hint">
+                                        <div id="meeting-date-hint" class="form-text small text-muted">בחרו תאריך
+                                            באמצעות לוח השנה</div>
+                                    </div>
+                                </div>
+
+                                <div class="assessment-divider mb-4"></div>
+
+                                <!-- שאלה 1: בחירה יחידה (Radio) -->
+                                <fieldset class="assessment-fieldset mb-4" id="q1-fieldset"
+                                    aria-describedby="q1-error q1-feedback">
+                                    <legend class="h5 fw-bold text-navy mb-3">
+                                        שאלה 1 (בחירה אחת): איזו מבין המטרות הבאות היא הממוקדת ביותר למפגש של מילו?
+                                        <span class="required-indicator" aria-hidden="true">*</span>
+                                        <span class="required-text">(שדה חובה)</span>
+                                    </legend>
+
+                                    <div class="d-flex flex-column gap-2" role="radiogroup">
+                                        <div class="form-check assessment-choice-item p-0">
+                                            <label
+                                                class="form-check-label choice-label d-flex align-items-center gap-3 p-3 rounded-3"
+                                                for="q1-opt-a">
+                                                <input class="form-check-input flex-shrink-0 ms-0 me-2" type="radio"
+                                                    name="question1" id="q1-opt-a" value="a">
+                                                <span>א. מילו יכיר את סביבת האימון החדשה.</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check assessment-choice-item p-0">
+                                            <label
+                                                class="form-check-label choice-label d-flex align-items-center gap-3 p-3 rounded-3"
+                                                for="q1-opt-b">
+                                                <input class="form-check-input flex-shrink-0 ms-0 me-2" type="radio"
+                                                    name="question1" id="q1-opt-b" value="b">
+                                                <span>ב. מילו ירגיש בנוח וייהנה מהאימון.</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check assessment-choice-item p-0">
+                                            <label
+                                                class="form-check-label choice-label d-flex align-items-center gap-3 p-3 rounded-3"
+                                                for="q1-opt-c">
+                                                <input class="form-check-input flex-shrink-0 ms-0 me-2" type="radio"
+                                                    name="question1" id="q1-opt-c" value="c">
+                                                <span>ג. נבחן אם מילו ממשיך בהליכה לאחר הופעת גירוי סביבתי, ואם נדרשת
+                                                    התערבות.</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- הודעת ולידציה מתונה לשאלה 1 -->
+                                    <div id="q1-error" class="question-error-msg d-none mt-2" role="alert">
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                            stroke-linejoin="round" class="me-1">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                        </svg>
+                                        <span>חובה לענות על השאלה</span>
+                                    </div>
+
+                                    <!-- חלונית משוב צמודה לשאלה 1 -->
+                                    <div id="q1-feedback" class="question-feedback-box p-3 rounded-3 mt-3 d-none"
+                                        aria-live="polite" role="status"></div>
+                                </fieldset>
+
+                                <div class="assessment-divider mb-4"></div>
+
+                                <!-- שאלה 2: בחירה מרובה (Checkbox) -->
+                                <fieldset class="assessment-fieldset mb-4" id="q2-fieldset"
+                                    aria-describedby="q2-error q2-feedback">
+                                    <legend class="h5 fw-bold text-navy mb-3">
+                                        שאלה 2 (בחירה מרובה): לאחר האימון, אילו פרטים כדאי שתתעדו כדי לבחון את המטרה
+                                        שנבחרה? (בחרו את כל התשובות המתאימות)
+                                        <span class="required-indicator" aria-hidden="true">*</span>
+                                        <span class="required-text">(שדה חובה)</span>
+                                    </legend>
+
+                                    <div class="d-flex flex-column gap-2" role="group" aria-label="אפשרויות לשאלה 2">
+                                        <div class="form-check assessment-choice-item p-0">
+                                            <label
+                                                class="form-check-label choice-label d-flex align-items-center gap-3 p-3 rounded-3"
+                                                for="q2-opt-a">
+                                                <input class="form-check-input flex-shrink-0 ms-0 me-2" type="checkbox"
+                                                    name="question2" id="q2-opt-a" value="a">
+                                                <span>א. אילו גירויים סביבתיים הופיעו במהלך המפגש.</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check assessment-choice-item p-0">
+                                            <label
+                                                class="form-check-label choice-label d-flex align-items-center gap-3 p-3 rounded-3"
+                                                for="q2-opt-b">
+                                                <input class="form-check-input flex-shrink-0 ms-0 me-2" type="checkbox"
+                                                    name="question2" id="q2-opt-b" value="b">
+                                                <span>ב. כיצד מילו הגיב לאחר הופעת הגירויים.</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check assessment-choice-item p-0">
+                                            <label
+                                                class="form-check-label choice-label d-flex align-items-center gap-3 p-3 rounded-3"
+                                                for="q2-opt-c">
+                                                <input class="form-check-input flex-shrink-0 ms-0 me-2" type="checkbox"
+                                                    name="question2" id="q2-opt-c" value="c">
+                                                <span>ג. האם נהניתם מהאימון.</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check assessment-choice-item p-0">
+                                            <label
+                                                class="form-check-label choice-label d-flex align-items-center gap-3 p-3 rounded-3"
+                                                for="q2-opt-d">
+                                                <input class="form-check-input flex-shrink-0 ms-0 me-2" type="checkbox"
+                                                    name="question2" id="q2-opt-d" value="d">
+                                                <span>ד. מתי נדרשה התערבות, אם בכלל.</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- הודעת ולידציה מתונה לשאלה 2 -->
+                                    <div id="q2-error" class="question-error-msg d-none mt-2" role="alert">
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                            stroke-linejoin="round" class="me-1">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                        </svg>
+                                        <span>חובה לענות על השאלה</span>
+                                    </div>
+
+                                    <!-- חלונית משוב צמודה לשאלה 2 -->
+                                    <div id="q2-feedback" class="question-feedback-box p-3 rounded-3 mt-3 d-none"
+                                        aria-live="polite" role="status"></div>
+                                </fieldset>
+
+                                <!-- התרעת ולידציה כללית לטופס -->
+                                <div id="form-validation-alert" class="alert alert-danger d-none my-3" role="alert"
+                                    aria-live="assertive">
+                                    כדי לבדוק את התשובות יש להזין את כל הפרטים ולענות על שתי השאלות.
+                                </div>
+
+                                <!-- כפתור שליחה ובדיקה -->
+                                <div class="mt-4">
+                                    <button type="submit" id="submit-assessment-btn" class="btn btn-primary btn-cta">
+                                        בדיקת תשובות וקבלת משוב
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- תיבת השלמה והנעה לפעולה (Conditional Completion CTA) -->
+                            <div id="assessment-completion-cta"
+                                class="assessment-completion-box p-4 rounded-3 mt-4 text-center d-none"
+                                aria-live="polite">
+                                <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle bg-success text-white mb-3"
+                                    aria-hidden="true">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </div>
+                                <h3 class="h4 fw-bold text-navy mb-3">כל הכבוד! השלמתם את התרגול בהצלחה</h3>
+                                <p class="text-muted mb-4">
+                                    עניתם נכון על שתי שאלות ההערכה והזנתם את פרטי המפגש. כעת תוכלו לעבור למסך הסיכום
+                                    האישי של היחידה.
+                                </p>
+                                <button type="button" id="go-to-summary-btn"
+                                    class="btn btn-success btn-lg cta-summary-btn d-inline-flex align-items-center gap-2">
+                                    <span>לחצו כאן למעבר לסיכום היחידה</span>
+                                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <polyline points="7 13 12 18 17 13"></polyline>
+                                        <line x1="12" y1="6" x2="12" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- חלק 6: סיכום וסיום היחידה -->
+        <section id="section-summary" class="summary-section section-padding d-none"
+            aria-labelledby="section-summary-title" tabindex="-1">
+            <div class="container">
+                <!-- כותרת ראשית של פרק הסיכום (H2) -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-12 col-lg-10 text-center">
+                        <h2 id="section-summary-title" class="section-title mb-3">מטרה ברורה יוצרת אימון שאפשר ללמוד
+                            ממנו</h2>
+                    </div>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-10">
+                        <!-- באנר ברכה אישית (פסקה מודגשת) -->
+                        <div class="summary-greeting-card p-4 rounded-3 text-center mb-4" role="status"
+                            aria-live="polite">
+                            <p id="summary-greeting-text"
+                                class="summary-greeting-lead fw-bold fs-4 mb-0 text-success-emphasis">
+                                כל הכבוד <span id="summary-learner-name"></span>! סיימת בהצלחה את יחידת הלמידה.
+                            </p>
+                        </div>
+
+                        <!-- שלושת עקרונות הסיכום -->
+                        <div class="row g-4 mb-4">
+                            <!-- עקרון 1: לפני האימון -->
+                            <div class="col-12 col-md-4">
+                                <div class="content-card summary-principle-card p-4 h-100 d-flex flex-column">
+                                    <h3 class="h5 fw-bold text-navy mb-2">לפני האימון</h3>
+                                    <p class="mb-0 text-dark">
+                                        בוחרים נושא אחד ומנסחים מה תרצו לבחון.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- עקרון 2: במהלך האימון -->
+                            <div class="col-12 col-md-4">
+                                <div class="content-card summary-principle-card p-4 h-100 d-flex flex-column">
+                                    <h3 class="h5 fw-bold text-navy mb-2">במהלך האימון</h3>
+                                    <p class="mb-0 text-dark">
+                                        מתבוננים בהתנהגות שקשורה למטרה.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- עקרון 3: בסיום האימון -->
+                            <div class="col-12 col-md-4">
+                                <div class="content-card summary-principle-card p-4 h-100 d-flex flex-column">
+                                    <h3 class="h5 fw-bold text-navy mb-2">בסיום האימון</h3>
+                                    <p class="mb-0 text-dark">
+                                        מתעדים עובדות מועילות במקום להסתפק בהתרשמות כללית.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- מסר מסכם -->
+                        <div class="summary-closing-box p-3 p-md-4 rounded-3 text-center">
+                            <p class="mb-0 fs-6 text-dark">
+                                <strong>זכרו:</strong> לא צריך לבחון הכול במפגש אחד. כשמגדירים מטרה ממוקדת ומתעדים את מה
+                                שקרה, תוכלו להבין טוב יותר את המפגש ולתכנן את ההמשך.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- תחתית העמוד (תתווסף בשלב 8) -->

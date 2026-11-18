@@ -822,3 +822,190 @@ p {
     margin-top: 0.25rem;
   }
 }
+
+/* --------------------------------------------------------------------------
+   11. חלק 5: תרגול והערכה (טופס ומשובים)
+   -------------------------------------------------------------------------- */
+.assessment-section {
+  background-color: var(--igdcb-surface);
+}
+
+.assessment-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--igdcb-border);
+  box-shadow: var(--shadow-card);
+}
+
+.assessment-divider {
+  height: 1px;
+  background-color: var(--igdcb-border);
+  width: 100%;
+}
+
+/* סימוני שדות חובה */
+.required-indicator {
+  color: #DC2626;
+  font-weight: 700;
+  margin-right: 0.15rem;
+}
+
+.required-text {
+  font-size: 0.85em;
+  font-weight: normal;
+  color: #64748B;
+  margin-right: 0.25rem;
+}
+
+/* שדה תאריך קומפקטי ונגיש */
+.compact-date-input {
+  max-width: 240px;
+  cursor: pointer;
+  background-color: #FFFFFF;
+}
+
+@media (max-width: 767.98px) {
+  .compact-date-input {
+    max-width: 100%;
+  }
+}
+
+.assessment-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.question-error-msg {
+  display: flex;
+  align-items: center;
+  color: #B91C1C;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.assessment-choice-item .choice-label {
+  border: 2px solid var(--igdcb-border);
+  background-color: #F8FAFC;
+  color: var(--igdcb-navy);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  min-height: 48px;
+  width: 100%;
+}
+
+.assessment-choice-item .choice-label:hover {
+  background-color: #EDF2F7;
+  border-color: var(--igdcb-teal-dark);
+}
+
+.assessment-choice-item .form-check-input {
+  cursor: pointer;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.assessment-choice-item .form-check-input:checked + span {
+  font-weight: 700;
+}
+
+.assessment-choice-item .choice-label.is-selected {
+  background-color: var(--igdcb-teal-soft);
+  border-color: var(--igdcb-navy);
+  color: var(--igdcb-navy);
+}
+
+/* חלוניות משוב צמודות שאלה */
+.question-feedback-box {
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  transition: all 0.2s ease-in-out;
+}
+
+.question-feedback-box.feedback-success {
+  background-color: #E6F4EA;
+  border: 1px solid #A8DAB5;
+  border-right: 5px solid var(--color-success);
+  color: #137333;
+}
+
+.question-feedback-box.feedback-error {
+  background-color: #FCE8E6;
+  border: 1px solid #F5B7B1;
+  border-right: 5px solid var(--color-danger);
+  color: #C5221F;
+}
+
+.question-feedback-box.feedback-partial {
+  background-color: #FEF7E0;
+  border: 1px solid #FEEFC3;
+  border-right: 5px solid #F2994A;
+  color: #B06000;
+}
+
+/* תיבת CTA להשלמה */
+.assessment-completion-box {
+  background-color: #F0FDF4;
+  border: 2px solid #86EFAC;
+  box-shadow: 0 4px 16px rgba(22, 101, 52, 0.08);
+}
+
+.cta-summary-btn {
+  font-weight: 700;
+  padding: 0.85rem 2rem;
+  border-radius: var(--radius-pill);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-height: 48px;
+}
+
+.cta-summary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(22, 101, 52, 0.25);
+}
+
+/* --------------------------------------------------------------------------
+   12. חלק 6: סיכום וסיום היחידה
+   -------------------------------------------------------------------------- */
+.summary-section {
+  background-color: var(--igdcb-bg);
+  scroll-margin-top: calc(var(--header-height, 70px) + 2rem);
+}
+
+.summary-section:focus {
+  outline: none;
+}
+
+.summary-greeting-card {
+  background-color: #E6F4EA;
+  border: 2px solid #A8DAB5;
+  box-shadow: var(--shadow-subtle);
+}
+
+.summary-greeting-lead {
+  color: #137333;
+  line-height: 1.4;
+}
+
+.summary-principle-card {
+  background-color: var(--igdcb-surface);
+  border: 1px solid var(--igdcb-border);
+  border-top: 4px solid var(--igdcb-teal-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-principle-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(27, 54, 93, 0.08);
+}
+
+.summary-closing-box {
+  background-color: var(--igdcb-surface);
+  border: 1px solid var(--igdcb-border);
+  border-right: 4px solid var(--igdcb-orange);
+  box-shadow: var(--shadow-subtle);
+}
+
+
