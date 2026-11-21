@@ -359,16 +359,12 @@ function initDocKnowledgeCheck() {
 
 /**
  * טופס תרגול והערכה (שלב 4)
- * בדיקת שדות חובה, בדיקת שאלות יחידה/מרובה, משובים צמודי שאלות ו-CTA מותנה
+ * בדיקת 3 שאלות (שאלה 1 בחירה יחידה, שאלה 2 בחירה מרובה, שאלה 3 שאלה פתוחה)
+ * השבתת כפתור בדיקה עד מענה מלא, אישור ניטרלי לשאלה 3, משובים צמודי שאלות ו-CTA מותנה
  */
 function initAssessment() {
     const form = document.getElementById('assessment-form');
     if (!form) return;
-
-    const nameInput = document.getElementById('learner-name');
-    const dateInput = document.getElementById('meeting-date');
-    const nameError = document.getElementById('learner-name-error');
-    const dateError = document.getElementById('meeting-date-error');
 
     const q1Fieldset = document.getElementById('q1-fieldset');
     const q1Error = document.getElementById('q1-error');
@@ -378,16 +374,23 @@ function initAssessment() {
     const q2Error = document.getElementById('q2-error');
     const q2Feedback = document.getElementById('q2-feedback');
 
+    const q3Textarea = document.getElementById('q3-open-answer');
+    const q3CharCount = document.getElementById('q3-char-count');
+    const q3Error = document.getElementById('q3-error');
+    const q3Feedback = document.getElementById('q3-feedback');
+
     const validationAlert = document.getElementById('form-validation-alert');
     const completionCta = document.getElementById('assessment-completion-cta');
     const goToSummaryBtn = document.getElementById('go-to-summary-btn');
+    const submitBtn = document.getElementById('submit-assessment-btn');
 
     const summarySection = document.getElementById('section-summary');
-    const summaryLearnerName = document.getElementById('summary-learner-name');
     const navItemSummary = document.getElementById('nav-item-summary');
+    const finalLmsSubmitBtn = document.getElementById('final-lms-submit-btn');
+    const finalSubmitFeedback = document.getElementById('final-submit-feedback');
 
-    // משתנה מעקב האם ההערכה הושלמה בהצלחה
-    let isAssessmentPassed = false;
+    // משתנה מעקב האם ההערכה נבדקה וננעלה
+    let isAssessmentSubmitted = false;
 
     // טקסט המשובים המאושרים לפי המפרט
     const feedbackTexts = {
@@ -403,19 +406,35 @@ function initAssessment() {
         }
     };
 
+    // בדיקה האם כל שלוש השאלות נענו כדי לעדכן את השבתת כפתור הבדיקה
+    function updateSubmitButtonState() {
+        if (isAssessmentSubmitted) return;
+
+        const hasQ1 = !!form.querySelector('input[name="question1"]:checked');
+        const hasQ2 = form.querySelectorAll('input[name="question2"]:checked').length > 0;
+        const hasQ3 = !!(q3Textarea && q3Textarea.value.trim().length > 0);
+
+        const isReady = hasQ1 && hasQ2 && hasQ3;
+        if (submitBtn) {
+            submitBtn.disabled = !isReady;
+            submitBtn.setAttribute('aria-disabled', isReady ? 'false' : 'true');
+        }
+    }
+
     // ביטול זכאות להשלמת היחידה והסתרת הסיכום וה-CTA
     function invalidateCompletion() {
-        isAssessmentPassed = false;
+        if (isAssessmentSubmitted) return;
+
         if (completionCta) {
             completionCta.classList.add('d-none');
         }
         if (summarySection && !summarySection.classList.contains('d-none')) {
             // ניהול פוקוס: אם הפוקוס נמצא כרגע בתוך הסיכום, מועבר לפקד בטוח בטופס
             if (summarySection.contains(document.activeElement) || document.activeElement === summarySection) {
-                if (submitBtn) {
+                if (submitBtn && !submitBtn.disabled) {
                     submitBtn.focus();
-                } else if (nameInput) {
-                    nameInput.focus();
+                } else if (q3Textarea) {
+                    q3Textarea.focus();
                 }
             }
             summarySection.classList.add('d-none');
@@ -425,90 +444,35 @@ function initAssessment() {
         }
     }
 
-    const submitBtn = document.getElementById('submit-assessment-btn');
+    // נעילת שדות המבדק לאחר בדיקה תקינה
+    function lockAssessmentFields() {
+        isAssessmentSubmitted = true;
 
-    // טיפול בשינוי שדה שם:
-    // שינוי שם תקף לשם תקף אחר אינו מבטל את ההערכה, אלא מעדכן את הברכה
-    // ריקון השם מבטל את הזכאות
-    if (nameInput) {
-        nameInput.addEventListener('input', () => {
-            const currentName = nameInput.value.trim();
-            if (currentName) {
-                nameInput.classList.remove('is-invalid');
-                if (nameError) nameError.classList.add('d-none');
-                if (summaryLearnerName) {
-                    summaryLearnerName.textContent = currentName;
-                }
-            } else {
-                // שם רוקן לחלוטין - חובה להזין שם, לכן ביטול זכאות
-                invalidateCompletion();
+        // נעילת שאלות 1 ו-2 (שמירה על קריאות וסימון נגיש)
+        const allInputs = form.querySelectorAll('input[name="question1"], input[name="question2"]');
+        allInputs.forEach(input => {
+            input.disabled = true;
+            const label = input.closest('.choice-label');
+            if (label) {
+                label.classList.add('is-locked');
             }
-            if (validationAlert) validationAlert.classList.add('d-none');
         });
-    }
 
-    // חישוב והגדרת טווח תאריכים דינמי לפי התאריך המקומי של מכשיר המשתמש
-    if (dateInput) {
-        function formatLocalDate(d) {
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
+        // נעילת שאלה 3 (קריאה בלבד)
+        if (q3Textarea) {
+            q3Textarea.readOnly = true;
         }
 
-        const now = new Date();
-        const todayStr = formatLocalDate(now);
-
-        // תאריך מקסימלי: יום לפני התאריך בעוד שנתיים קלנדריות בדיוק
-        const maxDate = new Date(now.getFullYear() + 2, now.getMonth(), now.getDate());
-        maxDate.setDate(maxDate.getDate() - 1);
-        const maxStr = formatLocalDate(maxDate);
-
-        dateInput.min = todayStr;
-        dateInput.max = maxStr;
-
-        // פתיחת בורר לוח השנה בלחיצה על השדה בדפדפנים תומכים
-        dateInput.addEventListener('click', () => {
-            if (typeof dateInput.showPicker === 'function') {
-                try {
-                    dateInput.showPicker();
-                } catch (err) {}
-            }
-        });
-
-        // חסימת הקלדה ישירה במקלדת אך אפשור מקשי ניווט, מחיקה (Backspace/Delete) ו-Tab/Enter
-        dateInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Tab' || e.key === 'Escape' || e.key === 'Enter') {
-                return;
-            }
-            if (e.key === 'Backspace' || e.key === 'Delete') {
-                dateInput.value = '';
-                invalidateCompletion();
-                return;
-            }
-            // מניעת הקלדת תווים ידנית כדי לעודד שימוש בלוח השנה
-            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                e.preventDefault();
-                if (typeof dateInput.showPicker === 'function') {
-                    try {
-                        dateInput.showPicker();
-                    } catch (err) {}
-                }
-            }
-        });
-
-        dateInput.addEventListener('change', () => {
-            // וידוא שהתאריך הנבחר נמצא בטווח המותר אם הוזן בדרך כלשהי
-            if (dateInput.value) {
-                if (dateInput.value < dateInput.min) {
-                    dateInput.value = dateInput.min;
-                } else if (dateInput.value > dateInput.max) {
-                    dateInput.value = dateInput.max;
-                }
-            }
-            if (validationAlert) validationAlert.classList.add('d-none');
-            invalidateCompletion();
-        });
+        // הסתרת כפתור הבדיקה והנחיית המילוי לאחר הגשה מוצלחת
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.setAttribute('aria-disabled', 'true');
+            submitBtn.classList.add('d-none');
+        }
+        const guidanceText = document.getElementById('submit-guidance-text');
+        if (guidanceText) {
+            guidanceText.classList.add('d-none');
+        }
     }
 
     // ניקוי משוב ישן של שאלה 1 בעת שינוי בחירה
@@ -528,6 +492,8 @@ function initAssessment() {
                 const label = r.closest('.choice-label');
                 if (label) label.classList.toggle('is-selected', r.checked);
             });
+
+            updateSubmitButtonState();
         });
     });
 
@@ -546,8 +512,35 @@ function initAssessment() {
             // עדכון מחלקת is-selected לתווית
             const label = cb.closest('.choice-label');
             if (label) label.classList.toggle('is-selected', cb.checked);
+
+            updateSubmitButtonState();
         });
     });
+
+    // ניהול שאלה 3: מונה תווים, הגבלת 255 תווים, ביטול זכאות ואישור בעת שינוי
+    if (q3Textarea) {
+        q3Textarea.addEventListener('input', () => {
+            // וידוא חסימת חריגה מ-255 תווים (למשל בהדבקה)
+            if (q3Textarea.value.length > 255) {
+                q3Textarea.value = q3Textarea.value.slice(0, 255);
+            }
+
+            const currentLen = q3Textarea.value.length;
+            if (q3CharCount) {
+                q3CharCount.textContent = `${currentLen} / 255`;
+            }
+
+            if (q3Error) q3Error.classList.add('d-none');
+            if (q3Feedback) q3Feedback.classList.add('d-none');
+            if (validationAlert) validationAlert.classList.add('d-none');
+
+            invalidateCompletion();
+            updateSubmitButtonState();
+        });
+    }
+
+    // מצב התחלתי של כפתור הבדיקה בעת טעינת הדף
+    updateSubmitButtonState();
 
     // טיפול בהגשת הטופס
     form.addEventListener('submit', (e) => {
@@ -555,20 +548,7 @@ function initAssessment() {
 
         let hasValidationErrors = false;
 
-        // 1. ולידציה לשם (שדה חובה)
-        const nameVal = nameInput ? nameInput.value.trim() : '';
-        if (!nameVal) {
-            hasValidationErrors = true;
-            if (nameInput) nameInput.classList.add('is-invalid');
-            if (nameError) nameError.classList.remove('d-none');
-        } else {
-            if (nameInput) nameInput.classList.remove('is-invalid');
-            if (nameError) nameError.classList.add('d-none');
-        }
-
-        // 2. תאריך המפגש הינו אופציונלי - אין חסימת ולידציה
-
-        // 3. ולידציה לשאלה 1 (נבחרה תשובה כלשהי - שדה חובה)
+        // 1. ולידציה לשאלה 1 (נבחרה תשובה כלשהי - שדה חובה)
         const selectedQ1 = form.querySelector('input[name="question1"]:checked');
         if (!selectedQ1) {
             hasValidationErrors = true;
@@ -578,7 +558,7 @@ function initAssessment() {
             if (q1Error) q1Error.classList.add('d-none');
         }
 
-        // 4. ולידציה לשאלה 2 (נבחרה לפחות תשובה אחת - שדה חובה)
+        // 2. ולידציה לשאלה 2 (נבחרה לפחות תשובה אחת - שדה חובה)
         const selectedQ2Checkboxes = Array.from(form.querySelectorAll('input[name="question2"]:checked'));
         if (selectedQ2Checkboxes.length === 0) {
             hasValidationErrors = true;
@@ -588,20 +568,31 @@ function initAssessment() {
             if (q2Error) q2Error.classList.add('d-none');
         }
 
-        // אם יש שדות חסרים — מצב קצה 1
+        // 3. ולידציה לשאלה 3 (הוזן טקסט שאינו רווחים בלבד - שדה חובה)
+        const q3Val = q3Textarea ? q3Textarea.value.trim() : '';
+        if (!q3Val) {
+            hasValidationErrors = true;
+            if (q3Error) q3Error.classList.remove('d-none');
+            if (q3Feedback) q3Feedback.classList.add('d-none');
+        } else {
+            if (q3Error) q3Error.classList.add('d-none');
+        }
+
+        // אם יש שאלות שלא נענו
         if (hasValidationErrors) {
             if (validationAlert) validationAlert.classList.remove('d-none');
             invalidateCompletion();
+            updateSubmitButtonState();
 
-            // העברת פוקוס לשדה החסר הראשון בצורה נגישה
-            if (!nameVal && nameInput) {
-                nameInput.focus();
-            } else if (!selectedQ1) {
+            // העברת פוקוס לשאלה החסרה הראשונה
+            if (!selectedQ1) {
                 const firstQ1 = form.querySelector('input[name="question1"]');
                 if (firstQ1) firstQ1.focus();
             } else if (selectedQ2Checkboxes.length === 0) {
                 const firstQ2 = form.querySelector('input[name="question2"]');
                 if (firstQ2) firstQ2.focus();
+            } else if (!q3Val && q3Textarea) {
+                q3Textarea.focus();
             }
             return;
         }
@@ -637,43 +628,50 @@ function initAssessment() {
             q2Feedback.classList.remove('d-none', 'feedback-success', 'feedback-error', 'feedback-partial');
 
             if (hasC) {
-                // מצב קצה 3: סומן מסיח ג' - תמיד שגוי
+                // מצב קצה: סומן מסיח ג' - תמיד שגוי
                 q2Feedback.classList.add('feedback-error');
                 q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.distractorC}`;
             } else if (hasA && hasB && hasD && selectedQ2Values.length === 3) {
-                // מצב קצה 5: מענה מלא ותקין (א', ב', ד' בלבד)
+                // מענה מלא ותקין (א', ב', ד' בלבד)
                 isQ2Correct = true;
                 q2Feedback.classList.add('feedback-success');
                 q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.correct}`;
             } else {
-                // מצב קצה 4: ללא ג', אך חסר אחד מתוך א', ב', ד'
+                // ללא ג', אך חסר אחד מתוך א', ב', ד'
                 q2Feedback.classList.add('feedback-partial');
                 q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.partial}`;
             }
         }
 
-        // בדיקת תנאי הצלחה מלאים לחשיפת ה-CTA
-        if (isQ1Correct && isQ2Correct) {
-            isAssessmentPassed = true;
-            if (completionCta) {
-                completionCta.classList.remove('d-none');
-                completionCta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        } else {
-            invalidateCompletion();
+        // שאלה 3: הצגת אישור קבלה ניטרלי בלבד (ללא הערכת נכונות, צבע טקסט רגיל)
+        if (q3Feedback) {
+            q3Feedback.classList.remove('d-none');
+        }
+
+        // נעילת המבדק למניעת עריכה חוזרת או עיבוד משוב כפול
+        lockAssessmentFields();
+
+        // הצגת תיבת המעבר לסיכום (זמינה לאחר כל בדיקה תקינה של שלוש השאלות)
+        if (completionCta) {
+            completionCta.classList.remove('d-none');
+        }
+
+        // גלילה חלקה לשאלה 1 וניהול פוקוס נגיש לקריאת המשוב לפי הסדר
+        if (q1Fieldset) {
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            q1Fieldset.scrollIntoView({
+                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                block: 'start'
+            });
+            // העברת פוקוס ללא גלילה כפולה (מוגדר tabindex="-1" ב-HTML)
+            q1Fieldset.focus({ preventScroll: true });
         }
     });
 
-    // כפתור מעבר לסיכום - חשיפת מסך הסיכום, עדכון ברכה אישית, גלילה וניהול פוקוס
+    // כפתור מעבר לסיכום - חשיפת מסך הסיכום, גלילה וניהול פוקוס
     if (goToSummaryBtn) {
         goToSummaryBtn.addEventListener('click', () => {
-            if (!isAssessmentPassed || !summarySection) return;
-
-            // עדכון השם בברכה באופן מאובטח כטקסט בלבד
-            const currentName = nameInput ? nameInput.value.trim() : '';
-            if (summaryLearnerName) {
-                summaryLearnerName.textContent = currentName;
-            }
+            if (!isAssessmentSubmitted || !summarySection) return;
 
             // חשיפת מקטע הסיכום וקישור התפריט העליון
             summarySection.classList.remove('d-none');
@@ -690,6 +688,17 @@ function initAssessment() {
 
             // העברת פוקוס תכנותי נגיש אל הסקשן ללא גלילה כפולה מתנגשת
             summarySection.focus({ preventScroll: true });
+        });
+    }
+
+    // כפתור סיום והגשת הלומדה (בתחתית הסיכום)
+    if (finalLmsSubmitBtn) {
+        finalLmsSubmitBtn.addEventListener('click', () => {
+            if (finalSubmitFeedback) {
+                finalSubmitFeedback.classList.remove('d-none');
+            }
+            finalLmsSubmitBtn.disabled = true;
+            finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
         });
     }
 }

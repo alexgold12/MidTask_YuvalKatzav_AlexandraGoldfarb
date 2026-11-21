@@ -8,7 +8,7 @@
         content="יחידת למידה אינטראקטיבית למאמני כלבי נחייה בתחילת דרכם — הגדרת מטרה ברורה למפגש יומי ותיעוד עובדתי ואפקטיבי.">
     <title>מגדירים מטרה לאימון יומי — המרכז הישראלי לכלבי נחייה</title>
 
-    <link rel="icon" type="png" href="./assets/images/favicon.png">
+    <link rel="icon" type="image/png" href="./assets/images/favicon.png">
     <!-- Google Fonts: Rubik (כותרות) + Assistant (טקסט רץ) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -727,8 +727,8 @@
                     <div class="col-12 col-lg-10 text-center">
                         <h2 id="section-assessment-title" class="section-title mb-3">תרגול והערכה</h2>
                         <p class="section-lead lead mx-auto text-muted" style="max-width: 800px;">
-                            קראו שוב את המקרה של מילו ובחרו את התשובות המתאימות. לאחר מכן תקבלו משוב שיסייע לכם להבחין
-                            בין ניסוח כללי לבין מידע שאפשר להתבונן בו וללמוד ממנו.
+                            ענו על שלוש השאלות. בשתי השאלות הראשונות בחרו את התשובות המתאימות למקרה של מילו; בשאלה
+                            השלישית יופיע מקרה חדש, שבו תנסחו בעצמכם מטרה מדידה ותיעוד קצר.
                         </p>
                     </div>
                 </div>
@@ -737,34 +737,6 @@
                     <div class="col-12 col-lg-10">
                         <div class="content-card assessment-card p-4 p-md-5">
                             <form id="assessment-form" novalidate aria-labelledby="section-assessment-title">
-                                <!-- שדות פרטי מפגש (שם ותאריך) -->
-                                <div class="row g-3 mb-4 align-items-start">
-                                    <div class="col-12 col-md-7">
-                                        <label for="learner-name" class="form-label fw-bold text-navy">
-                                            השם שלכם <span class="required-indicator" aria-hidden="true">*</span>
-                                            <span class="required-text">(שדה חובה)</span>:
-                                        </label>
-                                        <input type="text" id="learner-name" name="learnerName" class="form-control"
-                                            placeholder="לדוגמה: דנה כהן" required
-                                            aria-describedby="learner-name-error">
-                                        <div id="learner-name-error" class="invalid-feedback d-none" role="alert">נא
-                                            להזין את שמכם.</div>
-                                    </div>
-                                    <div class="col-12 col-md-5 col-lg-4">
-                                        <label for="meeting-date" class="form-label fw-bold text-navy">
-                                            תאריך המפגש הקרוב <span
-                                                class="optional-text text-muted fw-normal">(אופציונלי)</span>:
-                                        </label>
-                                        <input type="date" id="meeting-date" name="meetingDate"
-                                            class="form-control compact-date-input"
-                                            aria-describedby="meeting-date-hint">
-                                        <div id="meeting-date-hint" class="form-text small text-muted">בחרו תאריך
-                                            באמצעות לוח השנה</div>
-                                    </div>
-                                </div>
-
-                                <div class="assessment-divider mb-4"></div>
-
                                 <!-- שאלה 1: בחירה יחידה (Radio) -->
                                 <fieldset class="assessment-fieldset mb-4" id="q1-fieldset"
                                     aria-describedby="q1-error q1-feedback">
@@ -890,15 +862,89 @@
                                         aria-live="polite" role="status"></div>
                                 </fieldset>
 
+                                <div class="assessment-divider mb-4"></div>
+
+                                <!-- שאלה 3: שאלה פתוחה (מקרה נלה) -->
+                                <div class="assessment-open-question-block mb-4" id="q3-block">
+                                    <h3 class="h5 fw-bold text-navy mb-3">
+                                        שאלה 3: מנסחים מטרה ומתעדים
+                                        <span class="required-indicator" aria-hidden="true">*</span>
+                                        <span class="required-text">(שדה חובה)</span>
+                                    </h3>
+
+                                    <!-- תיאור המקרה של נלה -->
+                                    <div class="nala-scenario-box p-3 rounded-3 mb-3">
+                                        <h4 class="h6 fw-bold text-navy mb-2">רקע למפגש של נלה:</h4>
+                                        <p class="mb-0 text-dark">
+                                            נלה היא כלבת נחייה בהכשרה שנמצאת בשלבי אימון בסביבה עירונית. באימונים
+                                            האחרונים המאמן הבחין שהיא מתקשה לשמור על רצף הליכה כשהסביבה עמוסה בגירויים.
+                                            לקראת המפגש הבא נבחר להתמקד בהמשך הליכה בסביבה עם גירויים. נבחר מסלול הכולל
+                                            מדרכה לצד כביש, מעבר חצייה ואזור עם חנויות. במהלך המפגש נלה הלכה בקצב יציב
+                                            לאורך המדרכה. כשהתקרבה לכניסה לחנות שבה עמדו כמה אנשים, היא האטה ועצרה.
+                                            המאמן נתן לה הנחיה נוספת, ולאחר מכן היא המשיכה בהליכה. בהמשך, ליד מעבר
+                                            החצייה, היא עצרה והמתינה להנחיית המאמן לפני שהמשיכה.
+                                        </p>
+                                    </div>
+
+                                    <!-- נוסח השאלה הפתוחה -->
+                                    <p class="fw-semibold mb-2 text-dark">
+                                        נסחו במשפט אחד מטרה מדידה למפגש, ובמשפט נוסף תעדו את התנהגות הכלבה ואת ההתערבות
+                                        שנדרשה.
+                                    </p>
+
+                                    <!-- שדה הטקסט ותווית -->
+                                    <label for="q3-open-answer" class="form-label fw-bold text-navy">התשובה
+                                        שלכם:</label>
+                                    <textarea id="q3-open-answer" name="question3" class="form-control" rows="4"
+                                        maxlength="255" placeholder="כתבו את תשובתכם כאן..."
+                                        aria-describedby="q3-char-count q3-char-limit-text q3-error q3-feedback"></textarea>
+
+                                    <!-- מונה תווים תחת השדה -->
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <span id="q3-char-limit-text" class="small text-muted">עד 255 תווים</span>
+                                        <span id="q3-char-count" class="small text-muted" aria-live="polite">0 /
+                                            255</span>
+                                    </div>
+
+                                    <!-- הודעת ולידציה לשאלה 3 -->
+                                    <div id="q3-error" class="question-error-msg d-none mt-2" role="alert">
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                            stroke-linejoin="round" class="me-1">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                        </svg>
+                                        <span>חובה לענות על השאלה</span>
+                                    </div>
+
+                                    <!-- אישור קבלה ניטרלי לשאלה 3 (ללא רקע צבעוני, ללא מסגרת, צבע טקסט רגיל) -->
+                                    <div id="q3-feedback" class="q3-acknowledgment-box mt-3 d-none" aria-live="polite"
+                                        role="status">
+                                        <span class="d-flex align-items-center gap-2 text-dark">
+                                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="2.5"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"></polyline>
+                                            </svg>
+                                            <span>תשובתך התקבלה בהצלחה!</span>
+                                        </span>
+                                    </div>
+                                </div>
+
                                 <!-- התרעת ולידציה כללית לטופס -->
                                 <div id="form-validation-alert" class="alert alert-danger d-none my-3" role="alert"
                                     aria-live="assertive">
-                                    כדי לבדוק את התשובות יש להזין את כל הפרטים ולענות על שתי השאלות.
+                                    כדי לבדוק את התשובות יש לענות על שלוש השאלות.
                                 </div>
 
-                                <!-- כפתור שליחה ובדיקה -->
+                                <!-- הנחיה גלויה לגבי השבתת הכפתור וכפתור בדיקה -->
                                 <div class="mt-4">
-                                    <button type="submit" id="submit-assessment-btn" class="btn btn-primary btn-cta">
+                                    <p id="submit-guidance-text" class="small text-muted mb-2">
+                                        יש לענות על שלוש השאלות כדי לבדוק את התשובות
+                                    </p>
+                                    <button type="submit" id="submit-assessment-btn" class="btn btn-primary btn-cta"
+                                        disabled aria-disabled="true" aria-describedby="submit-guidance-text">
                                         בדיקת תשובות וקבלת משוב
                                     </button>
                                 </div>
@@ -917,8 +963,8 @@
                                 </div>
                                 <h3 class="h4 fw-bold text-navy mb-3">כל הכבוד! השלמתם את התרגול בהצלחה</h3>
                                 <p class="text-muted mb-4">
-                                    עניתם נכון על שתי שאלות ההערכה והזנתם את פרטי המפגש. כעת תוכלו לעבור למסך הסיכום
-                                    האישי של היחידה.
+                                    עניתם נכון על שאלות ההערכה והזנתם ניסוח ותיעוד לשאלה הפתוחה. כעת תוכלו לעבור למסך
+                                    הסיכום של היחידה.
                                 </p>
                                 <button type="button" id="go-to-summary-btn"
                                     class="btn btn-success btn-lg cta-summary-btn d-inline-flex align-items-center gap-2">
@@ -950,12 +996,12 @@
 
                 <div class="row justify-content-center">
                     <div class="col-12 col-lg-10">
-                        <!-- באנר ברכה אישית (פסקה מודגשת) -->
+                        <!-- באנר ברכה כללית (פסקה מודגשת) -->
                         <div class="summary-greeting-card p-4 rounded-3 text-center mb-4" role="status"
                             aria-live="polite">
                             <p id="summary-greeting-text"
                                 class="summary-greeting-lead fw-bold fs-4 mb-0 text-success-emphasis">
-                                כל הכבוד <span id="summary-learner-name"></span>! סיימת בהצלחה את יחידת הלמידה.
+                                כל הכבוד! סיימת בהצלחה את יחידת הלמידה.
                             </p>
                         </div>
 
@@ -1016,7 +1062,9 @@
                         פותח במסגרת פרויקט אמצע בקורס תכנות 3 (קבוצה 4) עבור תמר לוין, מנהלת האימון וההדרכה.
                     </p>
                     <p class="footer-text footer-disclaimer small mb-0">
-                        <strong>הערה:</strong> כרטיס האימון, הכלב מילו וההתנהגויות המתוארות הם מקרה לימודי מומצא לצורכי הדרכה והדגמה.
+                        <strong>הערה:</strong> כרטיסי האימון, הכלבים מילו ונלה וההתנהגויות המתוארות הם מקרים לימודיים
+                        מומצאים לצורכי
+                        הדרכה והדגמה.
                     </p>
                 </div>
 
@@ -1026,7 +1074,8 @@
                         <div class="mb-3">
                             <span class="footer-label fw-bold d-block mb-1">קרדיטים:</span>
                             <p class="footer-text small mb-0">
-                                Bootstrap 5.3 RTL, Google Fonts (Rubik, Assistant). איור הכלב מילו נוצר בסיוע בינה מלאכותית (AI).
+                                Bootstrap 5.3 RTL, Google Fonts (Rubik, Assistant). איור הכלב מילו נוצר בסיוע בינה
+                                מלאכותית (AI).
                             </p>
                         </div>
                         <div>
