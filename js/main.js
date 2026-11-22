@@ -4,6 +4,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    initScormSession();
     initScrollProgress();
     initNavbarAutoClose();
     initNavHighlight();
@@ -701,4 +702,214 @@ function initAssessment() {
             finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
         });
     }
+}
+
+/* ==========================================================================
+   SCORM 1.2 Integration - Milestone 1
+   Lifecycle management, learner name retrieval, lesson mode & standalone logic
+   ========================================================================== */
+
+/**
+ * Global state object for SCORM integration
+ */
+const scormState = {
+    isInitialized: false,
+    isConnected: false,
+    isTerminated: false,
+    lessonMode: 'normal', // 'normal' | 'review' | 'browse'
+    learnerName: ''
+};
+
+/**
+ * Initializes the SCORM connection once and manages early session setup
+ */
+function initScormSession() {
+    if (scormState.isInitialized) {
+        return;
+    }
+    scormState.isInitialized = true;
+
+    // Check if pipwerks wrapper is loaded
+    const isWrapperAvailable = typeof window.pipwerks !== 'undefined' &&
+        window.pipwerks.SCORM &&
+        typeof window.pipwerks.SCORM.init === 'function';
+
+    if (!isWrapperAvailable) {
+        handleStandaloneMode();
+        return;
+    }
+
+    try {
+        const initSuccess = window.pipwerks.SCORM.init();
+        if (initSuccess) {
+            scormState.isConnected = true;
+
+            // Read lesson mode
+            readLessonMode();
+
+            // Read and display learner name
+            readLearnerName();
+
+            // Setup idempotent unload listener to terminate session gracefully
+            setupSessionTermination();
+        } else {
+            handleStandaloneMode();
+        }
+    } catch (err) {
+        handleStandaloneMode();
+    }
+}
+
+/**
+ * Reads cmi.core.lesson_mode and updates UI if in review mode
+ */
+function readLessonMode() {
+    if (!scormState.isConnected) return;
+
+    try {
+        const mode = window.pipwerks.SCORM.get('cmi.core.lesson_mode');
+        if (mode === 'review') {
+            scormState.lessonMode = 'review';
+            showStatusNotice('מצב צפייה: היחידה נפתחה לצפייה בלבד. תשובות חדשות לא יישמרו.');
+        } else if (mode === 'browse') {
+            scormState.lessonMode = 'browse';
+        } else {
+            scormState.lessonMode = 'normal';
+        }
+    } catch (e) {
+        scormState.lessonMode = 'normal';
+    }
+}
+
+/**
+ * Parses raw learner name from cmi.core.student_name ("LastName, FirstName")
+ * Returns only the first name for "LastName, FirstName",
+ * or the single name if only one word is provided.
+ * For ambiguous or invalid formats, returns null.
+ */
+function parseLearnerFirstName(rawName) {
+    if (!rawName || typeof rawName !== 'string') {
+        return null;
+    }
+
+    const trimmed = rawName.trim();
+    if (!trimmed) {
+        return null;
+    }
+
+    // Standard SCORM 1.2 format: "LastName, FirstName"
+    if (trimmed.includes(',')) {
+        const parts = trimmed.split(',');
+        if (parts.length === 2) {
+            const firstName = parts[1].trim();
+            if (firstName.length > 0) {
+                return firstName;
+            }
+        }
+        return null;
+    }
+
+    // Single word name (e.g. "ישראל")
+    const words = trimmed.split(/\s+/);
+    if (words.length === 1 && words[0].length > 0) {
+        return words[0];
+    }
+
+    // Ambiguous multi-word string without comma: do not guess
+    return null;
+}
+
+/**
+ * Reads learner name from LMS and updates greeting
+ */
+function readLearnerName() {
+    if (!scormState.isConnected) return;
+
+    try {
+        const rawName = window.pipwerks.SCORM.get('cmi.core.student_name');
+        const firstName = parseLearnerFirstName(rawName);
+
+        if (firstName) {
+            scormState.learnerName = firstName;
+            displayLearnerName(firstName);
+        } else {
+            displayGenericGreeting();
+        }
+    } catch (e) {
+        displayGenericGreeting();
+    }
+}
+
+/**
+ * Safely inserts the learner name using textContent
+ */
+function displayLearnerName(name) {
+    const greetingText = document.getElementById('summary-greeting-text');
+    const studentNameSpan = document.getElementById('student-name');
+
+    if (studentNameSpan) {
+        studentNameSpan.textContent = name;
+    } else if (greetingText) {
+        greetingText.textContent = `כל הכבוד ${name}! סיימת את יחידת הלמידה.`;
+    }
+}
+
+/**
+ * Restores the generic greeting without a name
+ */
+function displayGenericGreeting() {
+    const greetingText = document.getElementById('summary-greeting-text');
+    if (greetingText) {
+        greetingText.textContent = 'כל הכבוד! סיימת את יחידת הלמידה.';
+    }
+}
+
+/**
+ * Displays an accessible status notice banner at the top of main content
+ */
+function showStatusNotice(message) {
+    const container = document.getElementById('scorm-status-banner-container');
+    const textElement = document.getElementById('scorm-status-text');
+
+    if (container && textElement) {
+        textElement.textContent = message;
+        container.classList.remove('d-none');
+    }
+}
+
+/**
+ * Handles standalone mode when SCORM is unavailable or fails to initialize
+ */
+function handleStandaloneMode() {
+    scormState.isConnected = false;
+    showStatusNotice('היחידה פועלת מחוץ למערכת הלמידה. אפשר ללמוד ולענות על השאלות, אך התשובות והציון לא יישמרו.');
+    displayGenericGreeting();
+}
+
+/**
+ * Centralized, idempotent termination handler
+ */
+function terminateScormSession() {
+    if (!scormState.isConnected || scormState.isTerminated) {
+        return;
+    }
+    scormState.isTerminated = true;
+
+    try {
+        if (typeof window.pipwerks !== 'undefined' &&
+            window.pipwerks.SCORM &&
+            typeof window.pipwerks.SCORM.quit === 'function') {
+            window.pipwerks.SCORM.quit();
+        }
+    } catch (e) {
+        // Silently catch error on window exit
+    }
+}
+
+/**
+ * Registers unload events to safely terminate the session on window close
+ */
+function setupSessionTermination() {
+    window.addEventListener('beforeunload', terminateScormSession);
+    window.addEventListener('unload', terminateScormSession);
 }

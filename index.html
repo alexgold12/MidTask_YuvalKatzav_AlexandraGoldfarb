@@ -24,6 +24,8 @@
 
     <!-- Bootstrap 5 JS מקומי -->
     <script src="js/bootstrap.bundle.min.js" defer></script>
+    <!-- SCORM 1.2 Wrapper (pipwerks) - נטען לפני main.js -->
+    <script src="SCORM_API_wrapper.js" defer></script>
     <!-- סקריפט ראשי של הפרויקט -->
     <script src="js/main.js" defer></script>
 
@@ -86,6 +88,19 @@
 
     <!-- תוכן ראשי -->
     <main id="main-content">
+        <!-- הודעת סטטוס מערכת / מחוץ ל-LMS / מצב צפייה -->
+        <div id="scorm-status-banner-container" class="container pt-3 d-none" aria-live="polite">
+            <div id="scorm-status-alert" class="alert alert-info d-flex align-items-center mb-0" role="status">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 ms-2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span id="scorm-status-text"></span>
+            </div>
+        </div>
+
         <!-- חלק 1: עמוד נחיתה ופתיחת היחידה (Hero) -->
         <section id="section-hero" class="hero-section section-padding" aria-labelledby="hero-title">
             <div class="container">
@@ -1001,7 +1016,7 @@
                             aria-live="polite">
                             <p id="summary-greeting-text"
                                 class="summary-greeting-lead fw-bold fs-4 mb-0 text-success-emphasis">
-                                כל הכבוד! סיימת בהצלחה את יחידת הלמידה.
+                                כל הכבוד <span id="student-name"></span>! סיימת את יחידת הלמידה.
                             </p>
                         </div>
 
