@@ -1062,6 +1062,38 @@ p {
   outline: none;
 }
 
+/* כרטיס הצלחה לשמירת אינטראקציות ב-LMS (אבן דרך 2) */
+.moodle-m2-card {
+  background-color: var(--color-success-bg);
+  border: 1px solid #A8DAB5;
+  border-top: 4px solid var(--color-success);
+  box-shadow: var(--shadow-subtle);
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.moodle-m2-card:focus {
+  outline: none;
+}
+
+/* כרטיס שגיאה בשמירת נתונים ל-LMS */
+.moodle-error-card {
+  background-color: var(--color-danger-bg);
+  border: 1px solid #F5B7B1;
+  border-top: 4px solid var(--color-danger);
+  box-shadow: var(--shadow-subtle);
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.moodle-error-card:focus {
+  outline: none;
+}
+
 /* --------------------------------------------------------------------------
    13. חלק 7: תחתית העמוד (Footer)
    -------------------------------------------------------------------------- */

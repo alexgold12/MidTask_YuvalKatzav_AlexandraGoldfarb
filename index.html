@@ -1039,6 +1039,45 @@
                                 סיום והגשת הלומדה
                             </button>
 
+                            <!-- הודעת הצלחה לשמירת אינטראקציות ב-LMS (אבן דרך 2) -->
+                            <div id="moodle-m2-success-message"
+                                class="moodle-m2-card mt-4 p-4 rounded-3 text-center d-none" role="status"
+                                aria-live="polite" tabindex="-1">
+                                <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
+                                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round" class="text-success flex-shrink-0">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    <span>תשובות המבדק נשמרו בהצלחה במערכת הלמידה!</span>
+                                </h3>
+                                <p class="mb-0 text-dark">
+                                    נתוני התשובות (אינטראקציות) נקלטו ב-Moodle. באפשרותכם להמשיך לעיין בתכני היחידה.
+                                </p>
+                            </div>
+
+                            <!-- הודעת שגיאה בשמירת נתונים ל-LMS -->
+                            <div id="moodle-submission-error-message"
+                                class="moodle-error-card mt-4 p-4 rounded-3 text-center d-none" role="alert"
+                                aria-live="assertive" tabindex="-1">
+                                <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2 text-danger">
+                                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round" class="flex-shrink-0">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                    <span>חלה שגיאה בשמירת התשובות במערכת הלמידה</span>
+                                </h3>
+                                <p class="mb-2 text-dark">
+                                    הנתונים לא נקלטו כראוי במערכת. אנא נסו ללחוץ שוב על כפתור ההגשה.
+                                </p>
+                                <p class="mb-0 text-muted small">
+                                    אם התקלה נמשכת, פנו למנהל המערכת.
+                                </p>
+                            </div>
+
                             <!-- הודעת סיום במצב Standalone (מחוץ ל-LMS) -->
                             <div id="standalone-completion-message"
                                 class="standalone-completion-card mt-4 p-4 rounded-3 text-center d-none" role="status"

@@ -387,6 +387,8 @@ function initAssessment() {
     const navItemSummary = document.getElementById('nav-item-summary');
     const finalLmsSubmitBtn = document.getElementById('final-lms-submit-btn');
     const standaloneCompletionMsg = document.getElementById('standalone-completion-message');
+    const moodleM2SuccessMsg = document.getElementById('moodle-m2-success-message');
+    const moodleErrorMsg = document.getElementById('moodle-submission-error-message');
 
     // משתנה מעקב האם ההערכה נבדקה וננעלה
     let isAssessmentSubmitted = false;
@@ -673,7 +675,7 @@ function initAssessment() {
     // כפתור סיום והגשת הלומדה (בתחתית הסיכום)
     if (finalLmsSubmitBtn) {
         finalLmsSubmitBtn.addEventListener('click', () => {
-            // טיפול בלחיצה במצב עצמאי מחוץ ל-LMS (Standalone Mode)
+            // 1. מצב Standalone (מחוץ ל-LMS) — שימור ההתנהגות המאושרת במלואה
             if (!scormState.isConnected) {
                 if (standaloneCompletionMsg) {
                     standaloneCompletionMsg.classList.remove('d-none');
@@ -684,14 +686,86 @@ function initAssessment() {
                 return;
             }
 
-            // במצב חיבור פעיל ל-LMS — מנגנון הדיווח המלא יפותח באבני הדרך הבאות בהתאם למפרט SCORM
+            // 2. הגנה על מצבי צפייה (review) וסיור (browse) לפי מפרט SCORM
+            if (scormState.lessonMode === 'review' || scormState.lessonMode === 'browse') {
+                showStatusNotice('מצב צפייה/סיור: היחידה נפתחה לצפייה בלבד. תשובות חדשות אינן נשמרות.');
+                return;
+            }
+
+            // 3. מניעת הגשה חוזרת אם האינטראקציות כבר דווחו ונשמרו בהצלחה, או כשהגשה בתהליך
+            if (scormState.isInteractionsReported || scormState.isSubmitting) {
+                return;
+            }
+
+            // 4. שליפת התשובות שנבדקו וננעלו בטופס
+            const selectedQ1 = form.querySelector('input[name="question1"]:checked');
+            const selectedQ2Checkboxes = Array.from(form.querySelectorAll('input[name="question2"]:checked'));
+            const q3Val = q3Textarea ? q3Textarea.value.trim() : '';
+
+            if (!selectedQ1 || selectedQ2Checkboxes.length === 0 || !q3Val) {
+                console.warn('[SCORM M2] Cannot report interactions: locked answers are missing.');
+                return;
+            }
+
+            const q1Val = selectedQ1.value;
+            const q2Vals = selectedQ2Checkboxes.map(cb => cb.value);
+
+            // ניקוי הודעת שגיאה קודמת בעת ניסיון חוזר
+            if (moodleErrorMsg) {
+                moodleErrorMsg.classList.add('d-none');
+            }
+
+            // נעילת כפתור למניעת לחיצות כפולות במקביל
+            scormState.isSubmitting = true;
+            finalLmsSubmitBtn.disabled = true;
+            finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+
+            // 5. דיווח שלוש האינטראקציות (אבן דרך 2) תוך בדיקת כל ערך חוזר מ-set()
+            const setsSucceeded = reportAssessmentInteractions(q1Val, q2Vals, q3Val);
+            if (!setsSucceeded) {
+                scormState.isSubmitting = false;
+                finalLmsSubmitBtn.disabled = false;
+                finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
+                if (moodleErrorMsg) {
+                    moodleErrorMsg.classList.remove('d-none');
+                    moodleErrorMsg.focus();
+                }
+                return;
+            }
+
+            // 6. שמירת הנתונים ב-LMS (Commit) ובדיקת הצלחת ה-save()
+            const saveSucceeded = window.pipwerks.SCORM.save();
+            if (!saveSucceeded) {
+                scormState.isSubmitting = false;
+                finalLmsSubmitBtn.disabled = false;
+                finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
+                if (moodleErrorMsg) {
+                    moodleErrorMsg.classList.remove('d-none');
+                    moodleErrorMsg.focus();
+                }
+                return;
+            }
+
+            // 7. הצלחה באבן דרך 2: נעילת כפתור קבועה והצגת משוב הצלחה מתאים
+            scormState.isInteractionsReported = true;
+            scormState.isSubmitting = false;
+            finalLmsSubmitBtn.disabled = true;
+            finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+
+            if (moodleM2SuccessMsg) {
+                moodleM2SuccessMsg.classList.remove('d-none');
+                moodleM2SuccessMsg.focus();
+            }
+
+            // הערה: דיווח ציון, סטטוס passed/failed וסגירת סשן (quit) שמורים לאבן דרך 3
         });
     }
 }
 
 /* ==========================================================================
-   SCORM 1.2 Integration - Milestone 1
-   Lifecycle management, learner name retrieval, lesson mode & standalone logic
+   SCORM 1.2 Integration - Milestones 1 & 2
+   Lifecycle management, learner name retrieval, lesson mode, standalone logic
+   and Milestone 2 assessment interaction reporting (cmi.interactions.*)
    ========================================================================== */
 
 /**
@@ -701,9 +775,94 @@ const scormState = {
     isInitialized: false,
     isConnected: false,
     isTerminated: false,
+    isTerminationInProgress: false, // Guard against concurrent termination attempts
     lessonMode: 'normal', // 'normal' | 'review' | 'browse'
-    learnerName: ''
+    learnerName: '',
+    interactionBaseIndex: null, // Preserves and reuses assigned indices to prevent duplicate records during retries
+    isInteractionsReported: false, // Prevents duplicate submissions once successfully reported and saved
+    isSubmitting: false // In-flight submission guard
 };
+
+/**
+ * Safely executes pipwerks.SCORM.set and verifies the return value.
+ * Logs error diagnostic info if the call fails.
+ */
+function safeScormSet(parameter, value) {
+    if (!scormState.isConnected || !window.pipwerks || !window.pipwerks.SCORM || typeof window.pipwerks.SCORM.set !== 'function') {
+        return false;
+    }
+    const success = window.pipwerks.SCORM.set(parameter, String(value));
+    if (!success) {
+        const code = (window.pipwerks.SCORM.debug && typeof window.pipwerks.SCORM.debug.getCode === 'function')
+            ? window.pipwerks.SCORM.debug.getCode()
+            : 'unknown';
+        const info = (window.pipwerks.SCORM.debug && typeof window.pipwerks.SCORM.debug.getInfo === 'function')
+            ? window.pipwerks.SCORM.debug.getInfo(code)
+            : '';
+        console.warn(`[SCORM] set failed for '${parameter}' = '${value}'. Error code: ${code}, info: ${info}`);
+    }
+    return success;
+}
+
+/**
+ * Formats a Date object into SCORM 1.2 time string (HH:MM:SS)
+ */
+function formatScormTime(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+/**
+ * Reports the three assessment interactions to Moodle according to SCORM_SPEC.md (Milestone 2).
+ * Verifies the return value of every set() operation and reuses assigned interaction indices on retries.
+ */
+function reportAssessmentInteractions(q1Val, q2Vals, q3Val) {
+    if (!scormState.isConnected) {
+        return false;
+    }
+
+    // Determine or reuse base interaction index to prevent duplicate records on retries
+    if (scormState.interactionBaseIndex === null) {
+        const countStr = window.pipwerks.SCORM.get('cmi.interactions._count');
+        const count = parseInt(countStr, 10);
+        scormState.interactionBaseIndex = (!isNaN(count) && count >= 0) ? count : 0;
+    }
+
+    const baseIdx = scormState.interactionBaseIndex;
+    const timeStr = formatScormTime();
+    let allSetSuccessful = true;
+
+    // Interaction 1: Q1_milo_goal (choice, single)
+    const q1Result = (q1Val === 'c') ? 'correct' : 'wrong';
+    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.id`, 'Q1_milo_goal') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.type`, 'choice') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.student_response`, q1Val) && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.correct_responses.0.pattern`, 'c') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.result`, q1Result) && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.time`, timeStr) && allSetSuccessful;
+
+    // Interaction 2: Q2_milo_documentation (choice, multiple - sorted letters joined by comma)
+    const sortedQ2 = [...q2Vals].sort().join(',');
+    const q2Result = (sortedQ2 === 'a,b,d') ? 'correct' : 'wrong';
+    const q2Idx = baseIdx + 1;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.id`, 'Q2_milo_documentation') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.type`, 'choice') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.student_response`, sortedQ2) && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.correct_responses.0.pattern`, 'a,b,d') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.result`, q2Result) && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.time`, timeStr) && allSetSuccessful;
+
+    // Interaction 3: Q3_open_question (fill-in) - Note: correct_responses.0.pattern is NOT sent per spec
+    const q3Clean = q3Val.slice(0, 255);
+    const q3Idx = baseIdx + 2;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.id`, 'Q3_open_question') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.type`, 'fill-in') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.student_response`, q3Clean) && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.result`, 'neutral') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.time`, timeStr) && allSetSuccessful;
+
+    return allSetSuccessful;
+}
 
 /**
  * Initializes the SCORM connection once and manages early session setup
@@ -746,7 +905,7 @@ function initScormSession() {
 }
 
 /**
- * Reads cmi.core.lesson_mode and updates UI if in review mode
+ * Reads cmi.core.lesson_mode and updates UI if in review or browse mode
  */
 function readLessonMode() {
     if (!scormState.isConnected) return;
@@ -758,6 +917,7 @@ function readLessonMode() {
             showStatusNotice('מצב צפייה: היחידה נפתחה לצפייה בלבד. תשובות חדשות לא יישמרו.');
         } else if (mode === 'browse') {
             scormState.lessonMode = 'browse';
+            showStatusNotice('מצב סיור: היחידה נפתחה במצב סיור בלבד. תשובות חדשות לא יישמרו.');
         } else {
             scormState.lessonMode = 'normal';
         }
@@ -873,21 +1033,28 @@ function handleStandaloneMode() {
 
 /**
  * Centralized, idempotent termination handler
+ * Marks session as terminated only after quit() succeeds.
+ * Uses a separate guard to prevent concurrent termination attempts.
  */
 function terminateScormSession() {
-    if (!scormState.isConnected || scormState.isTerminated) {
+    if (!scormState.isConnected || scormState.isTerminated || scormState.isTerminationInProgress) {
         return;
     }
-    scormState.isTerminated = true;
+    scormState.isTerminationInProgress = true;
 
     try {
         if (typeof window.pipwerks !== 'undefined' &&
             window.pipwerks.SCORM &&
             typeof window.pipwerks.SCORM.quit === 'function') {
-            window.pipwerks.SCORM.quit();
+            const quitSuccess = window.pipwerks.SCORM.quit();
+            if (quitSuccess) {
+                scormState.isTerminated = true;
+            }
         }
     } catch (e) {
         // Silently catch error on window exit
+    } finally {
+        scormState.isTerminationInProgress = false;
     }
 }
 
