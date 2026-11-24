@@ -381,14 +381,12 @@ function initAssessment() {
     const q3Feedback = document.getElementById('q3-feedback');
 
     const validationAlert = document.getElementById('form-validation-alert');
-    const completionCta = document.getElementById('assessment-completion-cta');
-    const goToSummaryBtn = document.getElementById('go-to-summary-btn');
     const submitBtn = document.getElementById('submit-assessment-btn');
 
     const summarySection = document.getElementById('section-summary');
     const navItemSummary = document.getElementById('nav-item-summary');
     const finalLmsSubmitBtn = document.getElementById('final-lms-submit-btn');
-    const finalSubmitFeedback = document.getElementById('final-submit-feedback');
+    const standaloneCompletionMsg = document.getElementById('standalone-completion-message');
 
     // משתנה מעקב האם ההערכה נבדקה וננעלה
     let isAssessmentSubmitted = false;
@@ -422,13 +420,10 @@ function initAssessment() {
         }
     }
 
-    // ביטול זכאות להשלמת היחידה והסתרת הסיכום וה-CTA
+    // ביטול זכאות להשלמת היחידה והסתרת הסיכום (במקרה של שינוי מענה לפני בדיקה)
     function invalidateCompletion() {
         if (isAssessmentSubmitted) return;
 
-        if (completionCta) {
-            completionCta.classList.add('d-none');
-        }
         if (summarySection && !summarySection.classList.contains('d-none')) {
             // ניהול פוקוס: אם הפוקוס נמצא כרגע בתוך הסיכום, מועבר לפקד בטוח בטופס
             if (summarySection.contains(document.activeElement) || document.activeElement === summarySection) {
@@ -652,54 +647,44 @@ function initAssessment() {
         // נעילת המבדק למניעת עריכה חוזרת או עיבוד משוב כפול
         lockAssessmentFields();
 
-        // הצגת תיבת המעבר לסיכום (זמינה לאחר כל בדיקה תקינה של שלוש השאלות)
-        if (completionCta) {
-            completionCta.classList.remove('d-none');
+        // חשיפה אוטומטית של סיכום היחידה ושל פריט הניווט (ללא תלות בנכונות התשובות)
+        if (summarySection) {
+            summarySection.classList.remove('d-none');
+        }
+        if (navItemSummary) {
+            navItemSummary.classList.remove('d-none');
         }
 
-        // גלילה חלקה לשאלה 1 וניהול פוקוס נגיש לקריאת המשוב לפי הסדר
+        // עדכון מד ההתקדמות בעקבות שינוי גובה העמוד
+        window.dispatchEvent(new Event('scroll'));
+
+        // גלילה חלקה לשאלה 1 וניהול פוקוס נגיש לקריאת המשוב לפי הסדר (אין לגלול לסיכום)
         if (q1Fieldset) {
             const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             q1Fieldset.scrollIntoView({
                 behavior: prefersReducedMotion ? 'auto' : 'smooth',
                 block: 'start'
             });
-            // העברת פוקוס ללא גלילה כפולה (מוגדר tabindex="-1" ב-HTML)
+            q1Fieldset.setAttribute('tabindex', '-1');
             q1Fieldset.focus({ preventScroll: true });
         }
     });
 
-    // כפתור מעבר לסיכום - חשיפת מסך הסיכום, גלילה וניהול פוקוס
-    if (goToSummaryBtn) {
-        goToSummaryBtn.addEventListener('click', () => {
-            if (!isAssessmentSubmitted || !summarySection) return;
-
-            // חשיפת מקטע הסיכום וקישור התפריט העליון
-            summarySection.classList.remove('d-none');
-            if (navItemSummary) {
-                navItemSummary.classList.remove('d-none');
-            }
-
-            // גלילה חלקה תוך התחשבות בהעדפת הפחתת תנועה (prefers-reduced-motion)
-            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            summarySection.scrollIntoView({
-                behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                block: 'start'
-            });
-
-            // העברת פוקוס תכנותי נגיש אל הסקשן ללא גלילה כפולה מתנגשת
-            summarySection.focus({ preventScroll: true });
-        });
-    }
-
     // כפתור סיום והגשת הלומדה (בתחתית הסיכום)
     if (finalLmsSubmitBtn) {
         finalLmsSubmitBtn.addEventListener('click', () => {
-            if (finalSubmitFeedback) {
-                finalSubmitFeedback.classList.remove('d-none');
+            // טיפול בלחיצה במצב עצמאי מחוץ ל-LMS (Standalone Mode)
+            if (!scormState.isConnected) {
+                if (standaloneCompletionMsg) {
+                    standaloneCompletionMsg.classList.remove('d-none');
+                    standaloneCompletionMsg.focus();
+                }
+                finalLmsSubmitBtn.disabled = true;
+                finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+                return;
             }
-            finalLmsSubmitBtn.disabled = true;
-            finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+
+            // במצב חיבור פעיל ל-LMS — מנגנון הדיווח המלא יפותח באבני הדרך הבאות בהתאם למפרט SCORM
         });
     }
 }

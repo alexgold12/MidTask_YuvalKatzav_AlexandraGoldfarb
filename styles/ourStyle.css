@@ -981,26 +981,6 @@ p {
   color: #B06000;
 }
 
-/* תיבת CTA להשלמה */
-.assessment-completion-box {
-  background-color: #F0FDF4;
-  border: 2px solid #86EFAC;
-  box-shadow: 0 4px 16px rgba(22, 101, 52, 0.08);
-}
-
-.cta-summary-btn {
-  font-weight: 700;
-  padding: 0.85rem 2rem;
-  border-radius: var(--radius-pill);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  min-height: 48px;
-}
-
-.cta-summary-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(22, 101, 52, 0.25);
-}
-
 /* --------------------------------------------------------------------------
    12. חלק 6: סיכום וסיום היחידה
    -------------------------------------------------------------------------- */
@@ -1045,10 +1025,41 @@ p {
   box-shadow: var(--shadow-subtle);
 }
 
-.final-submit-feedback-box {
-  background-color: #E6F4EA;
+/* אזור כפתור סיום והגשת הלומדה */
+.summary-actions {
+  padding-top: 0.5rem;
+}
+
+#final-lms-submit-btn {
+  font-size: 1.1rem;
+  padding: 0.85rem 2.25rem;
+}
+
+#final-lms-submit-btn:disabled,
+#final-lms-submit-btn[disabled] {
+  background-color: #E2E8F0 !important;
+  border-color: #CBD5E1 !important;
+  color: #64748B !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: not-allowed !important;
+  opacity: 1 !important;
+}
+
+/* כרטיס סיום במצב Standalone (מחוץ ל-LMS) */
+.standalone-completion-card {
+  background-color: var(--color-success-bg);
   border: 1px solid #A8DAB5;
-  border-right: 4px solid var(--color-success);
+  border-top: 4px solid var(--color-success);
+  box-shadow: var(--shadow-subtle);
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.standalone-completion-card:focus {
+  outline: none;
 }
 
 /* --------------------------------------------------------------------------
