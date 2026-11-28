@@ -894,7 +894,7 @@ function initScormSession() {
             // Read and display learner name
             readLearnerName();
 
-            // Setup idempotent unload listener to terminate session gracefully
+            // Setup idempotent beforeunload and pagehide listeners to terminate session gracefully
             setupSessionTermination();
         } else {
             handleStandaloneMode();
@@ -1034,6 +1034,7 @@ function handleStandaloneMode() {
 /**
  * Centralized, idempotent termination handler
  * Marks session as terminated only after quit() succeeds.
+ * Sets isConnected to false to prevent further API calls.
  * Uses a separate guard to prevent concurrent termination attempts.
  */
 function terminateScormSession() {
@@ -1049,6 +1050,7 @@ function terminateScormSession() {
             const quitSuccess = window.pipwerks.SCORM.quit();
             if (quitSuccess) {
                 scormState.isTerminated = true;
+                scormState.isConnected = false;
             }
         }
     } catch (e) {
@@ -1059,9 +1061,9 @@ function terminateScormSession() {
 }
 
 /**
- * Registers unload events to safely terminate the session on window close
+ * Registers beforeunload and pagehide events to safely terminate the session on window exit
  */
 function setupSessionTermination() {
     window.addEventListener('beforeunload', terminateScormSession);
-    window.addEventListener('unload', terminateScormSession);
+    window.addEventListener('pagehide', terminateScormSession);
 }

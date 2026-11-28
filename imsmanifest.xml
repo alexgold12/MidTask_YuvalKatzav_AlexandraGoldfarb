@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="promptEngineeringSCORM12" version="1.0"
+<manifest identifier="igdcb_training_goal_scorm12" version="1.0"
   xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
   xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -16,9 +16,9 @@
   <!-- מבנה הקורס -->
   <organizations default="org1">
     <organization identifier="org1">
-      <title>הנדסת פרומפטים</title>
+      <title>מגדירים מטרה לאימון יומי — המרכז הישראלי לכלבי נחייה</title>
       <item identifier="item1" identifierref="resource1" isvisible="true">
-        <title>6 הטכניקות</title>
+        <title>מגדירים מטרה לאימון יומי</title>
       </item>
     </organization>
   </organizations>
