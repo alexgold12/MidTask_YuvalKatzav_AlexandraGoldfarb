@@ -905,11 +905,13 @@ p {
   opacity: 0.85 !important;
 }
 
-#q3-open-answer[readonly] {
+#q3-open-answer[readonly],
+#q3-open-answer:disabled {
   background-color: #F8FAFC;
   border-color: var(--igdcb-border);
   color: var(--igdcb-text);
   cursor: default;
+  opacity: 1;
 }
 
 .question-error-msg {

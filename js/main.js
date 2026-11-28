@@ -389,6 +389,10 @@ function initAssessment() {
     const standaloneCompletionMsg = document.getElementById('standalone-completion-message');
     const moodleM2SuccessMsg = document.getElementById('moodle-m2-success-message');
     const moodleErrorMsg = document.getElementById('moodle-submission-error-message');
+    const assessmentModeNotice = document.getElementById('assessment-mode-notice');
+    const assessmentModeNoticeTitle = document.getElementById('assessment-mode-notice-title');
+    const assessmentModeNoticeText = document.getElementById('assessment-mode-notice-text');
+    const summaryGreetingCard = document.getElementById('summary-greeting-card') || document.querySelector('.summary-greeting-card');
 
     // משתנה מעקב האם ההערכה נבדקה וננעלה
     let isAssessmentSubmitted = false;
@@ -473,6 +477,73 @@ function initAssessment() {
         }
     }
 
+    // נעילת המבדק וחשיפת הסיכום במצב צפייה בלבד (תצוגה מקדימה / סקירה)
+    function applyViewOnlyMode(mode) {
+        isAssessmentSubmitted = true;
+
+        // 1. הצגת הודעת מצב מותאמת בראש פרק ההערכה
+        if (assessmentModeNotice && assessmentModeNoticeTitle && assessmentModeNoticeText) {
+            if (mode === 'browse') {
+                assessmentModeNoticeTitle.textContent = 'מצב תצוגה מקדימה – צפייה בלבד';
+                assessmentModeNoticeText.textContent = 'במצב זה ניתן לצפות בתוכני היחידה ובשאלות ההערכה בלבד. כדי לענות על השאלות, לקבל משוב ולהגיש את הלומדה, יש להיכנס במצב למידה רגיל.';
+            } else if (mode === 'review') {
+                assessmentModeNoticeTitle.textContent = 'מצב סקירה – צפייה בלבד';
+                assessmentModeNoticeText.textContent = 'היחידה נפתחה במצב סקירה. במצב זה ניתן לעיין בתוכני הלמידה ובשאלות. לא ניתן לשנות תשובות או להגיש שוב.';
+            }
+            assessmentModeNotice.classList.remove('d-none');
+        }
+
+        // 2. נעילת שאלות 1 ו-2 (חסימת עכבר ומקלדת תוך שמירה על קריאות מלאה)
+        const allInputs = form.querySelectorAll('input[name="question1"], input[name="question2"]');
+        allInputs.forEach(input => {
+            input.disabled = true;
+            input.setAttribute('aria-disabled', 'true');
+            input.tabIndex = -1;
+            const label = input.closest('.choice-label');
+            if (label) {
+                label.classList.add('is-locked');
+            }
+        });
+
+        // נעילת שאלה 3 (חסימת עכבר ומקלדת)
+        if (q3Textarea) {
+            q3Textarea.disabled = true;
+            q3Textarea.readOnly = true;
+            q3Textarea.setAttribute('aria-disabled', 'true');
+            q3Textarea.tabIndex = -1;
+        }
+
+        // 3. הסתרת כפתור הבדיקה והנחייתו
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.setAttribute('aria-disabled', 'true');
+            submitBtn.classList.add('d-none');
+        }
+        const guidanceText = document.getElementById('submit-guidance-text');
+        if (guidanceText) {
+            guidanceText.classList.add('d-none');
+        }
+
+        // 4. חשיפת הסיכום ופריט הניווט, הסתרת כרטיסיית הברכה האישית והסתרת כפתור ההגשה
+        if (summarySection) {
+            summarySection.classList.remove('d-none');
+        }
+        if (navItemSummary) {
+            navItemSummary.classList.remove('d-none');
+        }
+        if (summaryGreetingCard) {
+            summaryGreetingCard.classList.add('d-none');
+        }
+        if (finalLmsSubmitBtn) {
+            finalLmsSubmitBtn.disabled = true;
+            finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+            finalLmsSubmitBtn.classList.add('d-none');
+        }
+
+        // עדכון מד ההתקדמות בעקבות חשיפת הסיכום
+        window.dispatchEvent(new Event('scroll'));
+    }
+
     // ניקוי משוב ישן של שאלה 1 בעת שינוי בחירה
     const q1Radios = form.querySelectorAll('input[name="question1"]');
     q1Radios.forEach(radio => {
@@ -537,12 +608,22 @@ function initAssessment() {
         });
     }
 
-    // מצב התחלתי של כפתור הבדיקה בעת טעינת הדף
-    updateSubmitButtonState();
+    // מצב התחלתי של כפתור הבדיקה ונעילה במצב צפייה בלבד בעת טעינת הדף
+    const isViewOnlyMode = (scormState.lessonMode === 'browse' || scormState.lessonMode === 'review');
+    if (isViewOnlyMode) {
+        applyViewOnlyMode(scormState.lessonMode);
+    } else {
+        updateSubmitButtonState();
+    }
 
     // טיפול בהגשת הטופס
     form.addEventListener('submit', (e) => {
         e.preventDefault();
+
+        // חסימה מוחלטת במצב צפייה בלבד (תצוגה מקדימה או סקירה)
+        if (scormState.lessonMode === 'browse' || scormState.lessonMode === 'review') {
+            return;
+        }
 
         let hasValidationErrors = false;
 
@@ -952,10 +1033,10 @@ function readLessonMode() {
         const mode = window.pipwerks.SCORM.get('cmi.core.lesson_mode');
         if (mode === 'review') {
             scormState.lessonMode = 'review';
-            showStatusNotice('מצב צפייה: היחידה נפתחה לצפייה בלבד. תשובות חדשות לא יישמרו.');
+            showStatusNotice('מצב סקירה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
         } else if (mode === 'browse') {
             scormState.lessonMode = 'browse';
-            showStatusNotice('מצב סיור: היחידה נפתחה במצב סיור בלבד. תשובות חדשות לא יישמרו.');
+            showStatusNotice('מצב תצוגה מקדימה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
         } else {
             scormState.lessonMode = 'normal';
         }
