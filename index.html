@@ -1056,7 +1056,7 @@
                                 סיום והגשת הלומדה
                             </button>
 
-                            <!-- הודעת הצלחה לשמירת אינטראקציות ב-LMS (אבן דרך 2) -->
+                            <!-- הודעת סיום והצלחה להגשה סופית ב-LMS (אבן דרך 3) -->
                             <div id="moodle-m2-success-message"
                                 class="moodle-m2-card mt-4 p-4 rounded-3 text-center d-none" role="status"
                                 aria-live="polite" tabindex="-1">
@@ -1066,10 +1066,13 @@
                                         stroke-linejoin="round" class="text-success flex-shrink-0">
                                         <polyline points="20 6 9 17 4 12"></polyline>
                                     </svg>
-                                    <span>תשובות המבדק נשמרו בהצלחה במערכת הלמידה!</span>
+                                    <span id="moodle-success-title">יחידת הלמידה הושלמה והוגשה בהצלחה!</span>
                                 </h3>
-                                <p class="mb-0 text-dark">
-                                    נתוני התשובות (אינטראקציות) נקלטו ב-Moodle. באפשרותכם להמשיך לעיין בתכני היחידה.
+                                <p class="mb-1 text-dark" id="moodle-success-details">
+                                    התשובות, הציון וסטטוס הלמידה נשמרו במערכת הלמידה.
+                                </p>
+                                <p class="mb-0 text-muted small">
+                                    הסשן נסגר בהצלחה. באפשרותכם להמשיך לעיין בתכני היחידה, לחזור לקורס או לסגור את החלון.
                                 </p>
                             </div>
 

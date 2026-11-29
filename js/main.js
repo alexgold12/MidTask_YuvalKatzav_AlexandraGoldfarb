@@ -388,6 +388,8 @@ function initAssessment() {
     const finalLmsSubmitBtn = document.getElementById('final-lms-submit-btn');
     const standaloneCompletionMsg = document.getElementById('standalone-completion-message');
     const moodleM2SuccessMsg = document.getElementById('moodle-m2-success-message');
+    const moodleSuccessTitle = document.getElementById('moodle-success-title');
+    const moodleSuccessDetails = document.getElementById('moodle-success-details');
     const moodleErrorMsg = document.getElementById('moodle-submission-error-message');
     const assessmentModeNotice = document.getElementById('assessment-mode-notice');
     const assessmentModeNoticeTitle = document.getElementById('assessment-mode-notice-title');
@@ -773,8 +775,8 @@ function initAssessment() {
                 return;
             }
 
-            // 3. מניעת הגשה חוזרת אם האינטראקציות כבר דווחו ונשמרו בהצלחה, או כשהגשה בתהליך
-            if (scormState.isInteractionsReported || scormState.isSubmitting) {
+            // 3. מניעת הגשה חוזרת אם הלומדה כבר הוגשה סופית בהצלחה, או כשהגשה בתהליך
+            if (scormState.isFinalSubmitted || scormState.isSubmitting) {
                 return;
             }
 
@@ -784,7 +786,7 @@ function initAssessment() {
             const q3Val = q3Textarea ? q3Textarea.value.trim() : '';
 
             if (!selectedQ1 || selectedQ2Checkboxes.length === 0 || !q3Val || q3Val.length > 255) {
-                console.warn('[SCORM M2] Cannot report interactions: locked answers are missing or invalid.');
+                console.warn('[SCORM M3] Cannot report submission: locked answers are missing or invalid.');
                 return;
             }
 
@@ -801,12 +803,37 @@ function initAssessment() {
             finalLmsSubmitBtn.disabled = true;
             finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
 
+            let isInteractionsSuccess = scormState.isInteractionsReported;
+            let isScoreSuccess = false;
+            let isStatusSuccess = false;
             let isSavedSuccessfully = false;
 
             try {
-                // 5. דיווח שלוש האינטראקציות (אבן דרך 2) תוך בדיקת כל ערך חוזר מ-set()
-                const setsSucceeded = reportAssessmentInteractions(q1Val, q2Vals, q3Val);
-                if (!setsSucceeded) {
+                // 5. דיווח אינטראקציות (אם טרם דווחו בהצלחה בניסיון קודם)
+                if (!isInteractionsSuccess) {
+                    isInteractionsSuccess = reportAssessmentInteractions(q1Val, q2Vals, q3Val);
+                    if (!isInteractionsSuccess) {
+                        scormState.isSubmitting = false;
+                        finalLmsSubmitBtn.disabled = false;
+                        finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
+                        if (moodleErrorMsg) {
+                            moodleErrorMsg.classList.remove('d-none');
+                            moodleErrorMsg.focus();
+                        }
+                        return;
+                    }
+                    scormState.isInteractionsReported = true;
+                }
+
+                // 6. חישוב ודיווח הציון (SCORM 1.2: cmi.core.score.raw, min, max)
+                const finalScore = calculateAssessmentScore(q1Val, q2Vals);
+                const isScoreRawOk = safeScormSet('cmi.core.score.raw', finalScore);
+                const isScoreMinOk = safeScormSet('cmi.core.score.min', '0');
+                const isScoreMaxOk = safeScormSet('cmi.core.score.max', '100');
+
+                if (isScoreRawOk && isScoreMinOk && isScoreMaxOk) {
+                    isScoreSuccess = true;
+                } else {
                     scormState.isSubmitting = false;
                     finalLmsSubmitBtn.disabled = false;
                     finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
@@ -817,9 +844,17 @@ function initAssessment() {
                     return;
                 }
 
-                // 6. שמירת הנתונים ב-LMS (Commit) ובדיקת הצלחת ה-save()
-                const saveSucceeded = window.pipwerks.SCORM.save();
-                if (!saveSucceeded) {
+                // 7. קביעת סטטוס הלמידה (cmi.core.lesson_status):
+                // ציון >= 60 מזכה ב-passed, אחרת failed.
+                // שימור סטטוס: אם הניסיון כבר הוגדר כ-passed, לעולם לא מורידים ל-failed.
+                let calculatedStatus = (finalScore >= 60) ? 'passed' : 'failed';
+                let finalStatus = calculatedStatus;
+                if (scormState.initialLessonStatus === 'passed' && calculatedStatus === 'failed') {
+                    finalStatus = 'passed';
+                }
+
+                isStatusSuccess = safeScormSet('cmi.core.lesson_status', finalStatus);
+                if (!isStatusSuccess) {
                     scormState.isSubmitting = false;
                     finalLmsSubmitBtn.disabled = false;
                     finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
@@ -830,30 +865,72 @@ function initAssessment() {
                     return;
                 }
 
-                // 7. הצלחה באבן דרך 2: נעילת כפתור קבועה והצגת משוב הצלחה מתאים
-                isSavedSuccessfully = true;
-                scormState.isInteractionsReported = true;
+                // 8. שמירת הנתונים ב-LMS (Commit) ובדיקת הצלחת ה-save()
+                isSavedSuccessfully = window.pipwerks.SCORM.save();
+                if (!isSavedSuccessfully) {
+                    scormState.isSubmitting = false;
+                    finalLmsSubmitBtn.disabled = false;
+                    finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
+                    if (moodleErrorMsg) {
+                        moodleErrorMsg.classList.remove('d-none');
+                        moodleErrorMsg.focus();
+                    }
+                    return;
+                }
+
+                // שמירה הצליחה ב-LMS! ננעל את ההגשה סופית
+                scormState.isFinalSubmitted = true;
                 scormState.isSubmitting = false;
                 finalLmsSubmitBtn.disabled = true;
                 finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
 
+                // 9. סיום סשן SCORM יזום (quit) לאחר שמירה מוצלחת
+                let quitSuccess = false;
+                try {
+                    quitSuccess = window.pipwerks.SCORM.quit();
+                    if (quitSuccess) {
+                        scormState.isTerminated = true;
+                        scormState.isConnected = false;
+                    }
+                } catch (qErr) {
+                    console.warn('[SCORM M3] quit() encountered an error, but data was saved:', qErr);
+                }
+
+                // 10. הצגת משוב סיום נגיש בהתאם לסטטוס ולציון
                 if (moodleM2SuccessMsg) {
+                    if (moodleSuccessTitle) {
+                        if (finalStatus === 'passed') {
+                            moodleSuccessTitle.textContent = 'יחידת הלמידה הושלמה בהצלחה!';
+                        } else {
+                            moodleSuccessTitle.textContent = 'ההגשה נקלטה במערכת הלמידה';
+                        }
+                    }
+
+                    if (moodleSuccessDetails) {
+                        const passNotice = (finalStatus === 'passed')
+                            ? 'עברתם את רף המעבר בהצלחה.'
+                            : 'הציון אינו עובר את רף המעבר (60).';
+                        moodleSuccessDetails.textContent = `ציונכם במבדק: ${finalScore} מתוך 100. ${passNotice} הנתונים נשמרו במערכת.`;
+                    }
+
                     moodleM2SuccessMsg.classList.remove('d-none');
                     moodleM2SuccessMsg.focus();
                 }
-
-                // הערה: דיווח ציון, סטטוס passed/failed וסגירת סשן (quit) שמורים לאבן דרך 3
             } catch (err) {
-                console.error('[SCORM M2] Unexpected error during interaction reporting/saving:', err);
+                console.error('[SCORM M3] Unexpected error during final submission sequence:', err);
 
-                // אם השמירה ב-LMS כבר הושלמה וקרתה תקלת ממשק לאחריה, נשמור על נעילת ההגשה למניעת כפילויות
+                // אם השמירה ב-LMS כבר הצליחה וקרתה תקלת ממשק לאחריה, נשמור על נעילת ההגשה למניעת כפילויות
                 if (isSavedSuccessfully) {
-                    scormState.isInteractionsReported = true;
+                    scormState.isFinalSubmitted = true;
                     scormState.isSubmitting = false;
                     finalLmsSubmitBtn.disabled = true;
                     finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+                    if (moodleM2SuccessMsg) {
+                        moodleM2SuccessMsg.classList.remove('d-none');
+                        moodleM2SuccessMsg.focus();
+                    }
                 } else {
-                    // השמירה ב-LMS לא הצליחה או נכשלה לפני save: אפשר ניסיון חוזר והצג שגיאה
+                    // השמירה ב-LMS לא הצליחה: אפשר ניסיון חוזר והצג שגיאה
                     scormState.isSubmitting = false;
                     finalLmsSubmitBtn.disabled = false;
                     finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
@@ -883,8 +960,10 @@ const scormState = {
     isTerminationInProgress: false, // Guard against concurrent termination attempts
     lessonMode: 'normal', // 'normal' | 'review' | 'browse'
     learnerName: '',
+    initialLessonStatus: '', // Preserves initial cmi.core.lesson_status to protect passed status from being downgraded
     interactionBaseIndex: null, // Preserves and reuses assigned indices to prevent duplicate records during retries
-    isInteractionsReported: false, // Prevents duplicate submissions once successfully reported and saved
+    isInteractionsReported: false, // Tracks whether interactions were reported to prevent duplicate calls on retry
+    isFinalSubmitted: false, // Tracks whether the full submission sequence completed successfully
     isSubmitting: false // In-flight submission guard
 };
 
@@ -915,6 +994,37 @@ function safeScormSet(parameter, value) {
 function formatScormTime(date = new Date()) {
     const pad = (n) => String(n).padStart(2, '0');
     return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+/**
+ * Calculates raw assessment score based on SCORM_SPEC.md:
+ * - Q1 correct ('c') = 50 points; otherwise 0.
+ * - Q2 fully correct ('a,b,d') = 50 points.
+ * - Q2 partial (without distractor 'c'): 17 points per correct option (1 opt = 17, 2 opts = 34).
+ * - Distractor 'c' in Q2 = 0 points.
+ * - Q3 is neutral and does not affect the score.
+ * Possible scores: 0, 17, 34, 50, 67, 84, 100.
+ */
+function calculateAssessmentScore(q1Val, q2Vals) {
+    let score = 0;
+
+    // Q1 scoring
+    if (q1Val === 'c') {
+        score += 50;
+    }
+
+    // Q2 scoring
+    const hasC = q2Vals.includes('c');
+    if (!hasC) {
+        const correctPicks = q2Vals.filter(v => ['a', 'b', 'd'].includes(v));
+        if (correctPicks.length === 3) {
+            score += 50; // Full credit for all 3 correct options
+        } else if (correctPicks.length > 0) {
+            score += (correctPicks.length * 17); // 17 points per correct option
+        }
+    }
+
+    return score;
 }
 
 /**
@@ -1014,6 +1124,9 @@ function initScormSession() {
             // Read lesson mode
             readLessonMode();
 
+            // Read initial lesson status to protect existing 'passed' status from being downgraded
+            readInitialLessonStatus();
+
             // Read and display learner name
             readLearnerName();
 
@@ -1046,6 +1159,21 @@ function readLessonMode() {
         }
     } catch (e) {
         scormState.lessonMode = 'normal';
+    }
+}
+
+/**
+ * Reads initial cmi.core.lesson_status to preserve an existing 'passed' status across retries in the same attempt
+ */
+function readInitialLessonStatus() {
+    if (!scormState.isConnected) return;
+    try {
+        const status = window.pipwerks.SCORM.get('cmi.core.lesson_status');
+        if (typeof status === 'string') {
+            scormState.initialLessonStatus = status.trim().toLowerCase();
+        }
+    } catch (e) {
+        scormState.initialLessonStatus = '';
     }
 }
 
