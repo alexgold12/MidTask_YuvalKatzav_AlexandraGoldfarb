@@ -647,9 +647,9 @@ function initAssessment() {
             if (q2Error) q2Error.classList.add('d-none');
         }
 
-        // 3. ולידציה לשאלה 3 (הוזן טקסט שאינו רווחים בלבד - שדה חובה)
+        // 3. ולידציה לשאלה 3 (הוזן טקסט שאינו רווחים בלבד ולא חורג מ-255 תווים - שדה חובה)
         const q3Val = q3Textarea ? q3Textarea.value.trim() : '';
-        if (!q3Val) {
+        if (!q3Val || q3Val.length > 255) {
             hasValidationErrors = true;
             if (q3Error) q3Error.classList.remove('d-none');
             if (q3Feedback) q3Feedback.classList.add('d-none');
@@ -783,8 +783,8 @@ function initAssessment() {
             const selectedQ2Checkboxes = Array.from(form.querySelectorAll('input[name="question2"]:checked'));
             const q3Val = q3Textarea ? q3Textarea.value.trim() : '';
 
-            if (!selectedQ1 || selectedQ2Checkboxes.length === 0 || !q3Val) {
-                console.warn('[SCORM M2] Cannot report interactions: locked answers are missing.');
+            if (!selectedQ1 || selectedQ2Checkboxes.length === 0 || !q3Val || q3Val.length > 255) {
+                console.warn('[SCORM M2] Cannot report interactions: locked answers are missing or invalid.');
                 return;
             }
 
@@ -972,11 +972,15 @@ function reportAssessmentInteractions(q1Val, q2Vals, q3Val) {
     allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.time`, timeStr) && allSetSuccessful;
 
     // Interaction 3: Q3_open_question (fill-in) - Note: correct_responses.0.pattern is NOT sent per spec
-    const q3Clean = q3Val.slice(0, 255);
+    // Enforce 255 character limit strictly without silent truncation
+    if (q3Val.length > 255) {
+        console.error('[SCORM M2] Q3 response exceeds 255 character limit:', q3Val.length);
+        return false;
+    }
     const q3Idx = baseIdx + 2;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.id`, 'Q3_open_question') && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.type`, 'fill-in') && allSetSuccessful;
-    allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.student_response`, q3Clean) && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.student_response`, q3Val) && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.result`, 'neutral') && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q3Idx}.time`, timeStr) && allSetSuccessful;
 
@@ -1033,7 +1037,7 @@ function readLessonMode() {
         const mode = window.pipwerks.SCORM.get('cmi.core.lesson_mode');
         if (mode === 'review') {
             scormState.lessonMode = 'review';
-            showStatusNotice('מצב סקירה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
+            showStatusNotice('היחידה נפתחה לצפייה בלבד. תשובות חדשות לא יישמרו.');
         } else if (mode === 'browse') {
             scormState.lessonMode = 'browse';
             showStatusNotice('מצב תצוגה מקדימה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
