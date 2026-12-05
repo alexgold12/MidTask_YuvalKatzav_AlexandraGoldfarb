@@ -851,132 +851,197 @@ p {
   background-color: var(--bg-light-green);
 }
 
-/* White introductory container with curved bottom edge */
+/* White introductory panel and the green accent behind its upper left edge */
 .focus-intro-card {
-  background-color: var(--surface-card);
-  border-radius: 1.5rem 1.5rem 0 0;
-  padding: 2.5rem 2.5rem 1.5rem;
+  --focus-wave-height: clamp(2rem, 5.4vw, 4.75rem);
   position: relative;
-  margin-bottom: 3rem;
+  isolation: isolate;
+  margin-block-end: clamp(1.5rem, 3.4vw, 3rem);
+}
+
+.focus-intro-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block-start: calc(-1 * clamp(0.8rem, 2vw, 1.8rem));
+  inset-inline-end: 0;
+  inline-size: clamp(7rem, 27vw, 29rem);
+  block-size: clamp(4rem, 13vw, 12rem);
+  background-color: color-mix(in srgb, var(--color-green-secondary) 20%, var(--bg-light-green));
+  clip-path: polygon(0 0, 100% 0, 77% 39%, 61% 81%, 0 100%);
+  transform: translateX(calc(-1 * clamp(0.4rem, 2.1vw, 1.5rem)));
+}
+
+.focus-intro-inner {
+  background-color: var(--surface-card);
+  border-radius: clamp(1rem, 2.4vw, 2rem) clamp(1rem, 2.4vw, 2rem) 0 0;
+  padding: clamp(1.25rem, 3.4vw, 3rem) clamp(1rem, 5.6vw, 5rem) 0.25rem;
+  overflow: clip;
 }
 
 .focus-intro-wave {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -28px;
-  width: 100%;
-  height: 30px;
   display: block;
+  inline-size: 100%;
+  block-size: var(--focus-wave-height);
+  margin-block-start: -1px;
+  fill: var(--surface-card);
   pointer-events: none;
 }
 
 .focus-intro-lead {
-  max-width: 64ch;
-  color: var(--text-body);
+  max-inline-size: 64ch;
 }
 
-.focus-formula-subtitle {
+.focus-intro-lead,
+.focus-formula-subtitle,
+.focus-component-desc {
   color: var(--text-secondary);
 }
 
+.focus-intro-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .focus-intro-target {
-  max-width: 240px;
-  height: auto;
-  object-fit: contain;
+  /* About half of the PNG width is transparent padding. */
+  inline-size: clamp(14rem, 66vw, 20rem);
+  flex: none;
+  block-size: auto;
+  margin-block: -0.6rem -0.9rem;
+}
+
+.focus-components-row {
+  margin-block-start: clamp(1rem, 2.7vw, 2.4rem);
 }
 
 .focus-component-item {
-  padding: 0.75rem 1.25rem;
+  block-size: 100%;
+  padding: 0.7rem 0;
 }
 
 .focus-component-check {
-  width: 24px;
-  height: 24px;
+  inline-size: clamp(1.15rem, 2vw, 1.45rem);
+  aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--surface-annotation);
   color: var(--text-heading);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   flex-shrink: 0;
 }
 
 .focus-component-desc {
-  color: var(--text-secondary);
   font-size: 0.95rem;
 }
 
+.focus-component-col:not(:last-child) .focus-component-item {
+  border-block-end: 1px solid color-mix(in srgb, var(--color-green-secondary) 44%, transparent);
+}
+
 @media (min-width: 768px) {
+  .focus-intro-visual {
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  .focus-intro-target {
+    inline-size: clamp(22rem, 38vw, 34rem);
+    max-inline-size: 190%;
+    margin-block-start: clamp(-2.5rem, -2.8vw, -1rem);
+  }
+
+  .focus-component-item {
+    padding: 0 clamp(0.55rem, 1.7vw, 1.45rem);
+  }
+
+  .focus-component-col:first-child .focus-component-item {
+    padding-inline-start: 0;
+  }
+
   .focus-component-col:not(:last-child) .focus-component-item {
-    border-inline-end: 1px solid rgba(65, 106, 98, 0.22);
+    border-block-end: 0;
+    border-inline-end: 1px solid color-mix(in srgb, var(--color-green-secondary) 44%, transparent);
   }
 }
 
-@media (max-width: 767.98px) {
-  .focus-intro-card {
-    padding: 1.75rem 1.25rem 1.25rem;
-  }
-
-  .focus-component-col:not(:last-child) .focus-component-item {
-    border-bottom: 1px solid rgba(65, 106, 98, 0.2);
-  }
+.focus-example-section {
+  max-inline-size: 75rem;
+  margin-inline: auto;
 }
 
-/* Dark-green selected goal example with yellow annotation pills */
 .focus-example-box {
   background-color: var(--bg-hero-footer);
   color: var(--text-on-dark);
-  border-radius: var(--radius-lg);
-  padding: 1.75rem 2rem;
+  border-radius: var(--radius-sm);
+  padding: clamp(0.85rem, 2vw, 1.5rem) clamp(1rem, 3vw, 2.75rem);
 }
 
 .focus-example-quote {
-  font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+  font-size: clamp(1rem, 0.84rem + 0.65vw, 1.4rem);
   font-weight: 700;
-  line-height: 1.75;
+  line-height: 1.6;
+}
+
+.goal-example-parts {
+  display: grid;
+  gap: 1rem clamp(0.75rem, 2vw, 2rem);
+}
+
+.goal-part {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+  align-content: start;
+  min-inline-size: 0;
 }
 
 .goal-part-highlight {
   text-decoration: underline;
   text-decoration-color: var(--surface-annotation);
-  text-underline-offset: 5px;
-  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+  text-decoration-thickness: 1px;
 }
 
 .goal-annotation-pill {
+  position: relative;
+  justify-self: start;
+  max-inline-size: 100%;
   background-color: var(--surface-annotation);
   color: var(--text-heading);
-  font-family: var(--font-heading);
-  font-size: 0.875rem;
-  font-weight: 700;
-  padding: 0.35rem 1rem;
-  border-radius: var(--radius-pill);
-  position: relative;
-  display: inline-block;
+  font-size: clamp(0.8125rem, 0.7rem + 0.4vw, 1rem);
+  line-height: 1.3;
+  padding: 0.47rem clamp(0.65rem, 2vw, 1.25rem);
+  border-radius: var(--radius-md);
 }
 
-.goal-annotation-bottom-pointer::after,
-.goal-annotation-top-pointer::after {
+.goal-annotation-pill::after {
   content: '';
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-style: solid;
+  inset-block-start: calc(100% - 1px);
+  inset-inline-start: 1.4rem;
+  border: 0.43rem solid transparent;
+  border-block-start-color: var(--surface-annotation);
+  border-block-end: 0;
 }
 
-.goal-annotation-bottom-pointer::after {
-  bottom: -7px;
-  border-width: 7px 7px 0 7px;
-  border-color: var(--surface-annotation) transparent transparent transparent;
+.goal-part-measure .goal-annotation-pill::after {
+  inset-block: auto calc(100% - 1px);
+  border-block-start: 0;
+  border-block-end: 0.43rem solid var(--surface-annotation);
 }
 
-.goal-annotation-top-pointer::after {
-  top: -7px;
-  border-width: 0 7px 7px 7px;
-  border-color: transparent transparent var(--surface-annotation) transparent;
+@media (min-width: 768px) {
+  .goal-example-parts {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    row-gap: 0.65rem;
+  }
+
+  .goal-part-measure {
+    grid-column: 1 / -1;
+    margin-inline-start: clamp(1rem, 12vw, 11rem);
+  }
 }
 
 /* Target-shooting interactive activity */
