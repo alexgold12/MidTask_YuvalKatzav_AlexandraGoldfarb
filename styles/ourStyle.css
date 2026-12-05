@@ -1249,85 +1249,113 @@ p {
    -------------------------------------------------------------------------- */
 .documentation-section {
   background-color: var(--bg-neutral);
+  padding-block: clamp(2.5rem, 4.5vw, 4.5rem) clamp(2.75rem, 5.5vw, 5.75rem);
+  overflow-x: clip;
+}
+
+.doc-content {
+  max-inline-size: 75rem;
+  margin-inline: auto;
+}
+
+.doc-intro {
+  position: relative;
+  margin-block-end: clamp(1rem, 2.3vw, 2rem);
 }
 
 .doc-intro-lead {
   color: var(--text-secondary);
 }
 
-.doc-intro-icon {
-  max-width: 140px;
-  height: auto;
-  object-fit: contain;
+.doc-intro-visual {
+  display: flex;
+  justify-content: center;
+  inline-size: clamp(4.25rem, 21vw, 6rem);
+  overflow: clip;
 }
 
-/* Clean white documentation example with vertical green accent line on the right */
+.doc-intro-icon {
+  flex: none;
+  inline-size: clamp(7rem, 32vw, 10rem);
+  block-size: auto;
+}
+
+@media (min-width: 768px) {
+  .doc-intro-visual {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 50%;
+    translate: -8% -50%;
+    inline-size: clamp(9rem, 18vw, 16rem);
+    overflow: visible;
+  }
+
+  .doc-intro-icon {
+    /* The PNG's visible artwork occupies only about half of its width. */
+    inline-size: clamp(12rem, 23vw, 21rem);
+  }
+}
+
+@media (min-width: 1200px) {
+  .doc-intro-visual {
+    translate: -33% -45%;
+  }
+}
+
 .doc-example-surface {
   background-color: var(--surface-card);
-  border-radius: var(--radius-lg);
-  padding: 1.75rem 2rem;
+  border-radius: var(--radius-sm);
+  padding: clamp(0.9rem, 1.9vw, 1.75rem) clamp(0.85rem, 2vw, 1.85rem);
+  margin-block-end: clamp(1.7rem, 3.6vw, 3.25rem);
 }
 
 .doc-example-accent {
-  border-inline-start: 3px solid var(--bg-hero-footer);
-  padding-inline-start: 1.25rem;
+  border-inline-start: 3px solid var(--color-green-secondary);
+  padding-inline-start: clamp(0.75rem, 1.6vw, 1.4rem);
 }
 
-.doc-example-heading {
+.doc-example-heading,
+.doc-breakdown-title,
+.component-num-title {
   color: var(--text-heading);
 }
 
 .doc-quote-clean {
-  margin: 0;
-  line-height: 1.75;
+  max-inline-size: 76ch;
   color: var(--text-body);
-  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.65;
 }
 
-/* Unified 4-component breakdown list with thin horizontal separators */
 .doc-components-list {
-  border-top: 1px solid rgba(65, 106, 98, 0.25);
+  border-block-start: 1px solid color-mix(in srgb, var(--color-green-secondary) 60%, transparent);
 }
 
 .doc-component-row {
-  padding-block: 1.25rem;
-  border-bottom: 1px solid rgba(65, 106, 98, 0.22);
+  padding-block: clamp(0.75rem, 1.35vw, 1.125rem);
+  border-block-end: 1px solid color-mix(in srgb, var(--color-green-secondary) 25%, transparent);
 }
 
 .component-num-title {
-  font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1rem;
-  color: var(--text-heading);
 }
 
 .component-subtext {
   color: var(--text-secondary);
   font-size: 0.9rem;
-  line-height: 1.4;
-  margin-top: 0.2rem;
+  line-height: 1.45;
+  margin-block-start: 0.15rem;
 }
 
 .component-body {
   color: var(--text-body);
-  font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .doc-conclusion-text {
+  margin-block-start: clamp(1.2rem, 2.6vw, 2.25rem);
   color: var(--text-secondary);
-  font-size: 1rem;
   line-height: 1.65;
-}
-
-@media (max-width: 767.98px) {
-  .doc-example-surface {
-    padding: 1.25rem 1rem;
-  }
-
-  .doc-example-accent {
-    padding-inline-start: 1rem;
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1337,27 +1365,48 @@ p {
   background-color: #F1F5EE;
 }
 
+.assessment-intro {
+  max-inline-size: 75rem;
+  margin-inline: auto;
+  margin-block-end: clamp(1.25rem, 3vw, 2.5rem);
+}
+
 .assessment-cone-icon {
-  width: 72px;
+  inline-size: clamp(3.35rem, 10vw, 8rem);
   height: auto;
   object-fit: contain;
 }
 
 .assessment-intro-lead {
+  max-inline-size: 68ch;
   color: var(--text-secondary);
 }
 
 .assessment-card {
   background-color: var(--surface-card);
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(65, 106, 98, 0.18);
-  box-shadow: var(--shadow-card);
+  max-inline-size: 65rem;
+  margin-inline: auto;
+  padding: clamp(0.9rem, 3.2vw, 2.75rem);
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--color-green-secondary) 24%, transparent);
 }
 
 .assessment-divider {
   height: 1px;
   background-color: rgba(65, 106, 98, 0.2);
-  width: 100%;
+  margin-block: clamp(1.15rem, 2vw, 1.75rem);
+}
+
+.assessment-question-title {
+  color: var(--text-heading);
+  font-size: clamp(1rem, 0.93rem + 0.45vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.45;
+  margin-block-end: 0.75rem;
+}
+
+.assessment-actions {
+  margin-block-start: clamp(1.35rem, 3vw, 2.5rem);
 }
 
 /* Required field indicators */
@@ -1371,7 +1420,8 @@ p {
   font-size: 0.85em;
   font-weight: 400;
   color: var(--text-secondary);
-  margin-right: 0.25rem;
+  margin-inline-start: 0.25rem;
+  white-space: nowrap;
 }
 
 .assessment-fieldset {
@@ -1387,13 +1437,14 @@ p {
 
 /* Choice options (Q1 & Q2) */
 .assessment-choice-item .choice-label {
-  border: 1.5px solid rgba(65, 106, 98, 0.25);
+  border: 1px solid color-mix(in srgb, var(--color-green-secondary) 55%, transparent);
   background-color: var(--bg-neutral);
   color: var(--text-heading);
-  font-weight: 500;
+  border-radius: 0.35rem;
+  padding: 0.5rem clamp(0.55rem, 1.2vw, 0.95rem);
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
-  min-height: 48px;
+  min-block-size: 44px;
   width: 100%;
 }
 
@@ -1407,6 +1458,16 @@ p {
   width: 1.2rem;
   height: 1.2rem;
   border-color: var(--color-green-secondary);
+}
+
+.assessment-choice-item .form-check-input:focus {
+  border-color: var(--bg-hero-footer);
+  box-shadow: none;
+}
+
+.assessment-choice-item .form-check-input:checked {
+  background-color: var(--bg-hero-footer);
+  border-color: var(--bg-hero-footer);
 }
 
 .assessment-choice-item .form-check-input:checked + span {
@@ -1426,7 +1487,7 @@ p {
 
 .assessment-choice-item .choice-label.is-locked:hover {
   background-color: var(--bg-neutral);
-  border-color: rgba(65, 106, 98, 0.25);
+  border-color: color-mix(in srgb, var(--color-green-secondary) 55%, transparent);
 }
 
 .assessment-choice-item .choice-label.is-selected.is-locked:hover {
@@ -1443,26 +1504,39 @@ p {
 .q3-prompt-card {
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid rgba(65, 106, 98, 0.2);
 }
 
 .q3-scenario-top {
   background-color: var(--bg-neutral);
   color: var(--text-body);
-  padding: 1.1rem 1.25rem;
+  padding: clamp(0.75rem, 1.5vw, 1.2rem);
   line-height: 1.65;
 }
 
 .q3-instruction-bottom {
+  position: relative;
   background-color: var(--bg-light-green);
   color: var(--text-heading);
-  padding: 0.9rem 1.25rem;
+  padding: clamp(0.75rem, 1.4vw, 1.1rem);
   line-height: 1.55;
 }
 
-.q3-textarea {
-  border: 1.5px solid rgba(65, 106, 98, 0.3);
-  border-radius: var(--radius-md);
+.q3-instruction-bottom::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: -0.5rem;
+  block-size: 0.55rem;
+  background-color: inherit;
+  clip-path: shape(from 0% 100%, curve to 36% 20% with 6% 40% / 24% 100%, curve to 100% 80% with 63% -20% / 86% 95%, line to 100% 100%, close);
+}
+
+.form-control.q3-textarea {
+  field-sizing: content;
+  min-block-size: clamp(6.5rem, 10vw, 9rem);
+  resize: none;
+  border: 1px solid var(--color-green-secondary);
+  border-radius: 0.35rem;
   padding: 0.85rem 1rem;
   color: var(--text-body);
 }
@@ -1470,10 +1544,32 @@ p {
 .q3-textarea[readonly],
 .q3-textarea:disabled {
   background-color: var(--bg-neutral);
-  border-color: rgba(65, 106, 98, 0.25);
+  border-color: color-mix(in srgb, var(--color-green-secondary) 55%, transparent);
   color: var(--text-body);
   cursor: default;
   opacity: 1;
+}
+
+.q3-response-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.q3-char-count {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.q3-char-count.is-over-limit {
+  color: var(--feedback-error-border);
+  font-weight: 700;
+}
+
+.q3-limit-status {
+  color: var(--text-heading);
 }
 
 /* Q3 live validation indicators */
@@ -1495,12 +1591,20 @@ p {
   font-weight: 700;
 }
 
-/* Q3 non-clickable concept-group pills */
+/* Q3 non-clickable concept indicators */
+.q3-concept-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+  gap: 0.45rem;
+}
+
 .q3-concept-pill {
+  justify-content: center;
+  text-align: center;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.4rem 0.9rem;
+  padding: 0.35rem 0.5rem;
   border-radius: var(--radius-sm);
   border: 1.5px solid rgba(65, 106, 98, 0.3);
   background-color: var(--surface-card);
@@ -1523,7 +1627,7 @@ p {
 }
 
 .q3-treats-img {
-  max-width: 150px;
+  inline-size: clamp(4.8rem, 19vw, 15rem);
   height: auto;
   object-fit: contain;
 }
@@ -1536,32 +1640,49 @@ p {
   font-weight: 600;
 }
 
-/* Question feedback boxes */
+/* Shared feedback for the three assessment questions */
 .question-feedback-box {
+  margin-block-start: clamp(0.85rem, 1.8vw, 1.25rem);
+  padding: clamp(0.85rem, 1.6vw, 1.35rem);
   border-radius: var(--radius-md);
+  background-color: var(--bg-neutral);
+  color: var(--text-heading);
   font-size: 0.95rem;
   line-height: 1.6;
+  text-align: start;
 }
 
 .question-feedback-box.feedback-success {
-  background-color: var(--feedback-success-bg);
-  border: 1px solid #A8DAB5;
-  border-right: 5px solid var(--feedback-success-border);
-  color: #137333;
+  background-color: var(--bg-light-green);
 }
 
-.question-feedback-box.feedback-error {
-  background-color: var(--feedback-error-bg);
-  border: 1px solid #F5B7B1;
-  border-right: 5px solid var(--feedback-error-border);
-  color: var(--feedback-error-border);
-}
-
+.question-feedback-box.feedback-error,
 .question-feedback-box.feedback-partial {
-  background-color: var(--feedback-warning-bg);
-  border: 1px solid #FEEFC3;
-  border-right: 5px solid var(--feedback-warning-border);
-  color: #9A3412;
+  background-color: var(--surface-annotation);
+}
+
+.question-feedback-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.3rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.question-feedback-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.45rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--surface-card);
+  line-height: 1;
+}
+
+.question-feedback-message {
+  margin-block-end: 0;
 }
 
 /* --------------------------------------------------------------------------

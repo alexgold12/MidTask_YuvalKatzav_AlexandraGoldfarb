@@ -310,6 +310,7 @@ function initAssessment() {
 
     const q3Textarea = document.getElementById('q3-open-answer');
     const q3CharCount = document.getElementById('q3-char-count');
+    const q3LimitStatus = document.getElementById('q3-limit-status');
     const q3LenIndicator = document.getElementById('q3-len-indicator');
     const q3ConceptsIndicator = document.getElementById('q3-concepts-indicator');
     const q3ConceptsIndicatorText = document.getElementById('q3-concepts-indicator-text');
@@ -334,6 +335,7 @@ function initAssessment() {
 
     // Track whether assessment has been checked and locked
     let isAssessmentSubmitted = false;
+    let q3OverflowTimer = 0;
 
     // Approved feedback texts
     const feedbackTexts = {
@@ -349,14 +351,70 @@ function initAssessment() {
         }
     };
 
-    // Update live Q3 UI indicators (character count, length check, concept-group pills)
+    const feedbackPresentation = {
+        'feedback-success': { title: 'משוב: תשובה נכונה', icon: '✓' },
+        'feedback-partial': { title: 'משוב: תשובה נכונה חלקית', icon: '◐' },
+        'feedback-error': { title: 'משוב: התשובה אינה נכונה', icon: '↺' },
+        'feedback-neutral': { title: 'משוב: אישור קבלה', icon: 'ⓘ' }
+    };
+
+    function renderQuestionFeedback(panel, state, message) {
+        const { title, icon } = feedbackPresentation[state];
+        const heading = document.createElement(state === 'feedback-neutral' ? 'h4' : 'h3');
+        heading.className = 'question-feedback-heading';
+
+        const symbol = document.createElement('span');
+        symbol.className = 'question-feedback-icon';
+        symbol.setAttribute('aria-hidden', 'true');
+        symbol.textContent = icon;
+        heading.append(symbol, title);
+
+        const body = document.createElement('p');
+        body.className = 'question-feedback-message';
+        body.textContent = message;
+
+        panel.classList.remove('d-none', ...Object.keys(feedbackPresentation));
+        panel.classList.add(state);
+        panel.replaceChildren(heading, body);
+    }
+
+    function updateQ3Counter() {
+        const count = q3Textarea.value.length;
+        const limit = q3Textarea.maxLength;
+        const attemptedOverflow = q3OverflowTimer !== 0;
+        q3CharCount.textContent = `${attemptedOverflow ? limit + 1 : count}/${limit}`;
+        q3CharCount.classList.toggle('is-over-limit', attemptedOverflow);
+
+        const status = attemptedOverflow ? 'לא ניתן להוסיף תווים מעבר למגבלה.' :
+            count === limit ? 'הגעתם למגבלת 255 התווים.' : '';
+        if (q3LimitStatus.textContent !== status) q3LimitStatus.textContent = status;
+    }
+
+    function resetQ3Overflow() {
+        clearTimeout(q3OverflowTimer);
+        q3OverflowTimer = 0;
+        updateQ3Counter();
+    }
+
+    function checkQ3Insertion(text) {
+        const { value, selectionStart, selectionEnd, maxLength } = q3Textarea;
+        const insertedLength = text.replace(/\r\n?/g, '\n').length;
+        const nextLength = value.length - (selectionEnd - selectionStart) + insertedLength;
+        if (nextLength > maxLength) {
+            clearTimeout(q3OverflowTimer);
+            q3OverflowTimer = setTimeout(resetQ3Overflow, 2000);
+            updateQ3Counter();
+        } else if (q3OverflowTimer) {
+            resetQ3Overflow();
+        }
+    }
+
+    // Update the visual counter separately from validation of the retained answer.
     function updateQ3Indicators() {
         if (!q3Textarea) return { isValid: false };
 
         const evaluation = evaluateQ3Response(q3Textarea.value);
-        if (q3CharCount) {
-            q3CharCount.textContent = `${evaluation.rawLength} / 255`;
-        }
+        updateQ3Counter();
         if (q3LenIndicator) {
             q3LenIndicator.setAttribute('data-valid', evaluation.isLengthValid ? 'true' : 'false');
             const icon = q3LenIndicator.querySelector('.q3-status-icon');
@@ -547,12 +605,38 @@ function initAssessment() {
         });
     });
 
-    // Q3 open-question input handler: enforce 255 max, update live indicators
     if (q3Textarea) {
-        q3Textarea.addEventListener('input', () => {
-            if (q3Textarea.value.length > 255) {
-                q3Textarea.value = q3Textarea.value.slice(0, 255);
+        // Native maxlength preserves the unselected text during typing and paste.
+        q3Textarea.addEventListener('beforeinput', event => {
+            if (event.inputType === 'insertFromPaste') return;
+            if (event.inputType.startsWith('insert')) {
+                checkQ3Insertion(event.data ?? event.dataTransfer?.getData('text/plain') ?? '');
+            } else if (q3OverflowTimer) {
+                resetQ3Overflow();
             }
+        });
+        q3Textarea.addEventListener('paste', event => {
+            if (event.clipboardData) checkQ3Insertion(event.clipboardData.getData('text/plain'));
+        });
+
+        // Browsers without intrinsic textarea sizing measure the actual wrapped text.
+        if (!CSS.supports('field-sizing', 'content')) {
+            const resizeQ3Textarea = () => {
+                q3Textarea.style.blockSize = 'auto';
+                const border = q3Textarea.offsetHeight - q3Textarea.clientHeight;
+                q3Textarea.style.blockSize = `${q3Textarea.scrollHeight + border}px`;
+            };
+            let measuredWidth;
+            new ResizeObserver(([entry]) => {
+                if (entry.contentRect.width === measuredWidth) return;
+                measuredWidth = entry.contentRect.width;
+                resizeQ3Textarea();
+            }).observe(q3Textarea);
+            document.fonts.ready.then(resizeQ3Textarea);
+            q3Textarea.addEventListener('input', resizeQ3Textarea);
+        }
+
+        q3Textarea.addEventListener('input', () => {
 
             if (q3Error) q3Error.classList.add('d-none');
             if (q3Feedback) q3Feedback.classList.add('d-none');
@@ -639,14 +723,11 @@ function initAssessment() {
             q1Feedback.classList.remove('d-none', 'feedback-success', 'feedback-error', 'feedback-partial');
             if (selectedQ1.value === 'c') {
                 isQ1Correct = true;
-                q1Feedback.classList.add('feedback-success');
-                q1Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q1.correct}`;
+                renderQuestionFeedback(q1Feedback, 'feedback-success', feedbackTexts.q1.correct);
             } else if (selectedQ1.value === 'a') {
-                q1Feedback.classList.add('feedback-error');
-                q1Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q1.errA}`;
+                renderQuestionFeedback(q1Feedback, 'feedback-error', feedbackTexts.q1.errA);
             } else if (selectedQ1.value === 'b') {
-                q1Feedback.classList.add('feedback-error');
-                q1Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q1.errB}`;
+                renderQuestionFeedback(q1Feedback, 'feedback-error', feedbackTexts.q1.errB);
             }
         }
 
@@ -659,27 +740,22 @@ function initAssessment() {
         const hasD = selectedQ2Values.includes('d');
 
         if (q2Feedback) {
-            q2Feedback.classList.remove('d-none', 'feedback-success', 'feedback-error', 'feedback-partial');
-
             if (hasC) {
                 // מצב קצה: סומן מסיח ג' - תמיד שגוי
-                q2Feedback.classList.add('feedback-error');
-                q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.distractorC}`;
+                renderQuestionFeedback(q2Feedback, 'feedback-error', feedbackTexts.q2.distractorC);
             } else if (hasA && hasB && hasD && selectedQ2Values.length === 3) {
                 // מענה מלא ותקין (א', ב', ד' בלבד)
                 isQ2Correct = true;
-                q2Feedback.classList.add('feedback-success');
-                q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.correct}`;
+                renderQuestionFeedback(q2Feedback, 'feedback-success', feedbackTexts.q2.correct);
             } else {
                 // ללא ג', אך חסר אחד מתוך א', ב', ד'
-                q2Feedback.classList.add('feedback-partial');
-                q2Feedback.innerHTML = `<strong>משוב: </strong>${feedbackTexts.q2.partial}`;
+                renderQuestionFeedback(q2Feedback, 'feedback-partial', feedbackTexts.q2.partial);
             }
         }
 
         // שאלה 3: הצגת אישור קבלה ניטרלי בלבד (ללא הערכת נכונות, צבע טקסט רגיל)
         if (q3Feedback) {
-            q3Feedback.classList.remove('d-none');
+            renderQuestionFeedback(q3Feedback, 'feedback-neutral', 'תשובתך התקבלה בהצלחה!');
         }
 
         // נעילת המבדק למניעת עריכה חוזרת או עיבוד משוב כפול
