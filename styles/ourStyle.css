@@ -5,46 +5,78 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. משתני עיצוב מערכתיים (:root)
+   1. Semantic Design Tokens (:root)
    -------------------------------------------------------------------------- */
 :root {
-  /* פלטת צבעי מותג */
-  --igdcb-navy: #1B365D;
-  /* צבע ראשי: כותרות, כפתורים מרכזיים, Footer */
-  --igdcb-teal: #38B6C8;
-  /* צבע מותג משני: קווים ואלמנטים דקורטיביים */
-  --igdcb-teal-dark: #00859B;
-  /* טורקיז עמוק נגיש (יחס ניגודיות 4.5:1 ומעלה) */
-  --igdcb-teal-soft: #E8F7F9;
-  /* רקע מודגש רך: Hero, כרטיסים פעילים */
-  --igdcb-orange: #E87722;
-  /* צבע הדגשה/אקסנט: Focus Ring, התראות רכות, כפתור מעבר לסיכום */
-  --igdcb-bg: #F8FAFC;
-  /* רקע עמוד ראשי (אפור-שלג בהיר) */
-  --igdcb-surface: #FFFFFF;
-  /* רקע כרטיסי תוכן ומשטחים לבנים */
-  --igdcb-text: #1E293B;
-  /* טקסט גוף ראשי (פחם כהה, ניגודיות מעל 12:1) */
-  --igdcb-text-muted: #64748B;
-  /* טקסט משני/הנחיות */
+  /* Section & page backgrounds */
+  --bg-hero-footer: #183E37;
+  --bg-light-green: #E8EFE3;
+  --bg-neutral: #F7F5F3;
+  --bg-summary: #F6DE96;
+
+  /* Content surfaces */
+  --surface-card: #FFFFFF;
+  --surface-annotation: #F6DE96;
+
+  /* Brand & primary actions */
+  --color-green-secondary: #416A62;
+  --action-primary: #FDD55A;
+  --action-primary-hover: #F6E2A3;
+  --action-primary-border: #183E37;
+
+  /* Typography colors */
+  --text-heading: #19362E;
+  --text-body: #000000;
+  --text-secondary: #405851;
+  --text-on-dark: #FFFFFF;
+
+  /* Interactive & functional feedback states */
+  --state-disabled-bg: #E2E8F0;
+  --state-disabled-text: #475569;
+  --focus-ring: #D97706;
+
+  --feedback-success-bg: #E6F4EA;
+  --feedback-success-border: #2E7D32;
+  --feedback-warning-bg: #FEF7E0;
+  --feedback-warning-border: #D97706;
+  --feedback-error-bg: #FCE8E6;
+  --feedback-error-border: #C5221F;
+
+  /* Typography: Rubik as sole font family */
+  --font-heading: 'Rubik', sans-serif;
+  --font-body: 'Rubik', sans-serif;
+
+  /* Spacing & radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 50rem;
+
+  /* Subtle elevations */
+  --shadow-subtle: 0 2px 10px rgba(24, 62, 55, 0.06);
+  --shadow-card: 0 4px 16px rgba(24, 62, 55, 0.08);
+  --shadow-hover: 0 8px 24px rgba(24, 62, 55, 0.12);
+
+  /* Legacy token aliases for sections not yet redesigned */
+  --igdcb-navy: var(--text-heading);
+  --igdcb-teal: var(--color-green-secondary);
+  --igdcb-teal-dark: var(--color-green-secondary);
+  --igdcb-teal-soft: var(--bg-light-green);
+  --igdcb-orange: var(--focus-ring);
+  --igdcb-bg: var(--bg-neutral);
+  --igdcb-surface: var(--surface-card);
+  --igdcb-text: var(--text-body);
+  --igdcb-text-muted: var(--text-secondary);
   --igdcb-border: #CBD5E1;
-  /* מסגרות כרטיסים וקווי הפרדה */
 
-  /* צבעי משוב ואינדיקציה */
-  --color-success: #10B981;
-  /* משוב נכון / הצלחה */
-  --color-success-bg: #ECFDF5;
-  /* רקע משוב הצלחה */
-  --color-warning: #F59E0B;
-  /* משוב חלקי / אזהרה */
-  --color-warning-bg: #FEF3C7;
-  /* רקע משוב אזהרה */
-  --color-danger: #EF4444;
-  /* משוב שגוי / חסר */
-  --color-danger-bg: #FEF2F2;
-  /* רקע משוב שגיאה */
+  --color-success: var(--feedback-success-border);
+  --color-success-bg: var(--feedback-success-bg);
+  --color-warning: var(--feedback-warning-border);
+  --color-warning-bg: var(--feedback-warning-bg);
+  --color-danger: var(--feedback-error-border);
+  --color-danger-bg: var(--feedback-error-bg);
 
-  /* צבעי מקרא ומרקור תיעוד (שלב 3) */
+  /* Documentation highlight tokens (Stage 3) */
   --mark-context-bg: #DBEAFE;
   --mark-context-text: #1E40AF;
   --mark-behavior-bg: #FEF3C7;
@@ -53,24 +85,6 @@
   --mark-intervention-text: #9D174D;
   --mark-conclusion-bg: #D1FAE5;
   --mark-conclusion-text: #065F46;
-
-  /* טיפוגרפיה */
-  --font-heading: 'Rubik', sans-serif;
-  --font-body: 'Assistant', sans-serif;
-
-  /* מרווחים ורדיוסים */
-  --radius-sm: 0.5rem;
-  /* 8px */
-  --radius-md: 0.75rem;
-  /* 12px */
-  --radius-lg: 1rem;
-  /* 16px */
-  --radius-pill: 50rem;
-
-  /* צלליות עדינות */
-  --shadow-subtle: 0 2px 10px rgba(27, 54, 93, 0.06);
-  --shadow-card: 0 4px 16px rgba(27, 54, 93, 0.08);
-  --shadow-hover: 0 8px 24px rgba(27, 54, 93, 0.12);
 }
 
 /* --------------------------------------------------------------------------
@@ -98,12 +112,13 @@ html {
 
 body {
   font-family: var(--font-body);
-  font-size: 1.1rem;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   line-height: 1.65;
-  color: var(--igdcb-text);
-  background-color: var(--igdcb-bg);
+  color: var(--text-body);
+  background-color: var(--bg-neutral);
   margin: 0;
   padding: 0;
+  overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -116,8 +131,8 @@ body {
   position: absolute;
   top: -100px;
   right: 1rem;
-  background-color: var(--igdcb-navy);
-  color: #FFFFFF;
+  background-color: var(--bg-hero-footer);
+  color: var(--text-on-dark);
   padding: 0.75rem 1.25rem;
   border-radius: var(--radius-sm);
   font-weight: 700;
@@ -129,23 +144,23 @@ body {
 
 .skip-link:focus {
   top: 1rem;
-  outline: 3px solid var(--igdcb-orange);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-/* מסגרת פוקוס בולטת ואחידה לכל רכיב אינטראקטיבי */
+/* Visible focus indicator for all interactive elements */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--igdcb-orange) !important;
+  outline: 3px solid var(--focus-ring) !important;
   outline-offset: 3px !important;
 }
 
 /* --------------------------------------------------------------------------
-   4. היררכיית טיפוגרפיה
+   4. Responsive Typography Hierarchy (Rubik)
    -------------------------------------------------------------------------- */
 h1,
 h2,
@@ -154,29 +169,32 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  color: var(--igdcb-navy);
+  color: var(--text-heading);
   margin-top: 0;
 }
 
 h1 {
-  font-size: 2.25rem;
-  /* 36px */
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
   font-weight: 800;
   line-height: 1.2;
 }
 
 h2 {
-  font-size: 1.75rem;
-  /* 28px */
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
   font-weight: 700;
   line-height: 1.3;
 }
 
 h3 {
-  font-size: 1.3rem;
-  /* 21px */
+  font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
   font-weight: 700;
   line-height: 1.35;
+}
+
+h4 {
+  font-size: clamp(1.125rem, 1.05rem + 0.25vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 p {
@@ -195,18 +213,6 @@ p {
   .section-padding {
     padding-top: 2.75rem;
     padding-bottom: 2.75rem;
-  }
-
-  h1 {
-    font-size: 1.85rem;
-  }
-
-  h2 {
-    font-size: 1.5rem;
-  }
-
-  h3 {
-    font-size: 1.2rem;
   }
 }
 
@@ -236,13 +242,13 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   6. סרגל ניווט עליון דביק ומד התקדמות (Header & Navigation)
+   6. Sticky Header, Navigation & Progress Bar
    -------------------------------------------------------------------------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 1030;
-  background-color: var(--igdcb-surface);
+  background-color: var(--surface-card);
   box-shadow: var(--shadow-subtle);
   transition: box-shadow 0.2s ease;
 }
@@ -266,9 +272,9 @@ p {
 .navbar-nav .nav-link {
   font-family: var(--font-heading);
   font-size: 1rem;
-  font-weight: 700;
-  color: var(--igdcb-navy);
-  padding: 0.5rem 0.85rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  padding: 0.5rem 0.9rem;
   border-radius: var(--radius-sm);
   transition: color 0.2s ease, background-color 0.2s ease;
   min-height: 44px;
@@ -277,127 +283,273 @@ p {
 }
 
 .navbar-nav .nav-link:hover {
-  color: var(--igdcb-teal-dark);
-  background-color: var(--igdcb-teal-soft);
+  color: var(--text-heading);
+  background-color: var(--bg-light-green);
 }
 
 .navbar-nav .nav-link.active,
 .navbar-nav .nav-link[aria-current="page"] {
-  color: var(--igdcb-teal-dark);
-  background-color: var(--igdcb-teal-soft);
+  color: var(--text-heading);
+  background-color: var(--bg-light-green);
   font-weight: 700;
 }
 
 .navbar-toggler {
-  border-color: var(--igdcb-border);
+  border-color: var(--color-green-secondary);
   padding: 0.5rem 0.75rem;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .navbar-toggler:focus {
   box-shadow: none;
-  outline: 3px solid var(--igdcb-orange) !important;
+  outline: 3px solid var(--focus-ring) !important;
 }
 
-/* מד התקדמות אופקי */
+/* Horizontal scroll progress bar */
 .header-progress-container {
   width: 100%;
   height: 5px;
-  background-color: #E2E8F0;
+  background-color: var(--bg-light-green);
   overflow: hidden;
 }
 
 .header-progress-bar {
   height: 100%;
   width: 0%;
-  background-color: var(--igdcb-navy);
+  background-color: var(--bg-hero-footer);
   transition: width 0.1s ease-out;
 }
 
 /* --------------------------------------------------------------------------
-   7. חלק 1: עמוד נחיתה ופתיחת היחידה (Hero)
+   7. Hero & Learning Objectives (#section-hero)
    -------------------------------------------------------------------------- */
 .hero-section {
-  background-color: var(--igdcb-teal-soft);
-  border-bottom: 1px solid rgba(56, 182, 200, 0.25);
+  background-color: var(--bg-neutral);
+  padding-top: 1.5rem;
   position: relative;
 }
 
+/* Inset Hero card with transparent outer bounds so illustration can overlap */
+.hero-card {
+  position: relative;
+  padding: 2.75rem 2.5rem 2.25rem;
+}
+
+/* Clipped decorative background layer: curved dark-green base, organic blob, paw outline */
+.hero-bg-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-bg-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Outlined paw decoration in upper-left corner */
+.hero-paw-outline {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.55rem;
+  width: 118px;
+  height: 118px;
+  color: rgba(255, 255, 255, 0.2);
+  transform: rotate(-18deg);
+}
+
+.hero-content-row {
+  z-index: 2;
+}
+
+.hero-greeting {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2.15rem);
+  font-weight: 800;
+  color: var(--text-on-dark);
+  line-height: 1.2;
+}
+
 .hero-title {
-  color: var(--igdcb-navy);
+  color: var(--text-on-dark);
   margin-bottom: 1rem;
 }
 
 .hero-desc {
-  color: var(--igdcb-text);
-  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
   line-height: 1.7;
+  max-width: 52ch;
 }
 
+/* Shared 3D Primary CTA Button */
+.btn-cta-3d,
 .btn-cta {
-  background-color: var(--igdcb-navy);
-  color: #FFFFFF;
-  border: 2px solid var(--igdcb-navy);
+  background-color: var(--action-primary);
+  color: var(--text-heading);
+  border: 3px solid var(--action-primary-border);
   border-radius: var(--radius-pill);
-  padding: 0.75rem 1.75rem;
-  font-size: 1.1rem;
+  padding: 0.8rem 2rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   font-weight: 700;
   min-height: 48px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
-  transition: all 0.2s ease-in-out;
+  box-shadow:
+    0 6px 0 var(--action-primary-border),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 0 rgba(24, 62, 55, 0.18);
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
   text-decoration: none;
 }
 
-.btn-cta:hover,
-.btn-cta:focus {
-  background-color: #12243e;
-  border-color: #12243e;
-  color: #FFFFFF;
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card);
+.btn-cta-3d:hover,
+.btn-cta:hover {
+  background-color: var(--action-primary-hover);
+  color: var(--text-heading);
+  border-color: var(--action-primary-border);
+  box-shadow:
+    0 6px 0 var(--action-primary-border),
+    inset 0 3px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(24, 62, 55, 0.18);
 }
 
+.btn-cta-3d:active,
 .btn-cta:active {
-  transform: translateY(0);
+  background-color: var(--action-primary-hover);
+  color: var(--text-heading);
+  transform: translateY(3px);
+  box-shadow:
+    0 3px 0 var(--action-primary-border),
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(24, 62, 55, 0.2);
+}
+
+.btn-cta-3d:disabled,
+.btn-cta-3d.disabled,
+.btn-cta:disabled,
+.btn-cta.disabled {
+  background-color: var(--state-disabled-bg);
+  color: var(--state-disabled-text);
+  border-color: var(--state-disabled-text);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .info-badge {
-  background-color: var(--igdcb-surface);
-  color: var(--igdcb-navy);
-  border: 1px solid var(--igdcb-border);
-  border-radius: var(--radius-pill);
-  padding: 0.65rem 1.25rem;
+  color: rgba(255, 255, 255, 0.9);
   font-size: 0.95rem;
-  font-weight: 600;
-  min-height: 48px;
-  box-shadow: var(--shadow-subtle);
+  font-weight: 500;
+  padding: 0.25rem 0;
 }
 
-.learning-goals-card {
-  background-color: var(--igdcb-surface);
-  border: 1px solid var(--igdcb-border);
-  border-top: 4px solid var(--igdcb-teal-dark);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
-  box-shadow: var(--shadow-card);
+.hero-media-col {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-illustration {
+  width: 100%;
+  max-width: 580px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Desktop: enlarge and lower Hero illustration so it crosses the curved bottom boundary */
+@media (min-width: 992px) {
+  .hero-card {
+    padding: 3.25rem 3.25rem 2.5rem;
+  }
+
+  .hero-illustration {
+    max-width: 640px;
+    margin-bottom: -5.25rem;
+  }
+}
+
+/* Mobile & tablet adjustments */
+@media (max-width: 991.98px) {
+  .hero-card {
+    padding: 2rem 1.5rem 1.75rem;
+  }
+
+  .hero-paw-outline {
+    width: 84px;
+    height: 84px;
+    top: 0.35rem;
+    left: 0.4rem;
+  }
+}
+
+/* Learning objectives band on neutral #F7F5F3 background */
+.learning-goals-band {
+  background-color: var(--bg-neutral);
+  padding-top: 2.5rem;
+  padding-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 992px) {
+  .learning-goals-band {
+    padding-top: 4rem;
+  }
 }
 
 .learning-goals-title {
-  color: var(--igdcb-navy);
-  font-size: 1.35rem;
+  color: var(--text-heading);
+  font-weight: 700;
 }
 
-.learning-goals-list li {
-  font-size: 1.05rem;
+/* Single shared #E8EFE3 rounded surface containing three objectives */
+.learning-goals-surface {
+  background-color: var(--bg-light-green);
+  border-radius: 1.25rem;
+  padding: 1.75rem 2rem;
+}
+
+.learning-goal-item {
+  padding: 0.25rem 0;
+}
+
+/* Uniform responsive image area for all three objective illustrations */
+.learning-goal-icon-box {
+  width: 72px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.learning-goal-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.learning-goal-text {
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.5;
-  color: var(--igdcb-text);
+  color: var(--text-heading);
 }
 
-.goal-icon {
-  stroke: var(--color-success);
+@media (max-width: 767.98px) {
+  .learning-goals-surface {
+    padding: 1.25rem;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -993,17 +1145,6 @@ p {
 
 .summary-section:focus {
   outline: none;
-}
-
-.summary-greeting-card {
-  background-color: #E6F4EA;
-  border: 2px solid #A8DAB5;
-  box-shadow: var(--shadow-subtle);
-}
-
-.summary-greeting-lead {
-  color: #137333;
-  line-height: 1.4;
 }
 
 .summary-principle-card {

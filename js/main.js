@@ -394,7 +394,6 @@ function initAssessment() {
     const assessmentModeNotice = document.getElementById('assessment-mode-notice');
     const assessmentModeNoticeTitle = document.getElementById('assessment-mode-notice-title');
     const assessmentModeNoticeText = document.getElementById('assessment-mode-notice-text');
-    const summaryGreetingCard = document.getElementById('summary-greeting-card') || document.querySelector('.summary-greeting-card');
 
     // משתנה מעקב האם ההערכה נבדקה וננעלה
     let isAssessmentSubmitted = false;
@@ -526,15 +525,12 @@ function initAssessment() {
             guidanceText.classList.add('d-none');
         }
 
-        // 4. חשיפת הסיכום ופריט הניווט, הסתרת כרטיסיית הברכה האישית והסתרת כפתור ההגשה
+        // 4. חשיפת הסיכום ופריט הניווט, והסתרת כפתור ההגשה
         if (summarySection) {
             summarySection.classList.remove('d-none');
         }
         if (navItemSummary) {
             navItemSummary.classList.remove('d-none');
-        }
-        if (summaryGreetingCard) {
-            summaryGreetingCard.classList.add('d-none');
         }
         if (finalLmsSubmitBtn) {
             finalLmsSubmitBtn.disabled = true;
@@ -1237,26 +1233,27 @@ function readLearnerName() {
 }
 
 /**
- * Safely inserts the learner name using textContent
+ * Safely inserts the learner name into the Hero greeting using textContent
  */
 function displayLearnerName(name) {
-    const greetingText = document.getElementById('summary-greeting-text');
-    const studentNameSpan = document.getElementById('student-name');
+    const heroGreeting = document.getElementById('hero-greeting');
+    if (!heroGreeting) return;
 
-    if (studentNameSpan) {
-        studentNameSpan.textContent = name;
-    } else if (greetingText) {
-        greetingText.textContent = `כל הכבוד ${name}! סיימת את יחידת הלמידה.`;
-    }
+    heroGreeting.textContent = 'שלום ';
+    const nameSpan = document.createElement('span');
+    nameSpan.id = 'student-name';
+    nameSpan.textContent = name;
+    heroGreeting.appendChild(nameSpan);
+    heroGreeting.appendChild(document.createTextNode('!'));
 }
 
 /**
- * Restores the generic greeting without a name
+ * Restores the generic Hero greeting without a name
  */
 function displayGenericGreeting() {
-    const greetingText = document.getElementById('summary-greeting-text');
-    if (greetingText) {
-        greetingText.textContent = 'כל הכבוד! סיימת את יחידת הלמידה.';
+    const heroGreeting = document.getElementById('hero-greeting');
+    if (heroGreeting) {
+        heroGreeting.textContent = 'שלום לך';
     }
 }
 
