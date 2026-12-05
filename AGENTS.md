@@ -14,6 +14,7 @@ These instructions apply to all AI-assisted development work in this repository.
 ## 2. Responsive Design
 
 - Follow a mobile-first, responsive approach rather than creating unrelated fixed layouts for each device.
+- Avoid duplicating markup or behavior for desktop and mobile when a shared responsive implementation is possible.
 - Use Bootstrap containers, grid, flex utilities, and breakpoints when appropriate. Supplement with focused custom CSS only when needed.
 - Use flexible sizing where appropriate; avoid unintended horizontal scrolling and ensure media scales within its container.
 - Adapt layout, spacing, sizing, and arrangement across mobile, tablet, desktop, and intermediate viewport widths.
@@ -36,22 +37,25 @@ These instructions apply to all AI-assisted development work in this repository.
 ## 4. Code Quality and Architecture
 
 - Separate HTML structure, CSS presentation, and JavaScript behavior into appropriate files.
-- Use clear, consistent names and readable, appropriately scoped functions. Prefer `addEventListener` over inline event handlers.
-- Avoid unnecessary duplication and complexity. Reuse code where beneficial without overengineering.
+- Use clear, consistent English names, readable, appropriately scoped functions, and concise English code comments. Prefer `addEventListener` over inline event handlers.
+- Avoid unnecessary duplication and complexity. Maintain a single source of truth for content, component state, validation rules, and scoring logic. Keep the code simple, concise, readable, and appropriate for a university web development project; do not overengineer.
 - Prefer Bootstrap utilities for standard layout and spacing; keep custom CSS organized and use variables for repeated values.
-- Preserve existing working functionality and avoid modifying unrelated files.
+- Update existing CSS rules and functions where appropriate rather than creating unnecessary overrides or duplicate functions. Avoid unnecessary `!important` declarations, excessive specificity, temporary patches, and redundant CSS overrides; resolve issues at their source.
+- Preserve existing verified functionality—especially SCORM communication, interaction reporting, session management, review mode, standalone behavior, navigation, and progress tracking—except for explicitly approved requirement changes, and avoid modifying unrelated files.
 - You may make small, local improvements such as clarifying names, simplifying functions, or removing minor duplication within the task's scope.
 - **Request approval before major file reorganizations, substantial refactoring, splitting modules extensively, or changing the project's architecture.**
 
 ## 5. AI Development Workflow
 
-- Before starting a task, inspect the relevant existing code and approved project documents. Treat the specification, content, wireframes, and design guidelines as the sources for what to build; do not invent major features or content.
+- Before starting a task or replacing a component, inspect its existing HTML, CSS, JavaScript, event listeners, dependencies, and approved project documents. Treat the specification, content, wireframes, and design guidelines as the sources for what to build; do not invent major features or content.
+- Replace obsolete implementations instead of adding new implementations alongside them, and remove obsolete markup, styles, functions, event listeners, and references within the approved task scope after verifying that they are no longer needed.
+- Include new runtime assets and approved local dependencies in `imsmanifest.xml`.
 - Work in small, focused, verifiable increments rather than attempting to implement the entire website at once.
 - For small, clearly scoped tasks, proceed independently within these rules.
 - For complex tasks, significant changes, or potentially risky operations, first present a concise implementation plan, identify affected files, and **wait for approval**.
 - Ask for clarification when missing information could materially change functionality, layout, accessibility, or user experience.
 - Do not overwrite unrelated changes, delete important project files, or execute destructive operations without explicit approval.
-- After each task, summarize what changed, which files were affected, and any limitations or unresolved questions.
+- After each development task, check the affected code for duplication, obsolete code, unused references, and regressions, then summarize what changed, which files were affected, and any limitations or unresolved questions.
 
 ## 6. Testing and Verification
 
@@ -61,7 +65,7 @@ These instructions apply to all AI-assisted development work in this repository.
 - Check relevant accessibility concerns, including semantic structure, labels, keyboard access, focus behavior, and contrast. Automated checks do not replace manual accessibility testing.
 - Compare implemented behavior and layout against the approved specification and wireframes.
 - For checks requiring a person or unavailable tools, provide clear manual testing steps, expected results, and what to inspect if a test fails.
-- Report exactly which checks were performed, their outcomes, and what remains untested. **Never claim a test passed unless it was actually executed.**
+- Report exactly which checks were performed, their outcomes, and what remains untested. **Never claim that accessibility, responsive behavior, or functional tests have passed unless they were actually executed.**
 - Consider browser caching when investigating apparently unchanged CSS or JavaScript.
 
 ## 7. GitHub Collaboration
