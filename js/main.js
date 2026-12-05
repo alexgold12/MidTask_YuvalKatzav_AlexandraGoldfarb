@@ -328,6 +328,7 @@ function initAssessment() {
     const moodleM2SuccessMsg = document.getElementById('moodle-m2-success-message');
     const moodleSuccessTitle = document.getElementById('moodle-success-title');
     const moodleSuccessDetails = document.getElementById('moodle-success-details');
+    const moodleSessionDetails = document.getElementById('moodle-session-details');
     const moodleErrorMsg = document.getElementById('moodle-submission-error-message');
     const assessmentModeNotice = document.getElementById('assessment-mode-notice');
     const assessmentModeNoticeTitle = document.getElementById('assessment-mode-notice-title');
@@ -787,6 +788,8 @@ function initAssessment() {
     // כפתור סיום והגשת הלומדה (בתחתית הסיכום)
     if (finalLmsSubmitBtn) {
         finalLmsSubmitBtn.addEventListener('click', () => {
+            if (finalLmsSubmitBtn.disabled) return;
+
             // 1. מצב Standalone (מחוץ ל-LMS) — שימור ההתנהגות המאושרת במלואה
             if (!scormState.isConnected) {
                 if (standaloneCompletionMsg) {
@@ -795,6 +798,9 @@ function initAssessment() {
                 }
                 finalLmsSubmitBtn.disabled = true;
                 finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+                if (standaloneCompletionMsg && scormState.lessonMode === 'normal') {
+                    queueCompletionConfetti(standaloneCompletionMsg);
+                }
                 return;
             }
 
@@ -929,22 +935,33 @@ function initAssessment() {
                 // 10. הצגת משוב סיום נגיש בהתאם לסטטוס ולציון
                 if (moodleM2SuccessMsg) {
                     if (moodleSuccessTitle) {
-                        if (finalStatus === 'passed') {
+                        if (calculatedStatus === 'passed') {
                             moodleSuccessTitle.textContent = 'יחידת הלמידה הושלמה בהצלחה!';
                         } else {
-                            moodleSuccessTitle.textContent = 'ההגשה נקלטה במערכת הלמידה';
+                            moodleSuccessTitle.textContent = 'סיימתם את יחידת הלמידה!';
                         }
                     }
 
                     if (moodleSuccessDetails) {
-                        const passNotice = (finalStatus === 'passed')
+                        const passNotice = (calculatedStatus === 'passed')
                             ? 'עברתם את רף המעבר בהצלחה.'
                             : 'הציון אינו עובר את רף המעבר (60).';
-                        moodleSuccessDetails.textContent = `ציונכם במבדק: ${finalScore} מתוך 100. ${passNotice} הנתונים נשמרו במערכת.`;
+                        const preservedStatusNotice = finalStatus !== calculatedStatus
+                            ? ' סטטוס המעבר שנשמר קודם נשאר בתוקף.' : '';
+                        moodleSuccessDetails.textContent = `ציונכם במבדק: ${finalScore} מתוך 100. ${passNotice}${preservedStatusNotice} הנתונים נשמרו במערכת.`;
+                    }
+
+                    if (moodleSessionDetails && !quitSuccess) {
+                        moodleSessionDetails.textContent = 'לא התקבל אישור שהסשן נסגר.';
                     }
 
                     moodleM2SuccessMsg.classList.remove('d-none');
                     moodleM2SuccessMsg.focus();
+
+                    const isRevisitedAttempt = ['passed', 'failed', 'completed'].includes(scormState.initialLessonStatus);
+                    if (quitSuccess && scormState.lessonMode === 'normal' && !isRevisitedAttempt) {
+                        queueCompletionConfetti(moodleM2SuccessMsg);
+                    }
                 }
             } catch (err) {
                 console.error('[SCORM M3] Unexpected error during final submission sequence:', err);
@@ -972,6 +989,133 @@ function initAssessment() {
             }
         });
     }
+}
+
+function queueCompletionConfetti(panel) {
+    const frame = requestAnimationFrame(() => {
+        window.removeEventListener('pagehide', cancelQueuedConfetti);
+        playCompletionConfetti(panel);
+    });
+
+    function cancelQueuedConfetti() {
+        cancelAnimationFrame(frame);
+    }
+
+    window.addEventListener('pagehide', cancelQueuedConfetti, { once: true });
+}
+
+function playCompletionConfetti(panel) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!panel.isConnected || document.hidden || reducedMotion.matches ||
+        document.querySelector('.completion-confetti')) return;
+
+    const layer = document.createElement('canvas');
+    const context = layer.getContext('2d');
+    if (!context) return;
+
+    layer.className = 'completion-confetti';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+
+    const theme = getComputedStyle(panel);
+    const palette = ['--bg-hero-footer', '--color-green-secondary', '--action-primary', '--focus-ring', '--bg-light-green']
+        .map(token => theme.getPropertyValue(token).trim());
+    const lightOutline = theme.getPropertyValue('--surface-card').trim();
+    const duration = 4050;
+    let width;
+    let height;
+    let frame;
+
+    function resizeCanvas() {
+        ({ width, height } = layer.getBoundingClientRect());
+        if (!width || !height) return;
+        const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4000000 / (width * height)));
+        layer.width = Math.ceil(width * scale);
+        layer.height = Math.ceil(height * scale);
+        context.setTransform(layer.width / width, 0, 0, layer.height / height, 0, 0);
+    }
+
+    resizeCanvas();
+    const density = Math.round(Math.min(220, Math.max(92, 70 + width * height / 7800)));
+    const particles = Array.from({ length: density }, (_, index) => ({
+        direction: index % 2 === 0 ? 1 : -1,
+        launch: Math.random() * 0.26 + (index % 6 < 2 ? 0.36 : 0),
+        originY: 0.32 + Math.random() * 0.6,
+        reach: 0.15 + Math.random() * 0.83,
+        lift: 0.72 + Math.random() * 1.35,
+        fall: 0.28 + Math.random() * 0.36,
+        sway: 0.012 + Math.random() * 0.035,
+        phase: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 15,
+        tumble: 4 + Math.random() * 9,
+        size: 4 + Math.random() * 7,
+        round: index % 5 === 0,
+        fill: palette[index % palette.length],
+        outline: index % palette.length < 2 ? lightOutline : palette[0]
+    }));
+
+    function draw(timestamp) {
+        const elapsed = timestamp - startedAt;
+        if (elapsed >= duration || document.hidden || reducedMotion.matches) {
+            removeConfetti();
+            return;
+        }
+
+        context.clearRect(0, 0, width, height);
+        const fade = Math.min(1, (duration - elapsed) / 520);
+        const sizeScale = width < 600 ? 0.82 : 1;
+
+        for (const piece of particles) {
+            const age = elapsed / 1000 - piece.launch;
+            if (age < 0) continue;
+
+            // Launch energy decays while falling speed builds toward a limit.
+            const rise = (1 - Math.exp(-1.55 * age)) / 1.55;
+            const sweep = piece.reach * (1 - Math.exp(-2.75 * age));
+            const sway = piece.sway * (Math.sin(age * 3.5 + piece.phase) - Math.sin(piece.phase));
+            const x = ((piece.direction === 1 ? 0 : 1) + piece.direction * (sweep + sway)) * width;
+            const y = (piece.originY - piece.lift * rise + piece.fall * (age - rise)) * height;
+            const size = piece.size * sizeScale;
+            if (x < -size || x > width + size || y < -size || y > height + size) continue;
+
+            context.save();
+            context.translate(x, y);
+            context.rotate(piece.phase + age * piece.spin);
+            context.scale(1, 0.27 + 0.73 * Math.abs(Math.cos(age * piece.tumble + piece.phase)));
+            context.globalAlpha = fade * Math.min(1, age * 12);
+            context.fillStyle = piece.fill;
+            context.strokeStyle = piece.outline;
+            context.lineWidth = 0.8;
+            context.beginPath();
+            if (piece.round) {
+                context.ellipse(0, 0, size * 0.48, size * 0.48, 0, 0, Math.PI * 2);
+            } else {
+                context.rect(-size * 0.36, -size * 0.62, size * 0.72, size * 1.24);
+            }
+            context.fill();
+            context.stroke();
+            context.restore();
+        }
+
+        frame = requestAnimationFrame(draw);
+    }
+
+    function removeConfetti() {
+        cancelAnimationFrame(frame);
+        resizeObserver.disconnect();
+        reducedMotion.removeEventListener('change', removeConfetti);
+        window.removeEventListener('pagehide', removeConfetti);
+        layer.remove();
+        layer.width = 0;
+        layer.height = 0;
+    }
+
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(layer);
+    reducedMotion.addEventListener('change', removeConfetti, { once: true });
+    window.addEventListener('pagehide', removeConfetti, { once: true });
+    const startedAt = performance.now();
+    frame = requestAnimationFrame(draw);
 }
 
 /* ==========================================================================
@@ -1232,7 +1376,7 @@ function readLessonMode() {
         if (mode === 'review') {
             scormState.lessonMode = 'review';
             showStatusNotice('היחידה נפתחה לצפייה בלבד. תשובות חדשות לא יישמרו.');
-        } else if (mode === 'browse') {
+        } else if (mode === 'browse' || mode === 'preview') {
             scormState.lessonMode = 'browse';
             showStatusNotice('מצב תצוגה מקדימה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
         } else {

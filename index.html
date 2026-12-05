@@ -963,68 +963,74 @@
                             </svg>
                         </button>
 
-                        <!-- הודעת סיום והצלחה להגשה סופית ב-LMS (אבן דרך 3) -->
-                        <div id="moodle-m2-success-message"
-                            class="moodle-m2-card mt-4 p-4 rounded-3 text-center d-none" role="status"
-                            aria-live="polite" tabindex="-1">
-                            <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
-                                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                    stroke-linejoin="round" class="text-success flex-shrink-0">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                                <span id="moodle-success-title">יחידת הלמידה הושלמה והוגשה בהצלחה!</span>
-                            </h3>
-                            <p class="mb-1 text-dark" id="moodle-success-details">
-                                התשובות, הציון וסטטוס הלמידה נשמרו במערכת הלמידה.
-                            </p>
-                            <p class="mb-0 text-muted small">
-                                הסשן נסגר בהצלחה. באפשרותכם להמשיך לעיין בתכני היחידה, לחזור לקורס או לסגור את
-                                החלון.
-                            </p>
+                        <!-- Learning completion and LMS receipt -->
+                        <div id="moodle-m2-success-message" class="completion-panel d-none"
+                            role="status" aria-live="polite" tabindex="-1">
+                            <div class="completion-panel-heading">
+                                <span class="completion-panel-icon" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" focusable="false">
+                                        <path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0" />
+                                    </svg>
+                                </span>
+                                <h3 id="moodle-success-title" class="completion-panel-title">יחידת הלמידה הושלמה והוגשה בהצלחה!</h3>
+                            </div>
+                            <div class="completion-panel-details">
+                                <p class="completion-panel-label">ההגשה נקלטה במערכת הלמידה</p>
+                                <p id="moodle-success-details" class="completion-panel-text">
+                                    התשובות, הציון וסטטוס הלמידה נשמרו במערכת הלמידה.
+                                </p>
+                                <p class="completion-panel-note">
+                                    <span id="moodle-session-details">הסשן נסגר בהצלחה.</span>
+                                    באפשרותכם להמשיך לעיין בתכני היחידה, לחזור לקורס או לסגור את החלון.
+                                </p>
+                            </div>
                         </div>
 
-                        <!-- הודעת שגיאה בשמירת נתונים ל-LMS -->
-                        <div id="moodle-submission-error-message"
-                            class="moodle-error-card mt-4 p-4 rounded-3 text-center d-none" role="alert"
-                            aria-live="assertive" tabindex="-1">
-                            <h3
-                                class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2 text-danger">
-                                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                    stroke-linejoin="round" class="flex-shrink-0">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                </svg>
-                                <span>חלה שגיאה בשמירת התשובות במערכת הלמידה</span>
-                            </h3>
-                            <p class="mb-2 text-dark">
-                                הנתונים לא נקלטו כראוי במערכת. אנא נסו ללחוץ שוב על כפתור ההגשה.
-                            </p>
-                            <p class="mb-0 text-muted small">
-                                אם התקלה נמשכת, פנו למנהל המערכת.
-                            </p>
+                        <!-- Submission error and retry guidance -->
+                        <div id="moodle-submission-error-message" class="completion-panel completion-panel--error d-none"
+                            role="alert" aria-live="assertive" tabindex="-1">
+                            <div class="completion-panel-heading">
+                                <span class="completion-panel-icon" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" focusable="false">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v6m0 4h.01" />
+                                    </svg>
+                                </span>
+                                <h3 class="completion-panel-title">חלה שגיאה בשמירת התשובות במערכת הלמידה</h3>
+                            </div>
+                            <div class="completion-panel-details">
+                                <p class="completion-panel-text">
+                                    הנתונים לא נקלטו כראוי במערכת. אנא נסו ללחוץ שוב על כפתור ההגשה.
+                                </p>
+                                <p class="completion-panel-note">אם התקלה נמשכת, פנו למנהל המערכת.</p>
+                            </div>
                         </div>
 
-                        <!-- הודעת סיום במצב Standalone (מחוץ ל-LMS) -->
-                        <div id="standalone-completion-message"
-                            class="standalone-completion-card mt-4 p-4 rounded-3 text-center d-none" role="status"
-                            aria-live="polite" tabindex="-1">
-                            <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
-                                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                    stroke-linejoin="round" class="text-success flex-shrink-0">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                                <span>סיימת את יחידת הלמידה!</span>
-                            </h3>
-                            <p class="mb-2 text-dark">
-                                היחידה הופעלה מחוץ למערכת הלמידה, ולכן התשובות והציון לא נשמרו.
-                            </p>
-                            <p class="mb-0 text-muted small">
-                                ניתן כעת לסגור את החלון או לחזור ולעיין בתוכן היחידה.
-                            </p>
+                        <!-- Standalone completion -->
+                        <div id="standalone-completion-message" class="completion-panel d-none"
+                            role="status" aria-live="polite" tabindex="-1">
+                            <div class="completion-panel-heading">
+                                <span class="completion-panel-icon" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" focusable="false">
+                                        <path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0" />
+                                    </svg>
+                                </span>
+                                <h3 class="completion-panel-title">סיימת את יחידת הלמידה!</h3>
+                            </div>
+                            <div class="completion-panel-details">
+                                <p class="completion-panel-text">
+                                    היחידה הופעלה מחוץ למערכת הלמידה, ולכן התשובות והציון לא נשמרו.
+                                </p>
+                                <p class="completion-panel-note">
+                                    ניתן כעת לסגור את החלון או לחזור ולעיין בתוכן היחידה.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
