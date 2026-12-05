@@ -124,25 +124,16 @@ function initMiloTopics() {
 
     const topicData = {
         '1': {
-            title: 'למה זה נבחר?',
-            badge: 'נבחר למפגש היום',
-            badgeClass: 'bg-success',
-            content: 'מכיוון שזהו המפגש הראשון במסלול החדש, נרצה לבחון כיצד מילו מגיב לגירויים שעשויים להופיע לאורך הדרך. שאר הנושאים נשארים חלק מהתוכנית, אך אינם מוקד ההערכה של מפגש זה.',
-            boxClass: 'is-selected-topic'
+            title: 'הנושא שנבחר למפגש היום',
+            content: 'מכיוון שזהו המפגש הראשון במסלול החדש, נרצה לבחון כיצד מילו מגיב לגירויים שעשויים להופיע לאורך הדרך. שאר הנושאים נשארים חלק מהתוכנית, אך אינם מוקד ההערכה של מפגש זה.'
         },
         '2': {
-            title: 'מדוע נושא זה אינו המוקד המרכזי היום?',
-            badge: 'חלק מתוכנית האימון',
-            badgeClass: 'bg-secondary',
-            content: 'שמירה על רצף הליכה במסלול היא חלק חשוב מתוכנית האימון של מילו, אך במפגש היכרות ראשון בסביבה חדשה טבעי שיופיעו הסחות דעת. לכן עדיף לבודד תחילה את התגובה לגירויים סביבתיים.',
-            boxClass: 'is-secondary-topic'
+            title: 'הנושא לא נבחר למפגש היום',
+            content: 'שמירה על רצף הליכה במסלול היא חלק חשוב מתוכנית האימון של מילו, אך במפגש היכרות ראשון בסביבה חדשה טבעי שיופיעו הסחות דעת. לכן עדיף לבודד תחילה את התגובה לגירויים סביבתיים.'
         },
         '3': {
-            title: 'מדוע נושא זה אינו המוקד המרכזי היום?',
-            badge: 'חלק מתוכנית האימון',
-            badgeClass: 'bg-secondary',
-            content: 'תגובה לעצירות ולשינויים בדרך תיבחן לעומק במפגשים הבאים לאחר שמילו יכיר את תוואי המסלול החדש. מיקוד בנושא אחד מונע עומס על הכלב ועליכם.',
-            boxClass: 'is-secondary-topic'
+            title: 'הנושא לא נבחר למפגש היום',
+            content: 'תגובה לעצירות ולשינויים בדרך תיבחן לעומק במפגשים הבאים לאחר שמילו יכיר את תוואי המסלול החדש. מיקוד בנושא אחד מונע עומס על הכלב ועליכם.'
         }
     };
 
@@ -152,23 +143,26 @@ function initMiloTopics() {
             const data = topicData[topicKey];
             if (!data) return;
 
-            // עדכון מצב הכפתורים
+            // Update button pressed state (only one selected at a time)
             topicButtons.forEach(b => {
                 const isCurrent = (b === btn);
                 b.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
                 b.classList.toggle('active', isCurrent);
             });
 
-            // הצגת ההסבר
-            explanationPanel.classList.remove('d-none', 'is-selected-topic', 'is-secondary-topic');
-            explanationPanel.classList.add(data.boxClass);
-            explanationPanel.innerHTML = `
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge ${data.badgeClass} text-white py-1 px-2 fs-6">${data.badge}</span>
-                    <h5 class="h6 mb-0 fw-bold">${data.title}</h5>
-                </div>
-                <p class="mb-0 text-dark">${data.content}</p>
-            `;
+            // Update shared paw-pad feedback region safely
+            explanationPanel.textContent = '';
+
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'milo-paw-feedback-title mb-2';
+            titleEl.textContent = data.title;
+
+            const bodyEl = document.createElement('p');
+            bodyEl.className = 'milo-paw-feedback-text mb-0';
+            bodyEl.textContent = data.content;
+
+            explanationPanel.appendChild(titleEl);
+            explanationPanel.appendChild(bodyEl);
         });
     });
 }

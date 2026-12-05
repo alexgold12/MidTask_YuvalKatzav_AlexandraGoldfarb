@@ -214,128 +214,117 @@
                 </div>
             </div>
         </section>
-        <!-- חלק 2: מבוא וכרטיס אימון (שלב 1) -->
+        <!-- Section 2: Stage 1 - Milo Introduction & Paw Topic Selector (#section-milo-card) -->
         <section id="section-milo-card" class="milo-section section-padding" aria-labelledby="section-milo-title">
             <div class="container">
-                <!-- כותרת הפרק ומבוא -->
-                <div class="row justify-content-center mb-4">
-                    <div class="col-12 col-lg-10 text-center">
+                <!-- Intro header row: right-aligned heading/text + treat bag on light-green circle -->
+                <div class="row align-items-center justify-content-between g-4 mb-4 mb-lg-5">
+                    <div class="col-12 col-lg-8 text-start">
                         <h2 id="section-milo-title" class="section-title mb-3">שלב 1: אימון אחד. מטרה אחת.</h2>
-                        <p class="section-lead lead mx-auto" style="max-width: 800px;">
+                        <p class="section-lead milo-intro-lead mb-0">
                             תוכנית אימון יכולה לכלול כמה נושאים, אבל בכל מפגש חשוב שתדעו במה אתם מתמקדים. מטרה ברורה
                             עוזרת לכם לתכנן את המפגש, לשים לב להתנהגויות רלוונטיות ולתעד בסיום מידע שאפשר ללמוד ממנו.
                         </p>
                     </div>
+                    <div class="col-12 col-lg-4 d-flex justify-content-center justify-content-lg-end">
+                        <div class="milo-intro-badge" aria-hidden="true">
+                            <img src="assets/images/bagWithOneTreat.png" alt="" class="milo-intro-badge-img"
+                                width="512" height="341">
+                        </div>
+                    </div>
                 </div>
 
-                <!-- כרטיס אימון — מילו -->
-                <div class="row justify-content-center">
-                    <div class="col-12 col-lg-10">
-                        <article class="content-card milo-card p-0 overflow-hidden shadow-sm">
-                            <!-- פס כותרת עליון כחול נייבי -->
-                            <div
-                                class="milo-header p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3 text-white">
-                                <div class="d-flex align-items-center gap-3">
-                                    <img src="assets/images/miloTheDog.png"
-                                        alt="איור של מילו, כלב נחייה מגזע גולדן רטריבר בהכשרה" class="milo-avatar"
-                                        width="56" height="56">
-                                    <div>
-                                        <h3 class="milo-name h4 mb-0 text-white">מילו — כלב נחייה בהכשרה</h3>
-                                        <span class="milo-type-badge mt-1 d-inline-block">סוג המפגש: היכרות ראשונה עם
-                                            סביבת אימון חדשה</span>
-                                    </div>
-                                </div>
+                <!-- Dark-green elliptical Milo introduction stage -->
+                <div class="milo-ellipse-stage">
+                    <div class="row align-items-center g-4">
+                        <!-- Right side: speech bubble + clicker instruction -->
+                        <div class="col-12 col-lg-7">
+                            <div class="milo-speech-bubble">
+                                <p class="mb-2 fw-bold">היי חברים, אני מילו</p>
+                                <p class="mb-0">
+                                    אני מכיר מסלולי אימון קודמים והיום מגיע לראשונה למסלול חדש, שבו יש מדרכה, פנייה
+                                    וצומת. במהלך ההליכה עשויים להופיע גירויים סביבתיים, כגון אנשים או רוכבי אופניים. יש
+                                    בתוכנית האימון שלי כמה נושאים, חשוב לדעת להתאים נושא לפגישה.
+                                </p>
                             </div>
 
-                            <!-- גוף כרטיס האימון -->
-                            <div class="milo-body p-4 p-md-5">
-                                <!-- רקע למפגש -->
-                                <div class="milo-background-box p-3 mb-4 rounded-3">
-                                    <h4 class="h5 fw-bold mb-2 d-flex align-items-center gap-2">
-                                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <circle cx="12" cy="12" r="10"></circle>
-                                            <line x1="12" y1="16" x2="12" y2="12"></line>
-                                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                        </svg>
-                                        רקע למפגש
-                                    </h4>
-                                    <p class="mb-0">
-                                        מילו מכיר מסלולי אימון קודמים. היום הוא מגיע לראשונה למסלול חדש, שבו יש מדרכה,
-                                        פנייה וצומת. במהלך ההליכה עשויים להופיע גירויים סביבתיים, כגון אנשים או רוכבי
-                                        אופניים.
-                                    </p>
-                                </div>
-
-                                <!-- בחירה אינטראקטיבית מתוך תוכנית האימון -->
-                                <div class="milo-topics-interactive">
-                                    <h4 id="topics-instruction" class="h5 fw-bold mb-3">
-                                        נושאים מתוך תוכנית האימון (לחצו על נושא לבחינת התאמתו למפגש היום):
-                                    </h4>
-
-                                    <div class="row g-3 mb-3" role="group" aria-labelledby="topics-instruction">
-                                        <!-- אפשרות 1 -->
-                                        <div class="col-12 col-md-4">
-                                            <button type="button"
-                                                class="btn choice-card topic-choice-btn w-100 text-start h-100 d-flex flex-column justify-content-between p-3"
-                                                data-topic="1" aria-pressed="false"
-                                                aria-controls="topic-explanation-panel">
-                                                <div class="fw-bold fs-6 mb-2 topic-title">הסתגלות לגירויים בסביבה שאינה
-                                                    מוכרת</div>
-                                                <span class="topic-hint small text-muted">לחצו לצפייה בנימוק</span>
-                                            </button>
-                                        </div>
-
-                                        <!-- אפשרות 2 -->
-                                        <div class="col-12 col-md-4">
-                                            <button type="button"
-                                                class="btn choice-card topic-choice-btn w-100 text-start h-100 d-flex flex-column justify-content-between p-3"
-                                                data-topic="2" aria-pressed="false"
-                                                aria-controls="topic-explanation-panel">
-                                                <div class="fw-bold fs-6 mb-2 topic-title">שמירה על רצף הליכה במסלול
-                                                </div>
-                                                <span class="topic-hint small text-muted">לחצו לצפייה בנימוק</span>
-                                            </button>
-                                        </div>
-
-                                        <!-- אפשרות 3 -->
-                                        <div class="col-12 col-md-4">
-                                            <button type="button"
-                                                class="btn choice-card topic-choice-btn w-100 text-start h-100 d-flex flex-column justify-content-between p-3"
-                                                data-topic="3" aria-pressed="false"
-                                                aria-controls="topic-explanation-panel">
-                                                <div class="fw-bold fs-6 mb-2 topic-title">תגובה לעצירות ולשינויים בדרך
-                                                </div>
-                                                <span class="topic-hint small text-muted">לחצו לצפייה בנימוק</span>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <!-- חלונית הסבר דינמית שנפתחת בלחיצה (aria-live) -->
-                                    <div id="topic-explanation-panel"
-                                        class="topic-explanation-box p-3 rounded-3 d-none mb-4" aria-live="polite"
-                                        aria-atomic="true">
-                                        <!-- התוכן יוזן דינמית על ידי JavaScript -->
-                                    </div>
-                                </div>
-
-                                <!-- תיבת דגש רגועה "שימו לב" -->
-                                <div class="notice-box d-flex align-items-center gap-3" role="note">
-                                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                        stroke="var(--igdcb-orange)" stroke-width="2.5" stroke-linecap="round"
-                                        stroke-linejoin="round" class="flex-shrink-0">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                    </svg>
-                                    <div>
-                                        <strong>שימו לב:</strong> לא צריך לבחון את כל נושאי תוכנית האימון במפגש אחד.
-                                    </div>
-                                </div>
+                            <div class="milo-clicker-instruction d-flex align-items-center gap-3 mt-4">
+                                <p class="mb-0 milo-clicker-text">
+                                    מתחתיי מופיעים הנושאים, <strong>לחצו</strong> על כל נושא לבחינת התאמתו למפגש היום
+                                </p>
+                                <img src="assets/images/clicker.png" alt="" aria-hidden="true"
+                                    class="milo-clicker-img flex-shrink-0" width="498" height="408">
                             </div>
-                        </article>
+                        </div>
+
+                        <!-- Left side: Milo illustration extending below ellipse -->
+                        <div class="col-12 col-lg-5 text-center milo-figure-col">
+                            <img src="assets/images/miloTheDog.png"
+                                alt="איור של מילו, כלב נחייה מגזע גולדן רטריבר בהכשרה"
+                                class="milo-figure-img img-fluid" width="1032" height="1324">
+                        </div>
                     </div>
+                </div>
+
+                <!-- Decorative curved downward arrow -->
+                <div class="milo-down-arrow-wrap text-center" aria-hidden="true">
+                    <svg class="milo-down-arrow" width="64" height="68" viewBox="0 0 64 68" fill="none"
+                        focusable="false">
+                        <path d="M52,6 C28,6 18,24 22,58" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                        <path d="M10,46 L22,60 L34,47" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <!-- Paw-shaped interactive topic selector -->
+                <div class="milo-paw-activity" aria-labelledby="topics-instruction">
+                    <span id="topics-instruction" class="visually-hidden">
+                        בחרו אחד משלושת הנושאים מתוך תוכנית האימון לבחינת התאמתו למפגש היום
+                    </span>
+
+                    <!-- Three circular toe pads -->
+                    <div class="milo-paw-toes" role="group" aria-labelledby="topics-instruction">
+                        <button type="button" class="paw-toe-btn topic-choice-btn paw-toe-right" data-topic="1"
+                            aria-pressed="false" aria-controls="topic-explanation-panel">
+                            <span>הסתגלות לגירויים בסביבה שאינה מוכרת</span>
+                        </button>
+
+                        <button type="button" class="paw-toe-btn topic-choice-btn paw-toe-center" data-topic="2"
+                            aria-pressed="false" aria-controls="topic-explanation-panel">
+                            <span>שמירה על רצף הליכה במסלול</span>
+                        </button>
+
+                        <button type="button" class="paw-toe-btn topic-choice-btn paw-toe-left" data-topic="3"
+                            aria-pressed="false" aria-controls="topic-explanation-panel">
+                            <span>תגובה לעצירות ולשינויים בדרך</span>
+                        </button>
+                    </div>
+
+                    <!-- Large white paw-pad-shaped shared feedback area -->
+                    <div class="milo-paw-pad-wrap">
+                        <svg class="milo-paw-pad-bg" viewBox="0 0 620 410" preserveAspectRatio="none"
+                            aria-hidden="true" focusable="false">
+                            <path
+                                d="M310,20 C395,20 438,85 480,122 C548,150 595,205 588,275 C580,350 510,395 430,388 C382,384 352,355 310,355 C268,355 238,384 190,388 C110,395 40,350 32,275 C25,205 72,150 140,122 C182,85 225,20 310,20 Z"
+                                fill="#FFFFFF" />
+                        </svg>
+                        <div id="topic-explanation-panel" class="milo-paw-pad-content" aria-live="polite"
+                            aria-atomic="true">
+                            <p class="milo-paw-placeholder mb-0">
+                                בחרו אחד מהנושאים למעלה כדי לראות אם הוא מתאים למפגש היום.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Closing reminder with lightBulbPaw.png -->
+                <div class="milo-notice-strip d-flex align-items-center gap-3 mt-5" role="note">
+                    <img src="assets/images/lightBulbPaw.png" alt="" aria-hidden="true"
+                        class="milo-notice-icon flex-shrink-0" width="555" height="370">
+                    <p class="mb-0 milo-notice-text">
+                        <strong>שימו לב:</strong> לא צריך לבחון את כל נושאי תוכנית האימון במפגש אחד.
+                    </p>
                 </div>
             </div>
         </section>

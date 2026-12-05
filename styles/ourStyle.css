@@ -553,47 +553,275 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   8. חלק 2: מבוא וכרטיס אימון מילו (שלב 1)
+   8. Stage 1: Milo Introduction & Paw Topic Selector (#section-milo-card)
    -------------------------------------------------------------------------- */
 .milo-section {
-  background-color: var(--igdcb-bg);
+  background-color: var(--bg-neutral);
 }
 
-.milo-card {
+.milo-intro-lead {
+  max-width: 65ch;
+  color: var(--text-body);
+}
+
+/* Light-green circular badge holding bagWithOneTreat.png */
+.milo-intro-badge {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background-color: var(--bg-light-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.milo-intro-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Dark-green elliptical Milo introduction stage */
+.milo-ellipse-stage {
+  background-color: var(--bg-hero-footer);
+  border-radius: 50%;
+  padding: 3rem 3.5rem 2.5rem;
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+/* White speech bubble pointing left toward Milo */
+.milo-speech-bubble {
+  background-color: var(--surface-card);
+  color: var(--text-body);
+  border: 2px solid var(--color-green-secondary);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--igdcb-border);
+  padding: 1.5rem 1.75rem;
+  position: relative;
+  font-size: 1rem;
+  line-height: 1.65;
   box-shadow: var(--shadow-card);
 }
 
-.milo-header {
-  background-color: var(--igdcb-navy);
-  border-bottom: 3px solid var(--igdcb-teal);
+.milo-speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: 2rem;
+  left: -18px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 12px 18px 12px 0;
+  border-color: transparent var(--surface-card) transparent transparent;
 }
 
-.milo-avatar {
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #FFFFFF;
-  background-color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+/* Secondary-green pill instruction with clicker.png */
+.milo-clicker-instruction {
+  background-color: var(--color-green-secondary);
+  color: var(--text-on-dark);
+  border-radius: var(--radius-pill);
+  padding: 0.85rem 1.5rem;
+  max-width: 520px;
 }
 
-.milo-name {
-  font-family: var(--font-heading);
-  font-weight: 700;
-}
-
-.milo-type-badge {
+.milo-clicker-text {
   font-size: 0.95rem;
-  color: var(--igdcb-teal-soft);
+  line-height: 1.45;
 }
 
-.milo-background-box {
-  background-color: #F8FAFC;
-  border: 1px solid var(--igdcb-border);
-  border-right: 4px solid var(--igdcb-teal-dark);
+.milo-clicker-img {
+  width: 64px;
+  height: 52px;
+  object-fit: contain;
 }
 
+.milo-figure-col {
+  position: relative;
+  z-index: 2;
+}
+
+.milo-figure-img {
+  max-height: 360px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (min-width: 992px) {
+  .milo-figure-img {
+    max-height: 410px;
+    margin-bottom: -4.5rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .milo-ellipse-stage {
+    border-radius: 2rem;
+    padding: 2rem 1.5rem;
+  }
+
+  .milo-speech-bubble::after {
+    display: none;
+  }
+}
+
+/* Decorative curved downward arrow */
+.milo-down-arrow-wrap {
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+  color: var(--color-green-secondary);
+}
+
+/* Paw-shaped topic selector */
+.milo-paw-activity {
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.milo-paw-toes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.paw-toe-btn {
+  background-color: var(--bg-light-green);
+  color: var(--text-heading);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 175px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-inline: auto;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.paw-toe-center {
+  transform: translateY(-1.5rem);
+}
+
+.paw-toe-btn:hover {
+  border-color: var(--color-green-secondary);
+  box-shadow: var(--shadow-hover);
+}
+
+.paw-toe-btn.active,
+.paw-toe-btn[aria-pressed="true"] {
+  background-color: var(--bg-hero-footer);
+  color: var(--text-on-dark);
+  border-color: var(--bg-hero-footer);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Large white paw-pad-shaped shared feedback region */
+.milo-paw-pad-wrap {
+  position: relative;
+  min-height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 3.5rem 2.75rem;
+}
+
+.milo-paw-pad-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 20px rgba(24, 62, 55, 0.1));
+  z-index: 0;
+  pointer-events: none;
+}
+
+.milo-paw-pad-content {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+  text-align: center;
+}
+
+.milo-paw-placeholder {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.milo-paw-feedback-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.milo-paw-feedback-text {
+  color: var(--text-body);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 575.98px) {
+  .milo-paw-toes {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .paw-toe-btn {
+    border-radius: var(--radius-pill);
+    aspect-ratio: auto;
+    max-width: 100%;
+    padding: 0.9rem 1.25rem;
+  }
+
+  .paw-toe-center {
+    transform: none;
+  }
+
+  .milo-paw-pad-wrap {
+    min-height: auto;
+    background-color: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.5rem 1.25rem;
+  }
+
+  .milo-paw-pad-bg {
+    display: none;
+  }
+}
+
+/* Closing reminder strip with lightBulbPaw.png */
+.milo-notice-strip {
+  background-color: #EFECE3;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.5rem;
+}
+
+.milo-notice-icon {
+  width: 56px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.milo-notice-text {
+  color: var(--text-heading);
+  font-size: 0.98rem;
+}
+
+/* Shared choice-card style preserved for Stage 2 until Milestone 3 */
 .choice-card {
   background-color: var(--igdcb-surface);
   border: 2px solid var(--igdcb-border);
@@ -623,22 +851,6 @@ p {
 .choice-card.active .topic-title,
 .choice-card[aria-pressed="true"] .topic-title {
   color: var(--igdcb-navy);
-}
-
-.topic-explanation-box {
-  border-radius: var(--radius-md);
-  border: 1px solid var(--igdcb-border);
-  transition: all 0.3s ease;
-}
-
-.topic-explanation-box.is-selected-topic {
-  background-color: var(--color-success-bg);
-  border-right: 5px solid var(--color-success);
-}
-
-.topic-explanation-box.is-secondary-topic {
-  background-color: var(--igdcb-teal-soft);
-  border-right: 5px solid var(--igdcb-teal-dark);
 }
 
 /* --------------------------------------------------------------------------
