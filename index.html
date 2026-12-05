@@ -218,15 +218,15 @@
         <section id="section-milo-card" class="milo-section section-padding" aria-labelledby="section-milo-title">
             <div class="container">
                 <!-- Intro header row: right-aligned heading/text + treat bag on light-green circle -->
-                <div class="row align-items-center justify-content-between g-4 mb-4 mb-lg-5">
-                    <div class="col-12 col-lg-8 text-start">
+                <div class="row align-items-center justify-content-between g-3 milo-intro">
+                    <div class="col-12 col-sm-9 text-start">
                         <h2 id="section-milo-title" class="section-title mb-3">שלב 1: אימון אחד. מטרה אחת.</h2>
                         <p class="section-lead milo-intro-lead mb-0">
                             תוכנית אימון יכולה לכלול כמה נושאים, אבל בכל מפגש חשוב שתדעו במה אתם מתמקדים. מטרה ברורה
                             עוזרת לכם לתכנן את המפגש, לשים לב להתנהגויות רלוונטיות ולתעד בסיום מידע שאפשר ללמוד ממנו.
                         </p>
                     </div>
-                    <div class="col-12 col-lg-4 d-flex justify-content-center justify-content-lg-end">
+                    <div class="col-12 col-sm-3 d-flex justify-content-center justify-content-sm-end">
                         <div class="milo-intro-badge" aria-hidden="true">
                             <img src="assets/images/bagWithOneTreat.png" alt="" class="milo-intro-badge-img"
                                 width="512" height="341">
@@ -234,11 +234,15 @@
                     </div>
                 </div>
 
-                <!-- Dark-green elliptical Milo introduction stage -->
-                <div class="milo-ellipse-stage">
-                    <div class="row align-items-center g-4">
+                <!-- Organic backdrop shared by Milo, the speech bubble, and the instruction -->
+                <div class="milo-scenario">
+                    <svg class="milo-scenario-bg" viewBox="0 0 1000 450" preserveAspectRatio="none"
+                        aria-hidden="true" focusable="false">
+                        <path d="M3 228C5 151 108 78 247 36C379 -4 550 -14 691 24C828 54 985 126 997 219C1014 320 863 405 694 436C529 465 337 445 198 401C78 366 0 310 3 228Z" />
+                    </svg>
+                    <div class="row align-items-center g-0 milo-scenario-content">
                         <!-- Right side: speech bubble + clicker instruction -->
-                        <div class="col-12 col-lg-7">
+                        <div class="col-12 col-md-7 milo-scenario-copy">
                             <div class="milo-speech-bubble">
                                 <p class="mb-2 fw-bold">היי חברים, אני מילו</p>
                                 <p class="mb-0">
@@ -248,8 +252,8 @@
                                 </p>
                             </div>
 
-                            <div class="milo-clicker-instruction d-flex align-items-center gap-3 mt-4">
-                                <p class="mb-0 milo-clicker-text">
+                            <div class="milo-clicker-instruction d-flex align-items-center">
+                                <p class="mb-0 order-2 milo-clicker-text">
                                     מתחתיי מופיעים הנושאים, <strong>לחצו</strong> על כל נושא לבחינת התאמתו למפגש היום
                                 </p>
                                 <img src="assets/images/clicker.png" alt="" aria-hidden="true"
@@ -257,8 +261,8 @@
                             </div>
                         </div>
 
-                        <!-- Left side: Milo illustration extending below ellipse -->
-                        <div class="col-12 col-lg-5 text-center milo-figure-col">
+                        <!-- Left side: Milo overlaps the backdrop -->
+                        <div class="col-12 col-md-5 text-center milo-figure-col">
                             <img src="assets/images/miloTheDog.png"
                                 alt="איור של מילו, כלב נחייה מגזע גולדן רטריבר בהכשרה"
                                 class="milo-figure-img img-fluid" width="1032" height="1324">
@@ -270,9 +274,9 @@
                 <div class="milo-down-arrow-wrap text-center" aria-hidden="true">
                     <svg class="milo-down-arrow" width="64" height="68" viewBox="0 0 64 68" fill="none"
                         focusable="false">
-                        <path d="M52,6 C28,6 18,24 22,58" stroke="currentColor" stroke-width="2"
+                        <path d="M57 5C32 5 20 21 20 57" stroke="currentColor" stroke-width="1.5"
                             stroke-linecap="round" />
-                        <path d="M10,46 L22,60 L34,47" stroke="currentColor" stroke-width="2"
+                        <path d="M5 43L20 59L35 43" stroke="currentColor" stroke-width="1.5"
                             stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </div>
@@ -306,8 +310,8 @@
                         <svg class="milo-paw-pad-bg" viewBox="0 0 620 410" preserveAspectRatio="none"
                             aria-hidden="true" focusable="false">
                             <path
-                                d="M310,20 C395,20 438,85 480,122 C548,150 595,205 588,275 C580,350 510,395 430,388 C382,384 352,355 310,355 C268,355 238,384 190,388 C110,395 40,350 32,275 C25,205 72,150 140,122 C182,85 225,20 310,20 Z"
-                                fill="#FFFFFF" />
+                                d="M310 13C401 13 430 81 480 96C556 117 610 174 610 253C610 330 553 395 467 395C395 395 361 359 310 359C259 359 225 395 153 395C67 395 10 330 10 253C10 174 64 117 140 96C190 81 219 13 310 13Z"
+                                class="milo-paw-pad-shape" />
                         </svg>
                         <div id="topic-explanation-panel" class="milo-paw-pad-content" aria-live="polite"
                             aria-atomic="true">
@@ -319,7 +323,7 @@
                 </div>
 
                 <!-- Closing reminder with lightBulbPaw.png -->
-                <div class="milo-notice-strip d-flex align-items-center gap-3 mt-5" role="note">
+                <div class="milo-notice-strip d-flex align-items-center" role="note">
                     <img src="assets/images/lightBulbPaw.png" alt="" aria-hidden="true"
                         class="milo-notice-icon flex-shrink-0" width="555" height="370">
                     <p class="mb-0 milo-notice-text">

@@ -574,199 +574,234 @@ p {
   background-color: var(--bg-neutral);
 }
 
-.milo-intro-lead {
-  max-width: 65ch;
-  color: var(--text-body);
+.milo-intro {
+  margin-block-end: clamp(1.75rem, 3.4vw, 3.5rem);
 }
 
-/* Light-green circular badge holding bagWithOneTreat.png */
+.milo-intro-lead {
+  max-inline-size: 69ch;
+  color: var(--text-secondary);
+}
+
 .milo-intro-badge {
-  width: 140px;
-  height: 140px;
+  display: grid;
+  place-items: center;
+  inline-size: clamp(6rem, 12vw, 10rem);
+  aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--bg-light-green);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
 }
 
 .milo-intro-badge-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  /* The visible bag uses about 63% of the source width. */
+  inline-size: 128%;
+  max-inline-size: none;
+  block-size: auto;
+  transform: translateX(-6%);
 }
 
-/* Dark-green elliptical Milo introduction stage */
-.milo-ellipse-stage {
-  background-color: var(--bg-hero-footer);
-  border-radius: 50%;
-  padding: 3rem 3.5rem 2.5rem;
+.milo-scenario {
   position: relative;
-  margin-bottom: 1.5rem;
+  isolation: isolate;
 }
 
-/* White speech bubble pointing left toward Milo */
+.milo-scenario-bg {
+  position: absolute;
+  inset: 4% 0 2%;
+  inline-size: 100%;
+  block-size: 94%;
+  fill: var(--bg-hero-footer);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.milo-scenario-content {
+  padding: clamp(1.25rem, 2.8vw, 3rem) clamp(0.75rem, 5vw, 5rem) 0;
+}
+
 .milo-speech-bubble {
+  position: relative;
   background-color: var(--surface-card);
   color: var(--text-body);
-  border: 2px solid var(--color-green-secondary);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem 1.75rem;
-  position: relative;
-  font-size: 1rem;
-  line-height: 1.65;
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-sm);
+  padding: clamp(1rem, 2vw, 1.75rem);
+  line-height: 1.6;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-green-secondary) 24%, transparent);
 }
 
 .milo-speech-bubble::after {
   content: '';
   position: absolute;
-  top: 2rem;
-  left: -18px;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 12px 18px 12px 0;
-  border-color: transparent var(--surface-card) transparent transparent;
+  inset-inline-end: 46%;
+  inset-block-start: calc(100% - 1px);
+  inline-size: 1.65rem;
+  block-size: 1.1rem;
+  background-color: inherit;
+  clip-path: polygon(0 0, 100% 0, 25% 100%);
 }
 
-/* Secondary-green pill instruction with clicker.png */
 .milo-clicker-instruction {
+  gap: clamp(0.25rem, 1vw, 0.75rem);
+  margin-block-start: clamp(1rem, 2vw, 1.75rem);
   background-color: var(--color-green-secondary);
   color: var(--text-on-dark);
-  border-radius: var(--radius-pill);
-  padding: 0.85rem 1.5rem;
-  max-width: 520px;
+  border-radius: 35% 45% 43% 37% / 46% 52% 48% 54%;
+  padding: clamp(0.65rem, 1.3vw, 1.25rem) clamp(1rem, 3vw, 2.5rem);
 }
 
 .milo-clicker-text {
-  font-size: 0.95rem;
+  font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
   line-height: 1.45;
 }
 
 .milo-clicker-img {
-  width: 64px;
-  height: 52px;
-  object-fit: contain;
-}
-
-.milo-figure-col {
-  position: relative;
-  z-index: 2;
+  inline-size: clamp(3.4rem, 8vw, 6.5rem);
+  block-size: auto;
+  margin-inline: -0.35rem;
 }
 
 .milo-figure-img {
-  max-height: 360px;
-  width: auto;
-  object-fit: contain;
+  inline-size: min(90%, 24rem);
+  block-size: auto;
+  /* Trim only the transparent margins from the layout footprint. */
+  margin-block: -5% -14%;
 }
 
-@media (min-width: 992px) {
-  .milo-figure-img {
-    max-height: 410px;
-    margin-bottom: -4.5rem;
+@media (min-width: 768px) {
+  .milo-scenario-bg {
+    inset-block: 0 auto;
+    block-size: 92%;
   }
-}
 
-@media (max-width: 991.98px) {
-  .milo-ellipse-stage {
-    border-radius: 2rem;
-    padding: 2rem 1.5rem;
+  .milo-scenario-content {
+    padding: clamp(0.75rem, 2vw, 1.85rem) clamp(2.5rem, 11vw, 10rem) 0 clamp(1.5rem, 6.5vw, 6rem);
+  }
+
+  .milo-scenario-copy {
+    align-self: start;
+    padding-block-start: clamp(0.5rem, 2vw, 2rem);
+    padding-block-end: clamp(1.5rem, 3vw, 3rem);
   }
 
   .milo-speech-bubble::after {
-    display: none;
+    inset-inline: calc(100% - 1px) auto;
+    inset-block-start: 12%;
+    inline-size: clamp(1.35rem, 3.8vw, 3.1rem);
+    block-size: clamp(1.35rem, 3.6vw, 2.9rem);
+    clip-path: polygon(0 28%, 100% 0, 100% 100%);
+  }
+
+  .milo-clicker-instruction {
+    max-inline-size: 96%;
+    margin-inline-end: auto;
+  }
+
+  .milo-figure-img {
+    inline-size: min(118%, 39rem);
+    max-inline-size: none;
+    margin-block: -3% -12%;
+    margin-inline: -9%;
   }
 }
 
-/* Decorative curved downward arrow */
 .milo-down-arrow-wrap {
-  margin-top: 1.5rem;
-  margin-bottom: 1rem;
+  margin-block: clamp(2.25rem, 4vw, 3.5rem) clamp(1.1rem, 3vw, 2.4rem);
   color: var(--color-green-secondary);
 }
 
-/* Paw-shaped topic selector */
+.milo-down-arrow {
+  display: block;
+  margin-inline: auto;
+  inline-size: clamp(2.5rem, 6vw, 5.5rem);
+  block-size: auto;
+  transform: translateX(clamp(0rem, (100vw - 40rem) * 0.24, 13rem));
+}
+
 .milo-paw-activity {
-  max-width: 680px;
+  max-inline-size: 55rem;
   margin-inline: auto;
 }
 
 .milo-paw-toes {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  margin-bottom: 1rem;
+  gap: clamp(0.25rem, 2vw, 1.5rem);
+  margin-block-end: clamp(0.5rem, 1.5vw, 1.2rem);
 }
 
 .paw-toe-btn {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: clamp(9.75rem, 18.5vw, 16.5rem);
+  min-block-size: 44px;
+  aspect-ratio: 1;
+  padding: clamp(0.25rem, 1.25vw, 1.2rem);
   background-color: var(--bg-light-green);
   color: var(--text-heading);
   border: 2px solid transparent;
   border-radius: 50%;
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  max-width: 175px;
-  min-width: 44px;
-  min-height: 44px;
-  margin-inline: auto;
-  padding: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+  box-shadow: 0 2px 2px color-mix(in srgb, var(--text-heading) 35%, transparent);
   font-family: var(--font-heading);
-  font-size: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
-  font-weight: 700;
-  line-height: 1.35;
-  box-shadow: var(--shadow-card);
+  font-size: clamp(0.8125rem, 0.66rem + 0.42vw, 1rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.paw-toe-btn span {
+  max-inline-size: 14ch;
 }
 
 .paw-toe-center {
-  transform: translateY(-1.5rem);
+  margin-block-end: clamp(0.65rem, 7.5vw, 7.25rem);
 }
 
 .paw-toe-btn:hover {
   border-color: var(--color-green-secondary);
-  box-shadow: var(--shadow-hover);
 }
 
-.paw-toe-btn.active,
 .paw-toe-btn[aria-pressed="true"] {
   background-color: var(--bg-hero-footer);
   color: var(--text-on-dark);
   border-color: var(--bg-hero-footer);
-  box-shadow: var(--shadow-hover);
 }
 
-/* Large white paw-pad-shaped shared feedback region */
+.paw-toe-btn[aria-pressed="true"]:hover {
+  border-color: var(--color-green-secondary);
+}
+
 .milo-paw-pad-wrap {
   position: relative;
-  min-height: 310px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem 3.5rem 2.75rem;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 49rem);
+  min-block-size: clamp(12rem, 38vw, 31rem);
+  margin-inline: auto;
+  padding: clamp(6.5rem, 10vw, 9rem) clamp(2.5rem, 7vw, 6rem) clamp(3.5rem, 7vw, 6.5rem);
 }
 
 .milo-paw-pad-bg {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 8px 20px rgba(24, 62, 55, 0.1));
-  z-index: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  filter: drop-shadow(0 2px 1px color-mix(in srgb, var(--text-heading) 32%, transparent));
+  z-index: -1;
   pointer-events: none;
 }
 
+.milo-paw-pad-shape {
+  fill: var(--surface-card);
+}
+
 .milo-paw-pad-content {
-  position: relative;
-  z-index: 1;
-  max-width: 420px;
+  max-inline-size: 45ch;
   text-align: center;
 }
 
@@ -776,64 +811,37 @@ p {
 }
 
 .milo-paw-feedback-title {
-  font-family: var(--font-heading);
-  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
-  font-weight: 700;
+  font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.35rem);
   color: var(--text-heading);
 }
 
 .milo-paw-feedback-text {
   color: var(--text-body);
-  font-size: 0.98rem;
   line-height: 1.6;
 }
 
-@media (max-width: 575.98px) {
-  .milo-paw-toes {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-
-  .paw-toe-btn {
-    border-radius: var(--radius-pill);
-    aspect-ratio: auto;
-    max-width: 100%;
-    padding: 0.9rem 1.25rem;
-  }
-
-  .paw-toe-center {
-    transform: none;
-  }
-
-  .milo-paw-pad-wrap {
-    min-height: auto;
-    background-color: var(--surface-card);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    padding: 1.5rem 1.25rem;
-  }
-
-  .milo-paw-pad-bg {
-    display: none;
-  }
-}
-
-/* Closing reminder strip with lightBulbPaw.png */
 .milo-notice-strip {
+  position: relative;
+  min-block-size: 3rem;
+  margin-block-start: clamp(2.75rem, 6vw, 5.5rem);
+  margin-inline: auto;
+  max-inline-size: 65rem;
   background-color: #EFECE3;
-  border-radius: var(--radius-md);
-  padding: 0.85rem 1.5rem;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem clamp(3.4rem, 8vw, 6.5rem) 0.75rem 1rem;
 }
 
 .milo-notice-icon {
-  width: 56px;
-  height: 38px;
-  object-fit: contain;
+  position: absolute;
+  inset-inline-start: -0.5rem;
+  inset-block-end: 0;
+  inline-size: clamp(4.5rem, 10vw, 8rem);
+  block-size: auto;
 }
 
 .milo-notice-text {
   color: var(--text-heading);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
 }
 
 /* --------------------------------------------------------------------------
