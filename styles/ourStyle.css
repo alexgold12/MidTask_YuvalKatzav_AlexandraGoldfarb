@@ -1193,42 +1193,47 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   11. חלק 5: תרגול והערכה (טופס ומשובים)
+   11. Stage 4: Assessment Form & Feedback (#section-assessment)
    -------------------------------------------------------------------------- */
 .assessment-section {
-  background-color: var(--igdcb-surface);
+  background-color: #F1F5EE;
+}
+
+.assessment-cone-icon {
+  width: 72px;
+  height: auto;
+  object-fit: contain;
+}
+
+.assessment-intro-lead {
+  color: var(--text-secondary);
 }
 
 .assessment-card {
+  background-color: var(--surface-card);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--igdcb-border);
+  border: 1px solid rgba(65, 106, 98, 0.18);
   box-shadow: var(--shadow-card);
 }
 
 .assessment-divider {
   height: 1px;
-  background-color: var(--igdcb-border);
+  background-color: rgba(65, 106, 98, 0.2);
   width: 100%;
 }
 
-/* סימוני שדות חובה */
+/* Required field indicators */
 .required-indicator {
-  color: #DC2626;
+  color: var(--feedback-error-border);
   font-weight: 700;
   margin-right: 0.15rem;
 }
 
 .required-text {
   font-size: 0.85em;
-  font-weight: normal;
-  color: #64748B;
+  font-weight: 400;
+  color: var(--text-secondary);
   margin-right: 0.25rem;
-}
-
-.nala-scenario-box {
-  background-color: #F8FAFC;
-  border: 1px solid var(--igdcb-border);
-  border-right: 4px solid var(--igdcb-teal-dark);
 }
 
 .assessment-fieldset {
@@ -1242,114 +1247,183 @@ p {
   outline: none;
 }
 
-/* כפתור בדיקת מבדק מושבת - עיצוב ממוקד עם ניגודיות נגישה */
-#submit-assessment-btn:disabled,
-#submit-assessment-btn[disabled] {
-  background-color: #E2E8F0 !important;
-  border-color: #CBD5E1 !important;
-  color: #475569 !important;
-  box-shadow: none !important;
-  transform: none !important;
-  cursor: not-allowed !important;
-  opacity: 1 !important;
-}
-
-/* שדות נעולים במבדק לאחר בדיקה */
-.assessment-choice-item .choice-label.is-locked {
-  cursor: default !important;
-}
-
-.assessment-choice-item .choice-label.is-locked:hover {
-  background-color: #F8FAFC !important;
-  border-color: var(--igdcb-border) !important;
-}
-
-.assessment-choice-item .choice-label.is-selected.is-locked:hover {
-  background-color: var(--igdcb-teal-soft) !important;
-  border-color: var(--igdcb-navy) !important;
-}
-
-.assessment-choice-item .form-check-input:disabled {
-  cursor: default !important;
-  opacity: 0.85 !important;
-}
-
-#q3-open-answer[readonly],
-#q3-open-answer:disabled {
-  background-color: #F8FAFC;
-  border-color: var(--igdcb-border);
-  color: var(--igdcb-text);
-  cursor: default;
-  opacity: 1;
-}
-
-.question-error-msg {
-  display: flex;
-  align-items: center;
-  color: #B91C1C;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
+/* Choice options (Q1 & Q2) */
 .assessment-choice-item .choice-label {
-  border: 2px solid var(--igdcb-border);
-  background-color: #F8FAFC;
-  color: var(--igdcb-navy);
+  border: 1.5px solid rgba(65, 106, 98, 0.25);
+  background-color: var(--bg-neutral);
+  color: var(--text-heading);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
   min-height: 48px;
   width: 100%;
 }
 
 .assessment-choice-item .choice-label:hover {
-  background-color: #EDF2F7;
-  border-color: var(--igdcb-teal-dark);
+  background-color: var(--bg-light-green);
+  border-color: var(--color-green-secondary);
 }
 
 .assessment-choice-item .form-check-input {
   cursor: pointer;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-color: var(--color-green-secondary);
 }
 
-.assessment-choice-item .form-check-input:checked+span {
+.assessment-choice-item .form-check-input:checked + span {
   font-weight: 700;
 }
 
 .assessment-choice-item .choice-label.is-selected {
-  background-color: var(--igdcb-teal-soft);
-  border-color: var(--igdcb-navy);
-  color: var(--igdcb-navy);
+  background-color: var(--bg-light-green);
+  border-color: var(--bg-hero-footer);
+  color: var(--text-heading);
 }
 
-/* חלוניות משוב צמודות שאלה */
+/* Locked fields after checking */
+.assessment-choice-item .choice-label.is-locked {
+  cursor: default;
+}
+
+.assessment-choice-item .choice-label.is-locked:hover {
+  background-color: var(--bg-neutral);
+  border-color: rgba(65, 106, 98, 0.25);
+}
+
+.assessment-choice-item .choice-label.is-selected.is-locked:hover {
+  background-color: var(--bg-light-green);
+  border-color: var(--bg-hero-footer);
+}
+
+.assessment-choice-item .form-check-input:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+/* Q3 prompt card (neutral top + light-green instruction bottom) */
+.q3-prompt-card {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(65, 106, 98, 0.2);
+}
+
+.q3-scenario-top {
+  background-color: var(--bg-neutral);
+  color: var(--text-body);
+  padding: 1.1rem 1.25rem;
+  line-height: 1.65;
+}
+
+.q3-instruction-bottom {
+  background-color: var(--bg-light-green);
+  color: var(--text-heading);
+  padding: 0.9rem 1.25rem;
+  line-height: 1.55;
+}
+
+.q3-textarea {
+  border: 1.5px solid rgba(65, 106, 98, 0.3);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  color: var(--text-body);
+}
+
+.q3-textarea[readonly],
+.q3-textarea:disabled {
+  background-color: var(--bg-neutral);
+  border-color: rgba(65, 106, 98, 0.25);
+  color: var(--text-body);
+  cursor: default;
+  opacity: 1;
+}
+
+/* Q3 live validation indicators */
+.q3-validation-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+
+.q3-validation-item[data-valid="true"] {
+  color: var(--feedback-success-border);
+  font-weight: 600;
+}
+
+.q3-status-icon {
+  font-weight: 700;
+}
+
+/* Q3 non-clickable concept-group pills */
+.q3-concept-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(65, 106, 98, 0.3);
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.q3-concept-pill[data-matched="true"] {
+  background-color: var(--feedback-success-bg);
+  border-color: var(--feedback-success-border);
+  color: var(--text-heading);
+  font-weight: 700;
+}
+
+.q3-concept-pill[data-matched="true"] .q3-concept-state::before {
+  content: '✓';
+  color: var(--feedback-success-border);
+  font-weight: 800;
+}
+
+.q3-treats-img {
+  max-width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+.question-error-msg {
+  display: flex;
+  align-items: center;
+  color: var(--feedback-error-border);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Question feedback boxes */
 .question-feedback-box {
   border-radius: var(--radius-md);
   font-size: 0.95rem;
   line-height: 1.6;
-  transition: all 0.2s ease-in-out;
 }
 
 .question-feedback-box.feedback-success {
-  background-color: #E6F4EA;
+  background-color: var(--feedback-success-bg);
   border: 1px solid #A8DAB5;
-  border-right: 5px solid var(--color-success);
+  border-right: 5px solid var(--feedback-success-border);
   color: #137333;
 }
 
 .question-feedback-box.feedback-error {
-  background-color: #FCE8E6;
+  background-color: var(--feedback-error-bg);
   border: 1px solid #F5B7B1;
-  border-right: 5px solid var(--color-danger);
-  color: #C5221F;
+  border-right: 5px solid var(--feedback-error-border);
+  color: var(--feedback-error-border);
 }
 
 .question-feedback-box.feedback-partial {
-  background-color: #FEF7E0;
+  background-color: var(--feedback-warning-bg);
   border: 1px solid #FEEFC3;
-  border-right: 5px solid #F2994A;
-  color: #B06000;
+  border-right: 5px solid var(--feedback-warning-border);
+  color: #9A3412;
 }
 
 /* --------------------------------------------------------------------------

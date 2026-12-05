@@ -647,25 +647,31 @@
                 </div>
             </div>
         </section>
-        <!-- חלק 5: תרגול והערכה -->
+        <!-- Section 5: Assessment (#section-assessment) -->
         <section id="section-assessment" class="assessment-section section-padding"
             aria-labelledby="section-assessment-title">
             <div class="container">
-                <!-- כותרת ראשית של שלב 4 ופסקת פתיחה -->
+                <!-- Header row: cone.png to the right of the right-aligned heading and intro -->
                 <div class="row justify-content-center mb-4">
-                    <div class="col-12 col-lg-10 text-center">
-                        <h2 id="section-assessment-title" class="section-title mb-3">תרגול והערכה</h2>
-                        <p class="section-lead lead mx-auto text-muted" style="max-width: 800px;">
-                            ענו על שלוש השאלות. בשתי השאלות הראשונות בחרו את התשובות המתאימות למקרה של מילו; בשאלה
-                            השלישית יופיע מקרה חדש, שבו תנסחו בעצמכם מטרה מדידה ותיעוד קצר.
-                        </p>
+                    <div class="col-12 col-lg-10">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <img src="assets/images/cone.png" alt="" aria-hidden="true"
+                                class="assessment-cone-icon flex-shrink-0" width="273" height="234">
+                            <div class="text-start">
+                                <h2 id="section-assessment-title" class="section-title mb-2">תרגול והערכה</h2>
+                                <p class="section-lead assessment-intro-lead mb-0">
+                                    ענו על שלוש השאלות. בשתי השאלות הראשונות בחרו את התשובות המתאימות למקרה של מילו;
+                                    בשאלה השלישית תנסחו מטרה לאימון הבא של מילו.
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="row justify-content-center">
                     <div class="col-12 col-lg-10">
-                        <div class="content-card assessment-card p-4 p-md-5">
-                            <!-- הודעת מצב תצוגה מקדימה / סקירה (צפייה בלבד) -->
+                        <div class="assessment-card p-4 p-md-5">
+                            <!-- View-only mode notice (browse / review) -->
                             <div id="assessment-mode-notice"
                                 class="alert alert-info d-flex align-items-start gap-3 mb-4 d-none" role="status"
                                 aria-live="polite">
@@ -683,10 +689,10 @@
                             </div>
 
                             <form id="assessment-form" novalidate aria-labelledby="section-assessment-title">
-                                <!-- שאלה 1: בחירה יחידה (Radio) -->
+                                <!-- Question 1: Single choice (Radio) -->
                                 <fieldset class="assessment-fieldset mb-4" id="q1-fieldset"
                                     aria-describedby="q1-error q1-feedback">
-                                    <legend class="h5 fw-bold text-navy mb-3">
+                                    <legend class="h5 fw-bold mb-3">
                                         שאלה 1 (בחירה אחת): איזו מבין המטרות הבאות היא הממוקדת ביותר למפגש של מילו?
                                         <span class="required-indicator" aria-hidden="true">*</span>
                                         <span class="required-text">(שדה חובה)</span>
@@ -723,7 +729,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- הודעת ולידציה מתונה לשאלה 1 -->
                                     <div id="q1-error" class="question-error-msg d-none mt-2" role="alert">
                                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
@@ -735,17 +740,16 @@
                                         <span>חובה לענות על השאלה</span>
                                     </div>
 
-                                    <!-- חלונית משוב צמודה לשאלה 1 -->
                                     <div id="q1-feedback" class="question-feedback-box p-3 rounded-3 mt-3 d-none"
                                         aria-live="polite" role="status"></div>
                                 </fieldset>
 
                                 <div class="assessment-divider mb-4"></div>
 
-                                <!-- שאלה 2: בחירה מרובה (Checkbox) -->
+                                <!-- Question 2: Multiple choice (Checkbox) -->
                                 <fieldset class="assessment-fieldset mb-4" id="q2-fieldset"
                                     aria-describedby="q2-error q2-feedback">
-                                    <legend class="h5 fw-bold text-navy mb-3">
+                                    <legend class="h5 fw-bold mb-3">
                                         שאלה 2 (בחירה מרובה): לאחר האימון, אילו פרטים כדאי שתתעדו כדי לבחון את המטרה
                                         שנבחרה? (בחרו את כל התשובות המתאימות)
                                         <span class="required-indicator" aria-hidden="true">*</span>
@@ -791,7 +795,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- הודעת ולידציה מתונה לשאלה 2 -->
                                     <div id="q2-error" class="question-error-msg d-none mt-2" role="alert">
                                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
@@ -803,56 +806,88 @@
                                         <span>חובה לענות על השאלה</span>
                                     </div>
 
-                                    <!-- חלונית משוב צמודה לשאלה 2 -->
                                     <div id="q2-feedback" class="question-feedback-box p-3 rounded-3 mt-3 d-none"
                                         aria-live="polite" role="status"></div>
                                 </fieldset>
 
                                 <div class="assessment-divider mb-4"></div>
 
-                                <!-- שאלה 3: שאלה פתוחה (מקרה נלה) -->
+                                <!-- Question 3: Open question (Milo next session) -->
                                 <div class="assessment-open-question-block mb-4" id="q3-block">
-                                    <h3 class="h5 fw-bold text-navy mb-3">
-                                        שאלה 3: מנסחים מטרה ומתעדים
+                                    <h3 class="h5 fw-bold mb-3">
+                                        שאלה 3: מנסחים מטרה לאימון
                                         <span class="required-indicator" aria-hidden="true">*</span>
                                         <span class="required-text">(שדה חובה)</span>
                                     </h3>
 
-                                    <!-- תיאור המקרה של נלה -->
-                                    <div class="nala-scenario-box p-3 rounded-3 mb-3">
-                                        <h4 class="h6 fw-bold text-navy mb-2">רקע למפגש של נלה:</h4>
-                                        <p class="mb-0 text-dark">
-                                            נלה היא כלבת נחייה בהכשרה שנמצאת בשלבי אימון בסביבה עירונית. באימונים
-                                            האחרונים המאמן הבחין שהיא מתקשה לשמור על רצף הליכה כשהסביבה עמוסה בגירויים.
-                                            לקראת המפגש הבא נבחר להתמקד בהמשך הליכה בסביבה עם גירויים. נבחר מסלול הכולל
-                                            מדרכה לצד כביש, מעבר חצייה ואזור עם חנויות. במהלך המפגש נלה הלכה בקצב יציב
-                                            לאורך המדרכה. כשהתקרבה לכניסה לחנות שבה עמדו כמה אנשים, היא האטה ועצרה.
-                                            המאמן נתן לה הנחיה נוספת, ולאחר מכן היא המשיכה בהליכה. בהמשך, ליד מעבר
-                                            החצייה, היא עצרה והמתינה להנחיית המאמן לפני שהמשיכה.
-                                        </p>
+                                    <!-- Milo scenario & instruction strip -->
+                                    <div class="q3-prompt-card mb-3">
+                                        <div class="q3-scenario-top">
+                                            <p class="mb-0">
+                                                בתחילת היחידה ראינו את הנושאים בתוכנית של מילו. לאחר מפגש מוצלח בנושא
+                                                "הסתגלות לגירויים בסביבה שאינה מוכרת" הגיע הזמן לתכנן את המפגש הבא בנושא
+                                                <strong>"שמירה על רצף הליכה במסלול"</strong>.
+                                            </p>
+                                        </div>
+                                        <div class="q3-instruction-bottom">
+                                            <p class="mb-0">
+                                                נסחו מטרה אחת למפגש ובתשובתכם ציינו לפחות 2 מהמושגים הבאים:
+                                                <strong>מטרה, סביבה חדשה, תוכנית, תיעוד</strong>.
+                                            </p>
+                                        </div>
                                     </div>
 
-                                    <!-- נוסח השאלה הפתוחה -->
-                                    <p class="fw-semibold mb-2 text-dark">
-                                        נסחו במשפט אחד מטרה מדידה למפגש, ובמשפט נוסף תעדו את התנהגות הכלבה ואת ההתערבות
-                                        שנדרשה.
-                                    </p>
+                                    <!-- Textarea & label -->
+                                    <label for="q3-open-answer" class="form-label fw-bold">התשובה שלכם:</label>
+                                    <textarea id="q3-open-answer" name="question3" class="form-control q3-textarea"
+                                        rows="4" maxlength="255" placeholder="כתבו את תשובתכם כאן..."
+                                        aria-describedby="q3-len-indicator q3-concepts-indicator q3-char-count q3-error q3-feedback"></textarea>
 
-                                    <!-- שדה הטקסט ותווית -->
-                                    <label for="q3-open-answer" class="form-label fw-bold text-navy">התשובה
-                                        שלכם:</label>
-                                    <textarea id="q3-open-answer" name="question3" class="form-control" rows="4"
-                                        maxlength="255" placeholder="כתבו את תשובתכם כאן..."
-                                        aria-describedby="q3-char-count q3-char-limit-text q3-error q3-feedback"></textarea>
-
-                                    <!-- מונה תווים תחת השדה -->
-                                    <div class="d-flex justify-content-between align-items-center mt-1">
-                                        <span id="q3-char-limit-text" class="small text-muted">עד 255 תווים</span>
-                                        <span id="q3-char-count" class="small text-muted" aria-live="polite">0 /
-                                            255</span>
+                                    <!-- Real-time validation indicators & character counter -->
+                                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2">
+                                        <ul class="q3-validation-list list-unstyled mb-0">
+                                            <li id="q3-len-indicator" class="q3-validation-item" data-valid="false">
+                                                <span class="q3-status-icon" aria-hidden="true">○</span>
+                                                <span>מינימום 55 תווים, מקסימום 255 תווים</span>
+                                            </li>
+                                            <li id="q3-concepts-indicator" class="q3-validation-item" data-valid="false"
+                                                aria-live="polite">
+                                                <span class="q3-status-icon" aria-hidden="true">○</span>
+                                                <span id="q3-concepts-indicator-text">לפחות 2 מושגים מהרשימה (0/2)</span>
+                                            </li>
+                                        </ul>
+                                        <span id="q3-char-count" class="small text-muted" aria-live="polite">0 / 255</span>
                                     </div>
 
-                                    <!-- הודעת ולידציה לשאלה 3 -->
+                                    <!-- Concept-group indicators + bagWithTreats.png on desktop left -->
+                                    <div class="row align-items-center g-3 mt-2">
+                                        <div class="col-12 col-lg-8">
+                                            <div class="d-flex flex-wrap gap-2" aria-label="סטטוס זיהוי מושגים">
+                                                <span class="q3-concept-pill" data-concept="goal" data-matched="false">
+                                                    <span class="q3-concept-state" aria-hidden="true"></span>
+                                                    <span>מטרה</span>
+                                                </span>
+                                                <span class="q3-concept-pill" data-concept="newEnv" data-matched="false">
+                                                    <span class="q3-concept-state" aria-hidden="true"></span>
+                                                    <span>סביבה חדשה</span>
+                                                </span>
+                                                <span class="q3-concept-pill" data-concept="plan" data-matched="false">
+                                                    <span class="q3-concept-state" aria-hidden="true"></span>
+                                                    <span>תוכנית</span>
+                                                </span>
+                                                <span class="q3-concept-pill" data-concept="documentation"
+                                                    data-matched="false">
+                                                    <span class="q3-concept-state" aria-hidden="true"></span>
+                                                    <span>תיעוד</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-4 text-center text-lg-end">
+                                            <img src="assets/images/bagWithTreats.png" alt="" aria-hidden="true"
+                                                class="q3-treats-img img-fluid" width="591" height="394">
+                                        </div>
+                                    </div>
+
                                     <div id="q3-error" class="question-error-msg d-none mt-2" role="alert">
                                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
@@ -861,10 +896,10 @@
                                             <line x1="12" y1="8" x2="12" y2="12"></line>
                                             <line x1="12" y1="16" x2="12.01" y2="16"></line>
                                         </svg>
-                                        <span>חובה לענות על השאלה</span>
+                                        <span>יש להזין 55–255 תווים ולכלול לפחות 2 מושגים מהרשימה</span>
                                     </div>
 
-                                    <!-- אישור קבלה ניטרלי לשאלה 3 (ללא רקע צבעוני, ללא מסגרת, צבע טקסט רגיל) -->
+                                    <!-- Neutral Q3 acknowledgment -->
                                     <div id="q3-feedback" class="q3-acknowledgment-box mt-3 d-none" aria-live="polite"
                                         role="status">
                                         <span class="d-flex align-items-center gap-2 text-dark">
@@ -878,18 +913,18 @@
                                     </div>
                                 </div>
 
-                                <!-- התרעת ולידציה כללית לטופס -->
+                                <!-- General form validation alert -->
                                 <div id="form-validation-alert" class="alert alert-danger d-none my-3" role="alert"
                                     aria-live="assertive">
-                                    כדי לבדוק את התשובות יש לענות על שלוש השאלות.
+                                    כדי לבדוק את התשובות יש לענות על שלוש השאלות ולעמוד בתנאי שאלה 3.
                                 </div>
 
-                                <!-- הנחיה גלויה לגבי השבתת הכפתור וכפתור בדיקה -->
-                                <div class="mt-4">
-                                    <p id="submit-guidance-text" class="small text-muted mb-2">
+                                <!-- Check answers CTA -->
+                                <div class="mt-4 d-flex flex-column align-items-start gap-2">
+                                    <p id="submit-guidance-text" class="small text-muted mb-1">
                                         יש לענות על שלוש השאלות כדי לבדוק את התשובות
                                     </p>
-                                    <button type="submit" id="submit-assessment-btn" class="btn btn-primary btn-cta"
+                                    <button type="submit" id="submit-assessment-btn" class="btn btn-cta-3d"
                                         disabled aria-disabled="true" aria-describedby="submit-guidance-text">
                                         בדיקת תשובות וקבלת משוב
                                     </button>

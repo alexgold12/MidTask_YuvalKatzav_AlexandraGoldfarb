@@ -316,6 +316,10 @@ function initAssessment() {
 
     const q3Textarea = document.getElementById('q3-open-answer');
     const q3CharCount = document.getElementById('q3-char-count');
+    const q3LenIndicator = document.getElementById('q3-len-indicator');
+    const q3ConceptsIndicator = document.getElementById('q3-concepts-indicator');
+    const q3ConceptsIndicatorText = document.getElementById('q3-concepts-indicator-text');
+    const q3ConceptPills = document.querySelectorAll('.q3-concept-pill');
     const q3Error = document.getElementById('q3-error');
     const q3Feedback = document.getElementById('q3-feedback');
 
@@ -334,10 +338,10 @@ function initAssessment() {
     const assessmentModeNoticeTitle = document.getElementById('assessment-mode-notice-title');
     const assessmentModeNoticeText = document.getElementById('assessment-mode-notice-text');
 
-    // משתנה מעקב האם ההערכה נבדקה וננעלה
+    // Track whether assessment has been checked and locked
     let isAssessmentSubmitted = false;
 
-    // טקסט המשובים המאושרים לפי המפרט
+    // Approved feedback texts
     const feedbackTexts = {
         q1: {
             correct: 'נכון. המטרה מתארת התנהגות שאפשר לצפות בה ומידע שאפשר לתעד בסיום. היא גם קשורה לנושא שנבחר מתוך תוכנית האימון.',
@@ -351,15 +355,41 @@ function initAssessment() {
         }
     };
 
-    // בדיקה האם כל שלוש השאלות נענו כדי לעדכן את השבתת כפתור הבדיקה
+    // Update live Q3 UI indicators (character count, length check, concept-group pills)
+    function updateQ3Indicators() {
+        if (!q3Textarea) return { isValid: false };
+
+        const evaluation = evaluateQ3Response(q3Textarea.value);
+        if (q3CharCount) {
+            q3CharCount.textContent = `${evaluation.rawLength} / 255`;
+        }
+        if (q3LenIndicator) {
+            q3LenIndicator.setAttribute('data-valid', evaluation.isLengthValid ? 'true' : 'false');
+            const icon = q3LenIndicator.querySelector('.q3-status-icon');
+            if (icon) icon.textContent = evaluation.isLengthValid ? '✓' : '○';
+        }
+        if (q3ConceptsIndicator && q3ConceptsIndicatorText) {
+            q3ConceptsIndicator.setAttribute('data-valid', evaluation.isConceptsValid ? 'true' : 'false');
+            const icon = q3ConceptsIndicator.querySelector('.q3-status-icon');
+            if (icon) icon.textContent = evaluation.isConceptsValid ? '✓' : '○';
+            q3ConceptsIndicatorText.textContent = `לפחות 2 מושגים מהרשימה (${Math.min(evaluation.matchedGroups.length, 4)}/2)`;
+        }
+        q3ConceptPills.forEach(pill => {
+            const groupKey = pill.getAttribute('data-concept');
+            pill.setAttribute('data-matched', evaluation.matchedGroups.includes(groupKey) ? 'true' : 'false');
+        });
+        return evaluation;
+    }
+
+    // Enable check button only when Q1, Q2, and all Q3 validation rules pass
     function updateSubmitButtonState() {
         if (isAssessmentSubmitted) return;
 
         const hasQ1 = !!form.querySelector('input[name="question1"]:checked');
         const hasQ2 = form.querySelectorAll('input[name="question2"]:checked').length > 0;
-        const hasQ3 = !!(q3Textarea && q3Textarea.value.trim().length > 0);
+        const q3Eval = updateQ3Indicators();
 
-        const isReady = hasQ1 && hasQ2 && hasQ3;
+        const isReady = hasQ1 && hasQ2 && q3Eval.isValid;
         if (submitBtn) {
             submitBtn.disabled = !isReady;
             submitBtn.setAttribute('aria-disabled', isReady ? 'false' : 'true');
@@ -523,17 +553,11 @@ function initAssessment() {
         });
     });
 
-    // ניהול שאלה 3: מונה תווים, הגבלת 255 תווים, ביטול זכאות ואישור בעת שינוי
+    // Q3 open-question input handler: enforce 255 max, update live indicators
     if (q3Textarea) {
         q3Textarea.addEventListener('input', () => {
-            // וידוא חסימת חריגה מ-255 תווים (למשל בהדבקה)
             if (q3Textarea.value.length > 255) {
                 q3Textarea.value = q3Textarea.value.slice(0, 255);
-            }
-
-            const currentLen = q3Textarea.value.length;
-            if (q3CharCount) {
-                q3CharCount.textContent = `${currentLen} / 255`;
             }
 
             if (q3Error) q3Error.classList.add('d-none');
@@ -557,8 +581,8 @@ function initAssessment() {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        // חסימה מוחלטת במצב צפייה בלבד (תצוגה מקדימה או סקירה)
-        if (scormState.lessonMode === 'browse' || scormState.lessonMode === 'review') {
+        // Prevent duplicate checking or view-only mode submission
+        if (isAssessmentSubmitted || scormState.lessonMode === 'browse' || scormState.lessonMode === 'review') {
             return;
         }
 
@@ -584,9 +608,10 @@ function initAssessment() {
             if (q2Error) q2Error.classList.add('d-none');
         }
 
-        // 3. ולידציה לשאלה 3 (הוזן טקסט שאינו רווחים בלבד ולא חורג מ-255 תווים - שדה חובה)
-        const q3Val = q3Textarea ? q3Textarea.value.trim() : '';
-        if (!q3Val || q3Val.length > 255) {
+        // 3. Validate Q3 (55-255 chars without whitespace padding, >= 2 concept groups)
+        const q3RawVal = q3Textarea ? q3Textarea.value : '';
+        const q3Eval = evaluateQ3Response(q3RawVal);
+        if (!q3Eval.isValid) {
             hasValidationErrors = true;
             if (q3Error) q3Error.classList.remove('d-none');
             if (q3Feedback) q3Feedback.classList.add('d-none');
@@ -594,20 +619,19 @@ function initAssessment() {
             if (q3Error) q3Error.classList.add('d-none');
         }
 
-        // אם יש שאלות שלא נענו
+        // Handle missing/invalid answers
         if (hasValidationErrors) {
             if (validationAlert) validationAlert.classList.remove('d-none');
             invalidateCompletion();
             updateSubmitButtonState();
 
-            // העברת פוקוס לשאלה החסרה הראשונה
             if (!selectedQ1) {
                 const firstQ1 = form.querySelector('input[name="question1"]');
                 if (firstQ1) firstQ1.focus();
             } else if (selectedQ2Checkboxes.length === 0) {
                 const firstQ2 = form.querySelector('input[name="question2"]');
                 if (firstQ2) firstQ2.focus();
-            } else if (!q3Val && q3Textarea) {
+            } else if (!q3Eval.isValid && q3Textarea) {
                 q3Textarea.focus();
             }
             return;
@@ -715,12 +739,13 @@ function initAssessment() {
                 return;
             }
 
-            // 4. שליפת התשובות שנבדקו וננעלו בטופס
+            // 4. Retrieve locked answers and validate Q3
             const selectedQ1 = form.querySelector('input[name="question1"]:checked');
             const selectedQ2Checkboxes = Array.from(form.querySelectorAll('input[name="question2"]:checked'));
-            const q3Val = q3Textarea ? q3Textarea.value.trim() : '';
+            const q3RawVal = q3Textarea ? q3Textarea.value : '';
+            const q3Eval = evaluateQ3Response(q3RawVal);
 
-            if (!selectedQ1 || selectedQ2Checkboxes.length === 0 || !q3Val || q3Val.length > 255) {
+            if (!selectedQ1 || selectedQ2Checkboxes.length === 0 || !q3Eval.isValid) {
                 console.warn('[SCORM M3] Cannot report submission: locked answers are missing or invalid.');
                 return;
             }
@@ -744,9 +769,9 @@ function initAssessment() {
             let isSavedSuccessfully = false;
 
             try {
-                // 5. דיווח אינטראקציות (אם טרם דווחו בהצלחה בניסיון קודם)
+                // 5. Report interactions (preserving original Q3 response)
                 if (!isInteractionsSuccess) {
-                    isInteractionsSuccess = reportAssessmentInteractions(q1Val, q2Vals, q3Val);
+                    isInteractionsSuccess = reportAssessmentInteractions(q1Val, q2Vals, q3RawVal);
                     if (!isInteractionsSuccess) {
                         scormState.isSubmitting = false;
                         finalLmsSubmitBtn.disabled = false;
@@ -760,8 +785,8 @@ function initAssessment() {
                     scormState.isInteractionsReported = true;
                 }
 
-                // 6. חישוב ודיווח הציון (SCORM 1.2: cmi.core.score.raw, min, max)
-                const finalScore = calculateAssessmentScore(q1Val, q2Vals);
+                // 6. Calculate and report score (SCORM 1.2: cmi.core.score.raw, min, max)
+                const finalScore = calculateAssessmentScore(q1Val, q2Vals, q3Eval.isValid);
                 const isScoreRawOk = safeScormSet('cmi.core.score.raw', finalScore);
                 const isScoreMinOk = safeScormSet('cmi.core.score.min', '0');
                 const isScoreMaxOk = safeScormSet('cmi.core.score.max', '100');
@@ -932,31 +957,82 @@ function formatScormTime(date = new Date()) {
 }
 
 /**
- * Calculates raw assessment score based on SCORM_SPEC.md:
- * - Q1 correct ('c') = 50 points; otherwise 0.
- * - Q2 fully correct ('a,b,d') = 50 points.
- * - Q2 partial (without distractor 'c'): 17 points per correct option (1 opt = 17, 2 opts = 34).
- * - Distractor 'c' in Q2 = 0 points.
- * - Q3 is neutral and does not affect the score.
- * Possible scores: 0, 17, 34, 50, 67, 84, 100.
+ * Dictionary-based Q3 validation and concept recognition (single source of truth).
+ * Enforces 55-255 chars (preventing whitespace padding) and >= 2 distinct concept groups.
  */
-function calculateAssessmentScore(q1Val, q2Vals) {
+const Q3_CONCEPT_DICTIONARY = {
+    goal: [
+        'מטרה', 'המטרה', 'מטרות', 'המטרות', 'למטרה', 'למטרות', 'במטרה', 'ומטרה', 'שמטרה',
+        'מטרת', 'המטרת', 'למטרת', 'מטרתי', 'מטרתו', 'מטרתנו'
+    ],
+    newEnv: [
+        'סביבה חדשה', 'הסביבה החדשה', 'בסביבה חדשה', 'בסביבה החדשה',
+        'לסביבה חדשה', 'לסביבה החדשה', 'מסביבה חדשה', 'מהסביבה החדשה', 'וסביבה חדשה'
+    ],
+    plan: [
+        'תוכנית', 'התוכנית', 'תכנית', 'התכנית', 'בתוכנית', 'בתכנית',
+        'לתוכנית', 'לתכנית', 'תוכניות', 'תכניות', 'התוכניות', 'התכניות',
+        'ותוכנית', 'ותכנית', 'מתוכנית', 'מתכנית', 'תוכניתו', 'תכניתו'
+    ],
+    documentation: [
+        'תיעוד', 'התיעוד', 'לתיעוד', 'בתיעוד', 'מתיעוד', 'ותיעוד',
+        'לתעד', 'מתעד', 'מתעדת', 'מתעדים', 'מתעדות', 'תועד', 'אתעד', 'נתעד', 'תיעד', 'תיעדו'
+    ]
+};
+
+function matchesHebrewTerm(text, term) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const boundaryBefore = '(?:^|[\\s.,;:!?()"\'״׳\\-–—/])';
+    const boundaryAfter = '(?=$|[\\s.,;:!?()"\'״׳\\-–—/])';
+    return new RegExp(`${boundaryBefore}${escaped}${boundaryAfter}`).test(text);
+}
+
+function evaluateQ3Response(rawText) {
+    const text = typeof rawText === 'string' ? rawText : '';
+    const rawLength = text.length;
+    // Collapse consecutive whitespace so padding cannot satisfy the 55-char minimum
+    const normalizedLength = text.trim().replace(/\s+/g, ' ').length;
+    const isLengthValid = normalizedLength >= 55 && rawLength <= 255;
+
+    const matchedGroups = Object.keys(Q3_CONCEPT_DICTIONARY).filter(groupKey =>
+        Q3_CONCEPT_DICTIONARY[groupKey].some(term => matchesHebrewTerm(text, term))
+    );
+
+    const isConceptsValid = matchedGroups.length >= 2;
+    return {
+        rawLength,
+        normalizedLength,
+        isLengthValid,
+        matchedGroups,
+        isConceptsValid,
+        isValid: isLengthValid && isConceptsValid
+    };
+}
+
+/**
+ * Calculates raw assessment score based on SCORM_SPEC.md:
+ * - Q1 correct ('c') = 45 points; otherwise 0.
+ * - Q2: 15 points per correct option ('a', 'b', 'd'), up to 45 points; distractor 'c' = 0 points.
+ * - Q3: 10 points for a valid response (without semantic evaluation).
+ * Possible valid total scores: 10, 25, 40, 55, 70, 85, 100. Passing threshold: 60.
+ */
+function calculateAssessmentScore(q1Val, q2Vals, isQ3Valid = false) {
     let score = 0;
 
-    // Q1 scoring
+    // Q1 scoring (45 points)
     if (q1Val === 'c') {
-        score += 50;
+        score += 45;
     }
 
-    // Q2 scoring
-    const hasC = q2Vals.includes('c');
-    if (!hasC) {
+    // Q2 scoring (15 points per correct option up to 45; 0 if 'c' is selected)
+    if (!q2Vals.includes('c')) {
         const correctPicks = q2Vals.filter(v => ['a', 'b', 'd'].includes(v));
-        if (correctPicks.length === 3) {
-            score += 50; // Full credit for all 3 correct options
-        } else if (correctPicks.length > 0) {
-            score += (correctPicks.length * 17); // 17 points per correct option
-        }
+        score += correctPicks.length * 15;
+    }
+
+    // Q3 scoring (10 points for meeting validation rules)
+    if (isQ3Valid) {
+        score += 10;
     }
 
     return score;
