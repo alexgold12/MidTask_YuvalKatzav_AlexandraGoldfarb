@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroCta();
     initMiloTopics();
     initMiniActivity();
-    initDocKnowledgeCheck();
     initAssessment();
 });
 
@@ -168,189 +167,135 @@ function initMiloTopics() {
 }
 
 /**
- * התנסות אינטראקטיבית קצרה: השפעת בחירת המטרה על המפגש והתיעוד (שלב 2)
- * כולל תמיכה מלאה בהתנהגות רספונסיבית: אקורדיון אנכי חלק במובייל וחלונית משותפת בדסקטופ
+ * Stage 2 Interactive Target-Shooting Activity (#section-focus)
+ * Single source of truth for feedback content, SVG arrow coordinates, and responsive placement
  */
 function initMiniActivity() {
-    const activityButtons = document.querySelectorAll('.mini-activity-btn');
-    const resultPanel = document.getElementById('mini-activity-result-panel');
-    if (!activityButtons.length) return;
+    const optionCards = document.querySelectorAll('.target-option-card');
+    const cardsRow = document.getElementById('target-cards-row');
+    const feedbackPanel = document.getElementById('target-feedback-panel');
+    const arrowGroup = document.getElementById('target-arrow-group');
+    const arrowShaft = document.getElementById('target-arrow-shaft');
+    const arrowHead = document.getElementById('target-arrow-head');
+    const arrowImpact = document.getElementById('target-arrow-impact');
+    if (!optionCards.length || !cardsRow || !feedbackPanel) return;
 
     let currentSelectedGoal = null;
 
+    // Coordinates in 340x340 SVG viewBox aligned over greenTarget.png
     const activityData = {
         'a': {
-            title: 'מטרה ממוקדת (ניסוח אידיאלי)',
-            badge: 'מיקוד מצוין',
-            badgeClass: 'bg-success text-white',
-            boxClass: 'result-focused',
-            during: 'רוכב אופניים חולף — מילו נעצר ונדרשת התערבות לחזרה להליכה.',
-            documentation: '“חלפו שני רוכבי אופניים. בפעם הראשונה מילו נעצר ונדרשה התערבות; בפעם השנייה המשיך ללא התערבות.”',
-            lesson: 'המטרה הוגדרה היטב, ולכן ניתן היה לתעד עובדות מדויקות המאפשרות להסיק מסקנות לאימון הבא.'
+            label: 'החטאת מטרה — ניסוח עמוס',
+            text: 'ניסיון לבחון יותר מדי נושאים בבת אחת מוביל לפיזור קשב, לתסכול ולתיעוד חסר.',
+            boxClass: 'result-overloaded',
+            start: { x: 325, y: 20 },
+            end: { x: 278, y: 68 }
         },
         'b': {
-            title: 'מטרה כללית',
-            badge: 'ניסוח עמום',
-            badgeClass: 'bg-warning text-dark',
+            label: 'פגיעה חלקית — ניסוח כללי',
+            text: 'כאשר המטרה אינה מגדירה התנהגות נצפית, התיעוד נשאר סובייקטיבי ולא מאפשר לקבל החלטות המשך מקצועיות.',
             boxClass: 'result-general',
-            during: 'רוכב אופניים חולף — מילו נעצר לרגע וקשה להחליט אם זה נחשב “התנהג יפה”.',
-            documentation: '“היה אימון בסדר, מילו קצת הסתקרן מאופניים.” (חסר מידע לפעם הבאה).',
-            lesson: 'כאשר המטרה אינה מגדירה התנהגות נצפית, התיעוד נשאר סובייקטיבי ולא מאפשר לקבל החלטות המשך מקצועיות.'
+            start: { x: 315, y: 35 },
+            end: { x: 228, y: 112 }
         },
         'c': {
-            title: 'מטרה עמוסה',
-            badge: 'עומס תצפית',
-            badgeClass: 'bg-danger text-white',
-            boxClass: 'result-overloaded',
-            during: 'רוכב אופניים חולף בזמן בדיקת פנייה ועצירה — עומס תצפית ומאבדים מיקוד.',
-            documentation: 'פרטים חלקיים על צמתים ופניות, ללא מידע ברור על תגובת מילו לגירוי.',
-            lesson: 'ניסיון לבחון יותר מדי נושאים בבת אחת מוביל לפיזור קשב, לתסכול ולתיעוד חסר.'
+            label: 'קליעה למטרה — ניסוח ממוקד',
+            text: 'המטרה הוגדרה היטב, ולכן ניתן היה לתעד עובדות מדויקות המאפשרות להסיק מסקנות לאימון הבא.',
+            boxClass: 'result-focused',
+            start: { x: 300, y: 30 },
+            end: { x: 170, y: 152 }
         }
     };
 
-    function buildFeedbackHtml(data) {
-        return `
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <span class="badge ${data.badgeClass} py-1 px-2 fs-6">${data.badge}</span>
-                <h4 class="h5 mb-0 fw-bold">${data.title}</h4>
-            </div>
-            <div class="row g-3 mb-2">
-                <div class="col-12 col-md-6">
-                    <div class="p-3 bg-white rounded-2 border h-100">
-                        <strong class="d-block text-navy mb-1">
-                            <span aria-hidden="true">👁️ </span>במהלך המפגש:
-                        </strong>
-                        <p class="mb-0 text-dark">${data.during}</p>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="p-3 bg-white rounded-2 border h-100">
-                        <strong class="d-block text-navy mb-1">
-                            <span aria-hidden="true">📝 </span>תיעוד שמתקבל בסיום:
-                        </strong>
-                        <p class="mb-0 text-dark">${data.documentation}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-2 small text-muted">
-                <strong>משמעות הדרכתית:</strong> ${data.lesson}
-            </div>
-        `;
+    function updateArrow(data) {
+        if (!arrowGroup || !arrowShaft || !arrowHead || !arrowImpact) return;
+
+        if (!data) {
+            arrowGroup.classList.add('d-none');
+            arrowGroup.classList.remove('is-animating');
+            return;
+        }
+
+        const { start, end } = data;
+        const angleDeg = (Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI;
+
+        arrowShaft.setAttribute('x1', start.x);
+        arrowShaft.setAttribute('y1', start.y);
+        arrowShaft.setAttribute('x2', end.x);
+        arrowShaft.setAttribute('y2', end.y);
+        arrowHead.setAttribute('transform', `translate(${end.x}, ${end.y}) rotate(${angleDeg})`);
+        arrowImpact.setAttribute('cx', end.x);
+        arrowImpact.setAttribute('cy', end.y);
+
+        arrowGroup.classList.remove('d-none', 'is-animating');
+        // Trigger CSS arrow animation unless user prefers reduced motion
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            void arrowGroup.getBoundingClientRect();
+            arrowGroup.classList.add('is-animating');
+        }
     }
 
     function renderState() {
-        const isDesktop = (window.innerWidth >= 768);
+        const isDesktop = window.innerWidth >= 992;
+        let activeCol = null;
 
-        // עדכון מצב הכפתורים
-        activityButtons.forEach(btn => {
-            const key = btn.getAttribute('data-goal');
-            const isSelected = (key === currentSelectedGoal);
-            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-            btn.setAttribute('aria-expanded', isSelected ? 'true' : 'false');
-            btn.classList.toggle('active', isSelected);
+        optionCards.forEach(card => {
+            const key = card.getAttribute('data-goal');
+            const isSelected = key === currentSelectedGoal;
+            card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            card.classList.toggle('active', isSelected);
+            if (isSelected) {
+                activeCol = card.closest('.target-card-col');
+            }
         });
 
-        // עדכון חלונית דסקטופ מרכזית משותפת (מופעלת אך ורק בדסקטופ)
-        if (resultPanel) {
-            if (currentSelectedGoal && isDesktop) {
-                const data = activityData[currentSelectedGoal];
-                resultPanel.classList.remove('d-none', 'result-focused', 'result-general', 'result-overloaded');
-                resultPanel.classList.add(data.boxClass);
-                resultPanel.innerHTML = buildFeedbackHtml(data);
-                resultPanel.setAttribute('aria-hidden', 'false');
-            } else {
-                resultPanel.classList.add('d-none');
-                resultPanel.setAttribute('aria-hidden', 'true');
-                resultPanel.innerHTML = '';
-            }
+        if (!currentSelectedGoal) {
+            updateArrow(null);
+            feedbackPanel.classList.add('d-none');
+            feedbackPanel.classList.remove('result-focused', 'result-general', 'result-overloaded');
+            feedbackPanel.textContent = '';
+            cardsRow.after(feedbackPanel);
+            return;
         }
 
-        // עדכון אקורדיון אנכי למובייל (מופעל תחת הכרטיס המתאים בלבד)
-        ['a', 'b', 'c'].forEach(key => {
-            const accordion = document.getElementById(`mobile-feedback-${key}`);
-            if (!accordion) return;
-            const card = accordion.querySelector('.mobile-feedback-card');
+        const data = activityData[currentSelectedGoal];
+        updateArrow(data);
 
-            if (key === currentSelectedGoal && !isDesktop) {
-                const data = activityData[key];
-                if (card) {
-                    card.className = `mobile-feedback-card p-3 rounded-3 shadow-sm ${data.boxClass}`;
-                    card.innerHTML = buildFeedbackHtml(data);
-                }
-                accordion.classList.add('is-open');
-                accordion.setAttribute('aria-hidden', 'false');
-            } else {
-                accordion.classList.remove('is-open');
-                accordion.setAttribute('aria-hidden', 'true');
-            }
-        });
+        // Place single feedback panel directly below selected card on mobile, or below row on desktop
+        if (!isDesktop && activeCol) {
+            activeCol.appendChild(feedbackPanel);
+        } else {
+            cardsRow.after(feedbackPanel);
+        }
+
+        feedbackPanel.classList.remove('d-none', 'result-focused', 'result-general', 'result-overloaded');
+        feedbackPanel.classList.add(data.boxClass);
+        feedbackPanel.textContent = '';
+
+        const badge = document.createElement('span');
+        badge.className = 'target-feedback-label mb-1 d-inline-block';
+        badge.textContent = data.label;
+
+        const textEl = document.createElement('p');
+        textEl.className = 'mb-0 target-feedback-text';
+        textEl.textContent = data.text;
+
+        feedbackPanel.appendChild(badge);
+        feedbackPanel.appendChild(textEl);
     }
 
-    activityButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const goalKey = btn.getAttribute('data-goal');
-            // לחיצה על האפשרות הפתוחה סוגרת אותה ומאפסת את הבחירה; לחיצה על אפשרות אחרת סוגרת את הקודמת ופותחת את החדשה
-            if (currentSelectedGoal === goalKey) {
-                currentSelectedGoal = null;
-            } else {
-                currentSelectedGoal = goalKey;
-            }
+    optionCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const goalKey = card.getAttribute('data-goal');
+            currentSelectedGoal = currentSelectedGoal === goalKey ? null : goalKey;
             renderState();
         });
     });
 
-    // סנכרון תצוגה בעת שינוי גודל חלון
-    window.addEventListener('resize', () => {
-        renderState();
-    }, { passive: true });
-
-    // מצב התחלתי: הכל סגור ומאופס
+    window.addEventListener('resize', renderState, { passive: true });
     renderState();
 }
 
-
-/**
- * בדיקת ידע קצרה: תיעוד עובדתי ואפקטיבי (שלב 3)
- * מענה על שאלת כן/לא עם משוב מותאם ונגיש
- */
-function initDocKnowledgeCheck() {
-    const checkButtons = document.querySelectorAll('.doc-check-btn');
-    const feedbackPanel = document.getElementById('doc-check-feedback-panel');
-    const feedbackStatus = document.getElementById('doc-feedback-status');
-    const feedbackText = document.getElementById('doc-feedback-text');
-
-    if (!checkButtons.length || !feedbackPanel || !feedbackStatus || !feedbackText) return;
-
-    const explanationContent = 'התיאור לא מפרט אילו גירויים הופיעו, כיצד מילו הגיב ואם נדרשה התערבות.';
-
-    checkButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const answer = btn.getAttribute('data-doc-answer');
-
-            // עדכון מצב הכפתורים
-            checkButtons.forEach(b => {
-                const isSelected = (b === btn);
-                b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-                b.classList.toggle('is-selected', isSelected);
-            });
-
-            // הצגת חלונית המשוב ועדכון התוכן
-            feedbackPanel.classList.remove('d-none', 'feedback-correct', 'feedback-incorrect');
-
-            if (answer === 'no') {
-                // תשובה נכונה
-                feedbackPanel.classList.add('feedback-correct');
-                feedbackStatus.textContent = 'נכון!';
-            } else {
-                // תשובה שגויה
-                feedbackPanel.classList.add('feedback-incorrect');
-                feedbackStatus.textContent = 'לא ממש...';
-            }
-
-            feedbackText.textContent = explanationContent;
-        });
-    });
-}
 
 /**
  * טופס תרגול והערכה (שלב 4)
