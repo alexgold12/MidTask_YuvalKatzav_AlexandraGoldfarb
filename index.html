@@ -935,180 +935,145 @@
                 </div>
             </div>
         </section>
-        <!-- חלק 6: סיכום וסיום היחידה -->
-        <section id="section-summary" class="summary-section section-padding d-none"
+        <!-- Unit summary and final submission -->
+        <section id="section-summary" class="summary-section d-none"
             aria-labelledby="section-summary-title" tabindex="-1">
-            <div class="container">
-                <!-- כותרת ראשית של פרק הסיכום (H2) -->
-                <div class="row justify-content-center mb-4">
-                    <div class="col-12 col-lg-10 text-center">
-                        <h2 id="section-summary-title" class="section-title mb-3">מטרה ברורה יוצרת אימון שאפשר ללמוד
-                            ממנו</h2>
-                    </div>
-                </div>
+            <div class="closing-section-inner">
+                <div class="summary-content">
+                    <h2 id="section-summary-title" class="section-title">מטרה ברורה יוצרת אימון שאפשר ללמוד ממנו</h2>
 
-                <div class="row justify-content-center">
-                    <div class="col-12 col-lg-10">
-                        <!-- שלושת עקרונות הסיכום -->
-                        <div class="row g-4 mb-4">
-                            <!-- עקרון 1: לפני האימון -->
-                            <div class="col-12 col-md-4">
-                                <div class="content-card summary-principle-card p-4 h-100 d-flex flex-column">
-                                    <h3 class="h5 fw-bold text-navy mb-2">לפני האימון</h3>
-                                    <p class="mb-0 text-dark">
-                                        בוחרים נושא אחד ומנסחים מה תרצו לבחון.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- עקרון 2: במהלך האימון -->
-                            <div class="col-12 col-md-4">
-                                <div class="content-card summary-principle-card p-4 h-100 d-flex flex-column">
-                                    <h3 class="h5 fw-bold text-navy mb-2">במהלך האימון</h3>
-                                    <p class="mb-0 text-dark">
-                                        מתבוננים בהתנהגות שקשורה למטרה.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- עקרון 3: בסיום האימון -->
-                            <div class="col-12 col-md-4">
-                                <div class="content-card summary-principle-card p-4 h-100 d-flex flex-column">
-                                    <h3 class="h5 fw-bold text-navy mb-2">בסיום האימון</h3>
-                                    <p class="mb-0 text-dark">
-                                        מתעדים עובדות מועילות במקום להסתפק בהתרשמות כללית.
-                                    </p>
-                                </div>
+                    <div class="summary-principles row row-cols-1 row-cols-md-3">
+                        <div class="col">
+                            <div class="summary-principle">
+                                <h3>לפני האימון</h3>
+                                <p>בוחרים נושא אחד ומנסחים מה תרצו לבחון.</p>
                             </div>
                         </div>
+                        <div class="col">
+                            <div class="summary-principle">
+                                <h3>במהלך האימון</h3>
+                                <p>מתבוננים בהתנהגות שקשורה למטרה.</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="summary-principle">
+                                <h3>בסיום האימון</h3>
+                                <p>מתעדים עובדות מועילות במקום להסתפק בהתרשמות כללית.</p>
+                            </div>
+                        </div>
+                    </div>
 
-                        <!-- מסר מסכם -->
-                        <div class="summary-closing-box p-3 p-md-4 rounded-3 text-center">
-                            <p class="mb-0 fs-6 text-dark">
-                                <strong>זכרו:</strong> לא צריך לבחון הכול במפגש אחד. כשמגדירים מטרה ממוקדת ומתעדים את מה
-                                שקרה, תוכלו להבין טוב יותר את המפגש ולתכנן את ההמשך.
+                    <div class="summary-closing-box">
+                        <img src="assets/images/lightBulbPaw.png" alt="" width="555" height="370">
+                        <p class="mb-0"><strong>זכרו:</strong> לא צריך לבחון הכול במפגש אחד. כשמגדירים מטרה ממוקדת ומתעדים את מה
+                            שקרה, תוכלו להבין טוב יותר את המפגש ולתכנן את ההמשך.</p>
+                    </div>
+
+                    <div class="summary-actions">
+                        <button type="button" id="final-lms-submit-btn" class="btn btn-cta-3d">
+                            <span>סיום והגשת הלומדה</span>
+                            <svg aria-hidden="true" focusable="false" class="flex-shrink-0" width="24" height="24"
+                                viewBox="0 0 24 24" fill="currentColor">
+                                <ellipse cx="3.8" cy="10.1" rx="2.6" ry="3.2" transform="rotate(-26 3.8 10.1)" />
+                                <ellipse cx="8.5" cy="5.4" rx="2.6" ry="3.5" transform="rotate(-13 8.5 5.4)" />
+                                <ellipse cx="15.5" cy="5.4" rx="2.6" ry="3.5" transform="rotate(13 15.5 5.4)" />
+                                <ellipse cx="20.2" cy="10.1" rx="2.6" ry="3.2" transform="rotate(26 20.2 10.1)" />
+                                <path d="M12 10.5c-3 0-4 2.6-6.1 4.6-2.5 2.2-2 6.5 1.4 6.5 1.8 0 3-1.1 4.7-1.1s2.9 1.1 4.7 1.1c3.4 0 3.9-4.3 1.4-6.5-2.1-2-3.1-4.6-6.1-4.6Z" />
+                            </svg>
+                        </button>
+
+                        <!-- הודעת סיום והצלחה להגשה סופית ב-LMS (אבן דרך 3) -->
+                        <div id="moodle-m2-success-message"
+                            class="moodle-m2-card mt-4 p-4 rounded-3 text-center d-none" role="status"
+                            aria-live="polite" tabindex="-1">
+                            <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
+                                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-success flex-shrink-0">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span id="moodle-success-title">יחידת הלמידה הושלמה והוגשה בהצלחה!</span>
+                            </h3>
+                            <p class="mb-1 text-dark" id="moodle-success-details">
+                                התשובות, הציון וסטטוס הלמידה נשמרו במערכת הלמידה.
+                            </p>
+                            <p class="mb-0 text-muted small">
+                                הסשן נסגר בהצלחה. באפשרותכם להמשיך לעיין בתכני היחידה, לחזור לקורס או לסגור את
+                                החלון.
                             </p>
                         </div>
 
-                        <!-- כפתור סיום והגשת הלומדה (מיועד לחיבור דיווח ל-LMS באבני הדרך הבאות) -->
-                        <div class="summary-actions text-center mt-4">
-                            <button type="button" id="final-lms-submit-btn" class="btn btn-primary btn-cta">
-                                סיום והגשת הלומדה
-                            </button>
+                        <!-- הודעת שגיאה בשמירת נתונים ל-LMS -->
+                        <div id="moodle-submission-error-message"
+                            class="moodle-error-card mt-4 p-4 rounded-3 text-center d-none" role="alert"
+                            aria-live="assertive" tabindex="-1">
+                            <h3
+                                class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2 text-danger">
+                                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="flex-shrink-0">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                                <span>חלה שגיאה בשמירת התשובות במערכת הלמידה</span>
+                            </h3>
+                            <p class="mb-2 text-dark">
+                                הנתונים לא נקלטו כראוי במערכת. אנא נסו ללחוץ שוב על כפתור ההגשה.
+                            </p>
+                            <p class="mb-0 text-muted small">
+                                אם התקלה נמשכת, פנו למנהל המערכת.
+                            </p>
+                        </div>
 
-                            <!-- הודעת סיום והצלחה להגשה סופית ב-LMS (אבן דרך 3) -->
-                            <div id="moodle-m2-success-message"
-                                class="moodle-m2-card mt-4 p-4 rounded-3 text-center d-none" role="status"
-                                aria-live="polite" tabindex="-1">
-                                <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
-                                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                        stroke-linejoin="round" class="text-success flex-shrink-0">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                    <span id="moodle-success-title">יחידת הלמידה הושלמה והוגשה בהצלחה!</span>
-                                </h3>
-                                <p class="mb-1 text-dark" id="moodle-success-details">
-                                    התשובות, הציון וסטטוס הלמידה נשמרו במערכת הלמידה.
-                                </p>
-                                <p class="mb-0 text-muted small">
-                                    הסשן נסגר בהצלחה. באפשרותכם להמשיך לעיין בתכני היחידה, לחזור לקורס או לסגור את
-                                    החלון.
-                                </p>
-                            </div>
-
-                            <!-- הודעת שגיאה בשמירת נתונים ל-LMS -->
-                            <div id="moodle-submission-error-message"
-                                class="moodle-error-card mt-4 p-4 rounded-3 text-center d-none" role="alert"
-                                aria-live="assertive" tabindex="-1">
-                                <h3
-                                    class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2 text-danger">
-                                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                        stroke-linejoin="round" class="flex-shrink-0">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                    </svg>
-                                    <span>חלה שגיאה בשמירת התשובות במערכת הלמידה</span>
-                                </h3>
-                                <p class="mb-2 text-dark">
-                                    הנתונים לא נקלטו כראוי במערכת. אנא נסו ללחוץ שוב על כפתור ההגשה.
-                                </p>
-                                <p class="mb-0 text-muted small">
-                                    אם התקלה נמשכת, פנו למנהל המערכת.
-                                </p>
-                            </div>
-
-                            <!-- הודעת סיום במצב Standalone (מחוץ ל-LMS) -->
-                            <div id="standalone-completion-message"
-                                class="standalone-completion-card mt-4 p-4 rounded-3 text-center d-none" role="status"
-                                aria-live="polite" tabindex="-1">
-                                <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
-                                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                        stroke-linejoin="round" class="text-success flex-shrink-0">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                    <span>סיימת את יחידת הלמידה!</span>
-                                </h3>
-                                <p class="mb-2 text-dark">
-                                    היחידה הופעלה מחוץ למערכת הלמידה, ולכן התשובות והציון לא נשמרו.
-                                </p>
-                                <p class="mb-0 text-muted small">
-                                    ניתן כעת לסגור את החלון או לחזור ולעיין בתוכן היחידה.
-                                </p>
-                            </div>
+                        <!-- הודעת סיום במצב Standalone (מחוץ ל-LMS) -->
+                        <div id="standalone-completion-message"
+                            class="standalone-completion-card mt-4 p-4 rounded-3 text-center d-none" role="status"
+                            aria-live="polite" tabindex="-1">
+                            <h3 class="h5 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
+                                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-success flex-shrink-0">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>סיימת את יחידת הלמידה!</span>
+                            </h3>
+                            <p class="mb-2 text-dark">
+                                היחידה הופעלה מחוץ למערכת הלמידה, ולכן התשובות והציון לא נשמרו.
+                            </p>
+                            <p class="mb-0 text-muted small">
+                                ניתן כעת לסגור את החלון או לחזור ולעיין בתוכן היחידה.
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
+            <img class="summary-milo" src="assets/images/miloTheDog.png" alt="" width="1032" height="1324">
         </section>
     </main>
 
-    <!-- תחתית העמוד -->
     <footer id="site-footer" class="site-footer" aria-label="תחתית העמוד">
-        <div class="container">
-            <div class="row g-4 justify-content-between py-5">
-                <!-- עמודה ראשית (ימין): פרטי הארגון, הפרויקט האקדמי והבהרה מתודולוגית -->
-                <div class="col-12 col-lg-7">
-                    <h2 class="footer-title h5 fw-bold mb-3">המרכז הישראלי לכלבי נחייה — יחידת למידה למאמנים</h2>
-                    <p class="footer-text mb-3">
-                        פותח במסגרת פרויקט אמצע בקורס תכנות 3 (קבוצה 4) עבור תמר לוין, מנהלת האימון וההדרכה.
-                    </p>
-                    <p class="footer-text footer-disclaimer small mb-0">
-                        <strong>הערה:</strong> כרטיסי האימון, הכלבים מילו ונלה וההתנהגויות המתוארות הם מקרים לימודיים
-                        מומצאים לצורכי
-                        הדרכה והדגמה.
-                    </p>
+        <div class="closing-section-inner">
+            <div class="footer-content row gy-3">
+                <div class="col-12 col-md-7">
+                    <h2 class="footer-title">המרכז הישראלי לכלבי נחייה — יחידת למידה למאמנים</h2>
+                    <p>פותח ע״י אלכסנדרה גולדפרב ויובל קצב במסגרת פרויקט אמצע בקורס תכנות 3 בהנחיית אלומה אפל,
+                        עבור תמר לוין, מנהלת האימון וההדרכה (לקוחה פיקטיבית).</p>
+                    <p class="mb-0">הלוגו נוצר במסגרת הקורס. הפרויקט לימודי ואין בו שיתוף פעולה רשמי עם הארגון.
+                        כרטיסי האימון, הכלבים מילו ונלה וההתנהגויות המתוארות הם מקרים לימודיים מומצאים לצורכי הדרכה והדגמה.</p>
                 </div>
-
-                <!-- עמודה משנית (שמאל): קרדיטים והצהרת נגישות -->
-                <div class="col-12 col-lg-5">
-                    <div class="footer-secondary-content">
-                        <div class="mb-3">
-                            <span class="footer-label fw-bold d-block mb-1">קרדיטים:</span>
-                            <p class="footer-text small mb-0">
-                                Bootstrap 5.3 RTL, Google Fonts (Rubik, Assistant). איור הכלב מילו נוצר בסיוע בינה
-                                מלאכותית (AI).
-                            </p>
-                        </div>
-                        <div>
-                            <span class="footer-label fw-bold d-block mb-1">הצהרת נגישות:</span>
-                            <p class="footer-text small mb-0">
-                                האתר פותח תוך התייחסות לעקרונות נגישות ובהתאם להנחיות WCAG 2.1 ברמת AA כיעד תכנוני.
-                            </p>
-                        </div>
-                    </div>
+                <div class="col-12 col-md-5">
+                    <h3 class="footer-label">קרדיטים</h3>
+                    <p><bdi>Bootstrap 5.3 RTL</bdi>, גופן <bdi>Rubik</bdi> דרך <bdi>Google Fonts</bdi>,
+                        ועטיפת <bdi>SCORM</bdi> של <bdi>pipwerks</bdi>. תמונות ואיורים נוצרו באמצעות <bdi>ChatGPT</bdi>.</p>
+                    <h3 class="footer-label">הצהרת נגישות</h3>
+                    <p class="mb-0">האתר פותח תוך התייחסות לעקרונות נגישות ובהתאם להנחיות
+                        <bdi>WCAG 2.1</bdi> ברמת <bdi>AA</bdi> כיעד תכנוני.</p>
                 </div>
             </div>
-
-            <!-- פס תחתון: שורת זכויות וייחוס לימודי -->
-            <div class="footer-bottom-bar border-top border-secondary-subtle py-3 text-center">
-                <p class="footer-copyright small mb-0">
-                    © 2026 | פרויקט לימודי במסגרת קורס תכנות 3, קבוצה 4. פותח עבור המרכז הישראלי לכלבי נחייה.
-                </p>
-            </div>
+        </div>
+        <div class="footer-toy">
+            <img src="assets/images/toy.png" alt="" width="240" height="192">
         </div>
     </footer>
 </body>

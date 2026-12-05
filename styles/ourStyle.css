@@ -1429,55 +1429,111 @@ p {
 /* --------------------------------------------------------------------------
    12. חלק 6: סיכום וסיום היחידה
    -------------------------------------------------------------------------- */
+.summary-section,
+.site-footer {
+  --closing-gutter: clamp(1rem, 8.33vw, 7.5rem);
+  position: relative;
+  overflow: clip;
+}
+
+.closing-section-inner {
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
 .summary-section {
-  background-color: var(--igdcb-bg);
+  display: flow-root;
+  background-color: var(--bg-summary);
+  color: var(--text-heading);
+  padding-block-start: clamp(2rem, 5vw, 4.5rem);
   scroll-margin-top: calc(var(--header-height, 70px) + 2rem);
 }
 
-.summary-section:focus {
-  outline: none;
+.summary-content {
+  position: relative;
+  z-index: 1;
 }
 
-.summary-principle-card {
-  background-color: var(--igdcb-surface);
-  border: 1px solid var(--igdcb-border);
-  border-top: 4px solid var(--igdcb-teal-dark);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+.summary-content .section-title {
+  margin-block-end: clamp(1.25rem, 2.3vw, 2rem);
+  font-size: clamp(1.5rem, 2.8vw, 2.5rem);
 }
 
-.summary-principle-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(27, 54, 93, 0.08);
+.summary-principles {
+  --bs-gutter-x: clamp(1rem, 5vw, 5.5rem);
+  --bs-gutter-y: 1rem;
+}
+
+.summary-principle {
+  border-block-start: 1px solid var(--color-green-secondary);
+  padding-block-start: 0.65rem;
+}
+
+.summary-principle h3 {
+  font-size: clamp(1rem, 1.65vw, 1.4rem);
+  margin-block-end: 0.45rem;
+}
+
+.summary-principle p {
+  color: var(--text-secondary);
+  margin-block-end: 0;
 }
 
 .summary-closing-box {
-  background-color: var(--igdcb-surface);
-  border: 1px solid var(--igdcb-border);
-  border-right: 4px solid var(--igdcb-orange);
-  box-shadow: var(--shadow-subtle);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-block-start: 0.85rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-neutral);
 }
 
-/* אזור כפתור סיום והגשת הלומדה */
+.summary-closing-box img {
+  flex: none;
+  inline-size: 2rem;
+  block-size: auto;
+}
+
 .summary-actions {
-  padding-top: 0.5rem;
+  margin-block-start: clamp(1.5rem, 4.4vw, 4rem);
 }
 
-#final-lms-submit-btn {
-  font-size: 1.1rem;
-  padding: 0.85rem 2.25rem;
+.summary-milo {
+  display: block;
+  inline-size: min(55%, 13rem);
+  block-size: auto;
+  margin-block-start: 1rem;
+  margin-inline-start: auto;
+  margin-block-end: -2.75rem;
 }
 
-#final-lms-submit-btn:disabled,
-#final-lms-submit-btn[disabled] {
-  background-color: #E2E8F0 !important;
-  border-color: #CBD5E1 !important;
-  color: #64748B !important;
-  box-shadow: none !important;
-  transform: none !important;
-  cursor: not-allowed !important;
-  opacity: 1 !important;
+@media (min-width: 768px) {
+  .closing-section-inner {
+    padding-inline: var(--closing-gutter);
+  }
+
+  .summary-section {
+    padding-block-end: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .summary-content {
+    margin-inline-end: clamp(4.5rem, 11vw, 10rem);
+  }
+
+  .summary-closing-box {
+    margin-inline-end: clamp(0rem, 4vw, 4.75rem);
+  }
+
+  .summary-milo {
+    --milo-edge-offset: clamp(3rem, 7.2vw, 6.5rem);
+    position: absolute;
+    inset-inline-end: calc(max(0px, (100% - 1440px) / 2) - var(--milo-edge-offset));
+    inset-block-end: calc(-1 * clamp(3.5rem, 8vw, 7.25rem));
+    inline-size: clamp(15rem, 35vw, 31.5rem);
+    margin: 0;
+  }
 }
 
 /* כרטיס סיום במצב Standalone (מחוץ ל-LMS) */
@@ -1532,36 +1588,60 @@ p {
    13. חלק 7: תחתית העמוד (Footer)
    -------------------------------------------------------------------------- */
 .site-footer {
-  background-color: var(--igdcb-navy);
-  border-top: 3px solid var(--igdcb-teal);
-  color: #E2E8F0;
+  background-color: var(--bg-hero-footer);
+  color: var(--text-on-dark);
+  padding-block: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.footer-content {
+  --bs-gutter-x: clamp(1rem, 4vw, 4rem);
+  position: relative;
+  z-index: 1;
+  border-block-start: 1px solid var(--color-green-secondary);
+  margin: 0;
+  padding-block-start: 1rem;
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+}
+
+.footer-content > * {
+  padding-inline-start: 0;
 }
 
 .footer-title {
-  color: #FFFFFF;
-  font-family: var(--font-heading);
-  letter-spacing: -0.01em;
-}
-
-.footer-text {
-  color: #CBD5E1;
-  line-height: 1.6;
-}
-
-.footer-disclaimer {
-  color: #94A3B8;
+  color: inherit;
+  font-size: clamp(1rem, 1.6vw, 1.3rem);
 }
 
 .footer-label {
-  color: var(--igdcb-teal-soft);
-  font-size: 0.95rem;
+  color: var(--bg-summary);
+  font-size: 1em;
 }
 
-.footer-bottom-bar {
-  border-top-color: rgba(255, 255, 255, 0.15) !important;
+.footer-toy {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(5rem, 10vw, 9rem);
+  aspect-ratio: 1;
+  margin-block-start: 1rem;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background-color: #64A795;
 }
 
-.footer-copyright {
-  color: #94A3B8;
-  line-height: 1.5;
+.footer-toy img {
+  inline-size: 82%;
+  block-size: auto;
+}
+
+@media (min-width: 768px) {
+  .footer-content > :last-child {
+    padding-inline-end: 0;
+  }
+
+  .footer-toy {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: max(-1.5rem, calc((100% - 1440px) / 2 - 1.5rem));
+    margin: 0;
+  }
 }
