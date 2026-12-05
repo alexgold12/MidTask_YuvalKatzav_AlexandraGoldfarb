@@ -1045,96 +1045,96 @@ p {
 }
 
 /* Target-shooting interactive activity */
+.focus-target-activity {
+  max-inline-size: 75rem;
+  margin-inline: auto;
+}
+
 .focus-activity-subtitle {
   color: var(--text-secondary);
 }
 
-.target-stage {
+.target-layout {
+  --target-preview-size: clamp(7.5rem, 27vw, 11rem);
   position: relative;
-  width: 100%;
-  max-width: 300px;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(0.65rem, 1.6vw, 1.25rem);
+}
+
+.target-stage {
+  z-index: 1;
+  position: sticky;
+  inset-block-start: var(--header-height, 70px);
+  display: grid;
+  place-items: center;
+  background-color: var(--bg-light-green);
+  min-inline-size: 0;
 }
 
 .target-stage-img {
-  width: 100%;
-  height: auto;
   display: block;
+  inline-size: var(--target-preview-size);
+  max-inline-size: 100%;
+  block-size: auto;
 }
 
-.target-arrow-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.target-arrow-group.is-animating {
-  animation: targetArrowArrive 0.35s ease-out;
-}
-
-@keyframes targetArrowArrive {
-  from {
-    opacity: 0;
-    transform: translate(-18px, -18px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
+.target-options {
+  display: contents;
 }
 
 .target-option-card {
-  background-color: var(--surface-card);
-  border: 2px solid rgba(65, 106, 98, 0.25);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: clamp(0.8rem, 1.8vw, 1.4rem);
+  background-color: var(--surface-card);
+  border: 1px solid color-mix(in srgb, var(--color-green-secondary) 50%, transparent);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  box-shadow: var(--shadow-subtle);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  min-height: 44px;
+  scroll-margin-block-start: calc(var(--target-preview-size) * 1.1 + 1rem);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.target-option-card:nth-child(1) { order: 2; }
+.target-option-card:nth-child(2) { order: 4; }
+.target-option-card:nth-child(3) { order: 6; }
 
 .target-option-card:hover {
   border-color: var(--color-green-secondary);
-  box-shadow: var(--shadow-card);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-subtle);
 }
 
-.target-option-card.active,
 .target-option-card[aria-pressed="true"] {
   border-color: var(--bg-hero-footer);
-  box-shadow: 0 0 0 2px rgba(24, 62, 55, 0.25), var(--shadow-card);
+  box-shadow: inset 0 0 0 2px var(--bg-hero-footer);
 }
 
 .target-option-badge {
-  align-self: flex-start;
   background-color: var(--bg-light-green);
   color: var(--text-heading);
-  font-family: var(--font-heading);
   font-size: 0.85rem;
   font-weight: 700;
-  padding: 0.25rem 0.75rem;
+  padding: 0.15rem 0.55rem;
   border-radius: var(--radius-sm);
 }
 
 .target-option-quote {
   color: var(--text-body);
-  font-size: 0.98rem;
-  font-weight: 500;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .target-option-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 0.75rem;
-  width: 100%;
+  gap: 0.5rem;
+  inline-size: 100%;
+  margin-block-start: auto;
+  padding-block-start: 0.25rem;
 }
 
 .target-option-action-label {
@@ -1144,41 +1144,58 @@ p {
 }
 
 .target-option-arrow-circle {
-  width: 44px;
-  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--surface-annotation);
   color: var(--text-heading);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  transform: rotate(90deg);
 }
 
-/* Shared feedback panel (desktop below row, mobile below selected card) */
-.target-feedback-panel {
-  border-radius: var(--radius-md);
-  padding: 1.25rem 1.5rem;
-  border: 1px solid rgba(65, 106, 98, 0.25);
+.target-arrow-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
 }
 
-.target-feedback-panel.result-focused {
-  background-color: var(--feedback-success-bg);
-  border-right: 5px solid var(--feedback-success-border);
+.target-arrow-body {
+  fill: var(--action-primary);
+  stroke: var(--action-primary-border);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
-.target-feedback-panel.result-general {
-  background-color: var(--feedback-warning-bg);
-  border-right: 5px solid var(--feedback-warning-border);
+.target-arrow-impact {
+  fill: none;
+  stroke: var(--surface-annotation);
+  stroke-width: 2;
 }
 
-.target-feedback-panel.result-overloaded {
-  background-color: var(--feedback-error-bg);
-  border-right: 5px solid var(--feedback-error-border);
+/* Leave the empty live region mounted so announcements survive layout changes. */
+.target-feedback-panel:not([data-visible]) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.target-feedback-panel[data-visible] {
+  z-index: 3;
+  min-inline-size: 0;
+  padding: clamp(1rem, 2.4vw, 1.85rem);
+  background-color: var(--surface-card);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-subtle);
 }
 
 .target-feedback-label {
-  font-family: var(--font-heading);
   font-weight: 700;
   color: var(--text-heading);
 }
@@ -1188,9 +1205,42 @@ p {
   line-height: 1.6;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .target-arrow-group.is-animating {
-    animation: none !important;
+@media (min-width: 768px) {
+  .target-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+    grid-template-areas: "options target";
+    column-gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .target-options {
+    grid-area: options;
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 0.65rem;
+  }
+
+  .target-stage {
+    grid-area: target;
+    position: relative;
+    inset-block-start: auto;
+  }
+
+  .target-stage-img {
+    inline-size: min(100%, 34rem);
+  }
+
+  .target-option-card {
+    scroll-margin-block-start: 1rem;
+  }
+
+  .target-option-arrow-circle {
+    transform: none;
+  }
+
+  .target-feedback-panel[data-visible] {
+    grid-area: target;
+    align-self: center;
+    transform: translateY(clamp(2.5rem, 10vw, 8rem));
   }
 }
 

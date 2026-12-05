@@ -167,135 +167,129 @@ function initMiloTopics() {
 }
 
 /**
- * Stage 2 Interactive Target-Shooting Activity (#section-focus)
- * Single source of truth for feedback content, SVG arrow coordinates, and responsive placement
+ * Stage 2 target activity. Impact points are measured on the source PNG.
  */
 function initMiniActivity() {
-    const optionCards = document.querySelectorAll('.target-option-card');
-    const cardsRow = document.getElementById('target-cards-row');
-    const feedbackPanel = document.getElementById('target-feedback-panel');
-    const arrowGroup = document.getElementById('target-arrow-group');
-    const arrowShaft = document.getElementById('target-arrow-shaft');
-    const arrowHead = document.getElementById('target-arrow-head');
-    const arrowImpact = document.getElementById('target-arrow-impact');
-    if (!optionCards.length || !cardsRow || !feedbackPanel) return;
+    const layout = document.querySelector('.target-layout');
+    if (!layout) return;
 
-    let currentSelectedGoal = null;
+    const options = [...layout.querySelectorAll('.target-option-card')];
+    const target = layout.querySelector('.target-stage-img');
+    const overlay = layout.querySelector('.target-arrow-overlay');
+    const arrow = layout.querySelector('.target-arrow');
+    const impactMark = layout.querySelector('.target-arrow-impact');
+    const feedback = document.getElementById('target-feedback-panel');
+    const feedbackTitle = feedback.querySelector('.target-feedback-label');
+    const feedbackText = feedback.querySelector('.target-feedback-text');
+    const sourceWidth = Number(target.getAttribute('width'));
+    const sourceHeight = Number(target.getAttribute('height'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const flightDuration = 600;
+    let shot = null;
+    let frameId = 0;
 
-    // Coordinates in 340x340 SVG viewBox aligned over greenTarget.png
     const activityData = {
         'a': {
             label: 'החטאת מטרה — ניסוח עמוס',
             text: 'ניסיון לבחון יותר מדי נושאים בבת אחת מוביל לפיזור קשב, לתסכול ולתיעוד חסר.',
-            boxClass: 'result-overloaded',
-            start: { x: 325, y: 20 },
-            end: { x: 278, y: 68 }
+            impact: [327, 94]
         },
         'b': {
             label: 'פגיעה חלקית — ניסוח כללי',
             text: 'כאשר המטרה אינה מגדירה התנהגות נצפית, התיעוד נשאר סובייקטיבי ולא מאפשר לקבל החלטות המשך מקצועיות.',
-            boxClass: 'result-general',
-            start: { x: 315, y: 35 },
-            end: { x: 228, y: 112 }
+            impact: [296, 137]
         },
         'c': {
             label: 'קליעה למטרה — ניסוח ממוקד',
             text: 'המטרה הוגדרה היטב, ולכן ניתן היה לתעד עובדות מדויקות המאפשרות להסיק מסקנות לאימון הבא.',
-            boxClass: 'result-focused',
-            start: { x: 300, y: 30 },
-            end: { x: 170, y: 152 }
+            impact: [202, 184]
         }
     };
 
-    function updateArrow(data) {
-        if (!arrowGroup || !arrowShaft || !arrowHead || !arrowImpact) return;
-
-        if (!data) {
-            arrowGroup.classList.add('d-none');
-            arrowGroup.classList.remove('is-animating');
-            return;
-        }
-
-        const { start, end } = data;
-        const angleDeg = (Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI;
-
-        arrowShaft.setAttribute('x1', start.x);
-        arrowShaft.setAttribute('y1', start.y);
-        arrowShaft.setAttribute('x2', end.x);
-        arrowShaft.setAttribute('y2', end.y);
-        arrowHead.setAttribute('transform', `translate(${end.x}, ${end.y}) rotate(${angleDeg})`);
-        arrowImpact.setAttribute('cx', end.x);
-        arrowImpact.setAttribute('cy', end.y);
-
-        arrowGroup.classList.remove('d-none', 'is-animating');
-        // Trigger CSS arrow animation unless user prefers reduced motion
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            void arrowGroup.getBoundingClientRect();
-            arrowGroup.classList.add('is-animating');
-        }
+    function placeArrow(progress) {
+        // Read rendered geometry so resizing and the mobile sticky target stay in sync.
+        const bounds = overlay.getBoundingClientRect();
+        const source = shot.control.getBoundingClientRect();
+        const destination = target.getBoundingClientRect();
+        const [impactX, impactY] = shot.data.impact;
+        const startX = source.left + source.width / 2 - bounds.left;
+        const startY = source.top + source.height / 2 - bounds.top;
+        const endX = destination.left + impactX / sourceWidth * destination.width - bounds.left;
+        const endY = destination.top + impactY / sourceHeight * destination.height - bounds.top;
+        const dx = endX - startX;
+        const dy = endY - startY;
+        const rise = Math.min(46, Math.hypot(dx, dy) * 0.13);
+        const x = startX + dx * progress;
+        const y = startY + dy * progress - 4 * rise * progress * (1 - progress);
+        const angle = Math.atan2(dy - 4 * rise * (1 - 2 * progress), dx) * 180 / Math.PI;
+        arrow.setAttribute('transform', `translate(${x} ${y}) rotate(${angle})`);
     }
 
-    function renderState() {
-        const isDesktop = window.innerWidth >= 992;
-        let activeCol = null;
+    function showImpact() {
+        shot.landed = true;
+        feedback.setAttribute('data-visible', '');
+        feedbackTitle.textContent = shot.data.label;
+        feedbackText.textContent = shot.data.text;
+        // Inline feedback can change the sticky target geometry before the next paint.
+        placeArrow(1);
+        impactMark.classList.remove('d-none');
+    }
 
-        optionCards.forEach(card => {
-            const key = card.getAttribute('data-goal');
-            const isSelected = key === currentSelectedGoal;
-            card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-            card.classList.toggle('active', isSelected);
-            if (isSelected) {
-                activeCol = card.closest('.target-card-col');
+    function advanceShot(timestamp) {
+        const elapsed = Math.max(0, Math.min(1, (timestamp - shot.startedAt) / flightDuration));
+        if (elapsed >= 1 || reducedMotion.matches) {
+            frameId = 0;
+            showImpact();
+            return;
+        }
+        const progress = elapsed * elapsed * (3 - 2 * elapsed);
+        placeArrow(progress);
+        frameId = requestAnimationFrame(advanceShot);
+    }
+
+    function updateLandedArrow() {
+        if (shot?.landed) placeArrow(1);
+    }
+
+    options.forEach((option, index) => {
+        option.addEventListener('click', () => {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+            const selected = shot?.option !== option;
+            shot = null;
+            options.forEach(card => card.setAttribute('aria-pressed', String(selected && card === option)));
+            arrow.classList.add('d-none');
+            impactMark.classList.add('d-none');
+            feedback.removeAttribute('data-visible');
+            feedbackTitle.textContent = '';
+            feedbackText.textContent = '';
+            if (!selected) return;
+
+            // On narrow screens the same live region follows the selected card visually.
+            feedback.style.order = String(index * 2 + 3);
+            shot = {
+                option,
+                control: option.querySelector('.target-option-arrow-circle'),
+                data: activityData[option.dataset.goal],
+                startedAt: performance.now(),
+                landed: false
+            };
+            arrow.classList.remove('d-none');
+            if (reducedMotion.matches) {
+                showImpact();
+                return;
             }
-        });
-
-        if (!currentSelectedGoal) {
-            updateArrow(null);
-            feedbackPanel.classList.add('d-none');
-            feedbackPanel.classList.remove('result-focused', 'result-general', 'result-overloaded');
-            feedbackPanel.textContent = '';
-            cardsRow.after(feedbackPanel);
-            return;
-        }
-
-        const data = activityData[currentSelectedGoal];
-        updateArrow(data);
-
-        // Place single feedback panel directly below selected card on mobile, or below row on desktop
-        if (!isDesktop && activeCol) {
-            activeCol.appendChild(feedbackPanel);
-        } else {
-            cardsRow.after(feedbackPanel);
-        }
-
-        feedbackPanel.classList.remove('d-none', 'result-focused', 'result-general', 'result-overloaded');
-        feedbackPanel.classList.add(data.boxClass);
-        feedbackPanel.textContent = '';
-
-        const badge = document.createElement('span');
-        badge.className = 'target-feedback-label mb-1 d-inline-block';
-        badge.textContent = data.label;
-
-        const textEl = document.createElement('p');
-        textEl.className = 'mb-0 target-feedback-text';
-        textEl.textContent = data.text;
-
-        feedbackPanel.appendChild(badge);
-        feedbackPanel.appendChild(textEl);
-    }
-
-    optionCards.forEach(card => {
-        card.addEventListener('click', () => {
-            const goalKey = card.getAttribute('data-goal');
-            currentSelectedGoal = currentSelectedGoal === goalKey ? null : goalKey;
-            renderState();
+            placeArrow(0);
+            frameId = requestAnimationFrame(advanceShot);
         });
     });
 
-    window.addEventListener('resize', renderState, { passive: true });
-    renderState();
+    const resizeObserver = new ResizeObserver(updateLandedArrow);
+    resizeObserver.observe(layout);
+    resizeObserver.observe(target);
+    window.addEventListener('resize', updateLandedArrow, { passive: true });
+    window.addEventListener('scroll', updateLandedArrow, { passive: true });
 }
-
 
 /**
  * טופס תרגול והערכה (שלב 4)
