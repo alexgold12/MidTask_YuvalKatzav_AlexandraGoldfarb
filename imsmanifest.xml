@@ -35,9 +35,19 @@
       <file href="js/bootstrap.bundle.min.js"/>
       <file href="styles/bootstrap.rtl.min.css"/>
       <file href="styles/ourStyle.css"/>
-      <file href="assets/images/dog-milo.png"/>
+      <file href="assets/images/miloTheDog.png"/>
       <file href="assets/images/projectLogo.png"/>
       <file href="assets/images/favicon.png"/>
+      <file href="assets/images/bagWithOneTreat.png"/>
+      <file href="assets/images/bagWithTreats.png"/>
+      <file href="assets/images/checkListPaw.png"/>
+      <file href="assets/images/clicker.png"/>
+      <file href="assets/images/cone.png"/>
+      <file href="assets/images/greenTarget.png"/>
+      <file href="assets/images/lightBulbPaw.png"/>
+      <file href="assets/images/picForHero.png"/>
+      <file href="assets/images/toy.png"/>
+      <file href="assets/images/yellowTarget.png"/>
     </resource>
   </resources>
 
