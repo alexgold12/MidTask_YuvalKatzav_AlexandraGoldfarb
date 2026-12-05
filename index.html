@@ -111,38 +111,38 @@
                         <svg class="hero-bg-curve" viewBox="0 0 1200 520" preserveAspectRatio="none" focusable="false">
                             <defs>
                                 <clipPath id="heroCurveClip">
-                                    <path d="M0,24 Q0,0 24,0 L1176,0 Q1200,0 1200,24 L1200,455 Q920,515 600,470 Q280,425 0,480 Z" />
+                                    <path d="M0 0H1200V408C1200 443 1170 453 1100 449C1010 444 921 431 813 439C695 446 632 473 491 477C346 483 268 449 168 440C102 434 58 450 31 445C10 441 0 428 0 405Z" />
                                 </clipPath>
                             </defs>
+                            <path class="hero-wave-skirt"
+                                d="M0 0H1200V500C1168 473 1147 479 1078 482C944 487 884 479 750 489C620 496 529 524 393 513C269 505 170 487 79 485C42 484 16 490 0 501Z" />
                             <g clip-path="url(#heroCurveClip)">
-                                <rect width="1200" height="520" fill="#183E37" />
-                                <!-- Tall, vertically oriented organic shape clipped to the curved Hero boundary -->
-                                <path d="M120,520 C110,330 220,78 390,56 C535,38 640,195 705,355 C740,440 765,495 785,520 Z"
-                                    fill="#416A62" opacity="0.4" />
+                                <rect class="hero-wave-base" width="1200" height="520" />
+                                <path class="hero-organic-shape"
+                                    d="M0 298C47 165 123 73 227 33C282 12 342 25 410 79C517 162 587 302 644 469L669 520H0Z" />
                             </g>
                         </svg>
-                        <svg class="hero-paw-outline" viewBox="0 0 120 120" fill="none" focusable="false">
-                            <ellipse cx="32" cy="40" rx="10" ry="14" transform="rotate(-18 32 40)" stroke="currentColor" stroke-width="2.5" />
-                            <ellipse cx="55" cy="26" rx="10" ry="14" transform="rotate(-5 55 26)" stroke="currentColor" stroke-width="2.5" />
-                            <ellipse cx="79" cy="30" rx="10" ry="14" transform="rotate(12 79 30)" stroke="currentColor" stroke-width="2.5" />
-                            <ellipse cx="96" cy="50" rx="9" ry="13" transform="rotate(28 96 50)" stroke="currentColor" stroke-width="2.5" />
-                            <path d="M35,76 C35,58 50,48 64,48 C78,48 92,58 92,76 C92,90 80,98 64,95 C48,98 35,90 35,76 Z"
-                                stroke="currentColor" stroke-width="2.5" />
+                        <svg class="hero-paw-outline" viewBox="0 0 110 94" fill="none" stroke="currentColor"
+                            stroke-width="3" focusable="false">
+                            <ellipse cx="19" cy="45" rx="14" ry="13" transform="rotate(32 19 45)" />
+                            <ellipse cx="46" cy="24" rx="15" ry="16" transform="rotate(-28 46 24)" />
+                            <ellipse cx="84" cy="33" rx="15" ry="14" transform="rotate(-39 84 33)" />
+                            <path d="M22 71C30 62 43 52 55 52C69 51 80 63 86 72C93 87 72 82 61 82C48 82 34 92 24 88C17 85 16 79 22 71Z" />
                         </svg>
                     </div>
 
-                    <div class="row align-items-center g-4 g-lg-5 position-relative hero-content-row">
+                    <div class="row g-0 position-relative hero-content-row">
                         <!-- Right column (desktop) / top (mobile): greeting, title, description, CTA -->
-                        <div class="col-12 col-lg-6">
+                        <div class="col-12 col-lg-7">
                             <div class="hero-content">
-                                <p id="hero-greeting" class="hero-greeting mb-2">שלום <span id="student-name">לך</span></p>
-                                <h1 id="hero-title" class="hero-title mb-3">מגדירים מטרה לאימון יומי</h1>
-                                <p class="hero-desc mb-4">
+                                <p id="hero-greeting" class="hero-greeting">שלום <span id="student-name">לך</span></p>
+                                <h1 id="hero-title" class="hero-title">מגדירים מטרה לאימון יומי</h1>
+                                <p class="hero-desc">
                                     לפני כל מפגש, כדאי לדעת במה להתמקד. ביחידה קצרה זו נלווה מקרה של כלב בהכשרה ונלמד
                                     לבחור מטרה למפגש ולתעד מידע שיאפשר ללמוד ממנו.
                                 </p>
 
-                                <div class="hero-actions d-flex flex-column align-items-start gap-3">
+                                <div class="hero-actions d-flex flex-column align-items-start gap-2">
                                     <a href="#section-milo-card" class="btn btn-cta-3d" id="hero-cta-btn">
                                         <span>התחלת היחידה</span>
                                         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -168,7 +168,7 @@
                         </div>
 
                         <!-- Left column (desktop) / bottom (mobile): Hero illustration overlapping bottom edge -->
-                        <div class="col-12 col-lg-6 text-center hero-media-col">
+                        <div class="col-12 col-lg-5 hero-media-col">
                             <img src="assets/images/picForHero.png" alt="" aria-hidden="true"
                                 class="hero-illustration img-fluid" width="1357" height="765">
                         </div>
