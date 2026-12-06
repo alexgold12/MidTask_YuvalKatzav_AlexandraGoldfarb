@@ -330,6 +330,7 @@ function initAssessment() {
 
     const summarySection = document.getElementById('section-summary');
     const navItemSummary = document.getElementById('nav-item-summary');
+    const summaryLink = document.getElementById('assessment-summary-link');
     const finalLmsSubmitBtn = document.getElementById('final-lms-submit-btn');
     const standaloneCompletionMsg = document.getElementById('standalone-completion-message');
     const moodleM2SuccessMsg = document.getElementById('moodle-m2-success-message');
@@ -360,21 +361,34 @@ function initAssessment() {
     };
 
     const feedbackPresentation = {
-        'feedback-success': { title: 'משוב: תשובה נכונה', icon: '✓' },
-        'feedback-partial': { title: 'משוב: תשובה נכונה חלקית', icon: '◐' },
-        'feedback-error': { title: 'משוב: התשובה אינה נכונה', icon: '↺' },
-        'feedback-neutral': { title: 'משוב: אישור קבלה', icon: 'ⓘ' }
+        'feedback-success': { title: 'משוב: תשובה נכונה', iconPath: 'M3 8.5l3.5 3.5 6.5-7' },
+        'feedback-partial': { title: 'משוב: תשובה נכונה חלקית', iconPath: 'M2 8.5l3.5 4 7.5-9M8 3.5l6 6.5' },
+        'feedback-error': { title: 'משוב: התשובה אינה נכונה', iconPath: 'M4.25 4.25l7.5 7.5m0-7.5-7.5 7.5' }
     };
 
     function renderQuestionFeedback(panel, state, message) {
-        const { title, icon } = feedbackPresentation[state];
-        const heading = document.createElement(state === 'feedback-neutral' ? 'h4' : 'h3');
+        const { title, iconPath } = feedbackPresentation[state];
+        const heading = document.createElement('h3');
         heading.className = 'question-feedback-heading';
 
         const symbol = document.createElement('span');
         symbol.className = 'question-feedback-icon';
         symbol.setAttribute('aria-hidden', 'true');
-        symbol.textContent = icon;
+        const svgNamespace = 'http://www.w3.org/2000/svg';
+        const icon = document.createElementNS(svgNamespace, 'svg');
+        icon.setAttribute('viewBox', '0 0 16 16');
+        icon.setAttribute('width', '17');
+        icon.setAttribute('height', '17');
+        icon.setAttribute('fill', 'none');
+        icon.setAttribute('stroke', 'currentColor');
+        icon.setAttribute('stroke-width', '1.65');
+        icon.setAttribute('stroke-linecap', 'round');
+        icon.setAttribute('stroke-linejoin', 'round');
+        icon.setAttribute('focusable', 'false');
+        const path = document.createElementNS(svgNamespace, 'path');
+        path.setAttribute('d', iconPath);
+        icon.append(path);
+        symbol.append(icon);
         heading.append(symbol, title);
 
         const body = document.createElement('p');
@@ -410,7 +424,7 @@ function initAssessment() {
         const nextLength = value.length - (selectionEnd - selectionStart) + insertedLength;
         if (nextLength > maxLength) {
             clearTimeout(q3OverflowTimer);
-            q3OverflowTimer = setTimeout(resetQ3Overflow, 2000);
+            q3OverflowTimer = setTimeout(resetQ3Overflow, 1000);
             updateQ3Counter();
         } else if (q3OverflowTimer) {
             resetQ3Overflow();
@@ -456,7 +470,7 @@ function initAssessment() {
         }
     }
 
-    // ביטול זכאות להשלמת היחידה והסתרת הסיכום (במקרה של שינוי מענה לפני בדיקה)
+    // Hide the Summary and its links when a response changes before checking.
     function invalidateCompletion() {
         if (isAssessmentSubmitted) return;
 
@@ -474,6 +488,7 @@ function initAssessment() {
         if (navItemSummary) {
             navItemSummary.classList.add('d-none');
         }
+        summaryLink?.classList.add('d-none');
     }
 
     // נעילת שדות המבדק לאחר בדיקה תקינה
@@ -728,7 +743,6 @@ function initAssessment() {
         // בדיקת שאלה 1
         let isQ1Correct = false;
         if (q1Feedback) {
-            q1Feedback.classList.remove('d-none', 'feedback-success', 'feedback-error', 'feedback-partial');
             if (selectedQ1.value === 'c') {
                 isQ1Correct = true;
                 renderQuestionFeedback(q1Feedback, 'feedback-success', feedbackTexts.q1.correct);
@@ -761,17 +775,19 @@ function initAssessment() {
             }
         }
 
-        // שאלה 3: הצגת אישור קבלה ניטרלי בלבד (ללא הערכת נכונות, צבע טקסט רגיל)
+        // Acknowledge the open response without grading its meaning.
         if (q3Feedback) {
-            renderQuestionFeedback(q3Feedback, 'feedback-neutral', 'תשובתך התקבלה בהצלחה!');
+            q3Feedback.classList.remove('d-none');
+            q3Feedback.querySelector('.question-feedback-message').textContent = 'תשובתך התקבלה בהצלחה.';
         }
 
         // נעילת המבדק למניעת עריכה חוזרת או עיבוד משוב כפול
         lockAssessmentFields();
 
-        // חשיפה אוטומטית של סיכום היחידה ושל פריט הניווט (ללא תלות בנכונות התשובות)
+        // Reveal the Summary and its links after checking, regardless of the score.
         if (summarySection) {
             summarySection.classList.remove('d-none');
+            summaryLink?.classList.remove('d-none');
         }
         if (navItemSummary) {
             navItemSummary.classList.remove('d-none');
@@ -1183,30 +1199,65 @@ function formatScormTime(date = new Date()) {
  */
 const Q3_CONCEPT_DICTIONARY = {
     goal: [
-        'מטרה', 'המטרה', 'מטרות', 'המטרות', 'למטרה', 'למטרות', 'במטרה', 'ומטרה', 'שמטרה',
-        'מטרת', 'המטרת', 'למטרת', 'מטרתי', 'מטרתו', 'מטרתנו'
+        'מטרה', 'המטרה', 'מטרות', 'המטרות', 'מטרת',
+        'למטרה', 'למטרות', 'למטרת', 'במטרה', 'במטרות', 'ממטרה', 'כמטרה', 'כמטרת',
+        'מטרתי', 'מטרתך', 'מטרתו', 'מטרתה', 'מטרתנו', 'מטרתכם', 'מטרתכן', 'מטרתם', 'מטרתן',
+        'מטרותיי', 'מטרותיך', 'מטרותייך', 'מטרותיו', 'מטרותיה',
+        'מטרותינו', 'מטרותיכם', 'מטרותיכן', 'מטרותיהם', 'מטרותיהן',
+        'יעד האימון', 'יעדי האימון', 'יעד למפגש', 'יעד מדיד', 'יעד התנהגותי', 'יעד ממוקד'
     ],
     newEnv: [
         'סביבה חדשה', 'הסביבה החדשה', 'בסביבה חדשה', 'בסביבה החדשה',
-        'לסביבה חדשה', 'לסביבה החדשה', 'מסביבה חדשה', 'מהסביבה החדשה', 'וסביבה חדשה'
+        'לסביבה חדשה', 'לסביבה החדשה', 'מסביבה חדשה', 'מהסביבה החדשה',
+        'סביבות חדשות', 'הסביבות החדשות', 'בסביבות חדשות', 'לסביבות חדשות',
+        'סביבה לא מוכרת', 'בסביבה לא מוכרת', 'לסביבה לא מוכרת', 'סביבה בלתי מוכרת',
+        'סביבה שאינה מוכרת', 'בסביבה שאינה מוכרת', 'לסביבה שאינה מוכרת', 'הסביבה שאינה מוכרת',
+        'סביבת אימון חדשה', 'בסביבת אימון חדשה', 'סביבת האימון החדשה', 'בסביבת האימון החדשה',
+        'מסלול חדש', 'המסלול החדש', 'במסלול חדש', 'במסלול החדש', 'למסלול חדש', 'למסלול החדש',
+        'מסלולים חדשים', 'במסלולים חדשים', 'מסלול לא מוכר', 'במסלול לא מוכר',
+        'מסלול שאינו מוכר', 'במסלול שאינו מוכר',
+        'מקטע חדש', 'המקטע החדש', 'במקטע חדש', 'במקטע החדש', 'מקום לא מוכר', 'במקום לא מוכר'
     ],
     plan: [
         'תוכנית', 'התוכנית', 'תכנית', 'התכנית', 'בתוכנית', 'בתכנית',
-        'לתוכנית', 'לתכנית', 'תוכניות', 'תכניות', 'התוכניות', 'התכניות',
-        'ותוכנית', 'ותכנית', 'מתוכנית', 'מתכנית', 'תוכניתו', 'תכניתו'
+        'לתוכנית', 'לתכנית', 'תוכניות', 'תכניות', 'התוכניות', 'התכניות', 'בתוכניות', 'בתכניות',
+        'לתוכניות', 'לתכניות', 'מתוכנית', 'מתכנית', 'מהתוכנית', 'מהתכנית', 'כתוכנית', 'כתכנית',
+        'תוכניתי', 'תכניתי', 'תוכניתך', 'תכניתך', 'תוכניתו', 'תכניתו', 'תוכניתה', 'תכניתה',
+        'תוכניתנו', 'תכניתנו', 'תוכניתכם', 'תכניתכם', 'תוכניתכן', 'תכניתכן',
+        'תוכניתם', 'תכניתם', 'תוכניתן', 'תכניתן',
+        'תוכניותיי', 'תכניותיי', 'תוכניותיך', 'תכניותיך', 'תוכניותייך', 'תכניותייך',
+        'תוכניותיו', 'תכניותיו', 'תוכניותיה', 'תכניותיה', 'תוכניותינו', 'תכניותינו',
+        'תוכניותיכם', 'תכניותיכם', 'תוכניותיכן', 'תכניותיכן',
+        'תוכניותיהם', 'תכניותיהם', 'תוכניותיהן', 'תכניותיהן',
+        'תכנון האימון', 'בתכנון האימון', 'תכנון המפגש', 'לתכנון המפגש',
+        'לתכנן את האימון', 'לתכנן את המפגש', 'אתכנן את האימון', 'נתכנן את המפגש',
+        'תכננתי את המפגש', 'מתכננים את האימון', 'האימון תוכנן',
+        'מערך אימון', 'מערך האימון', 'מערך אימונים', 'במערך האימון'
     ],
     documentation: [
-        'תיעוד', 'התיעוד', 'לתיעוד', 'בתיעוד', 'מתיעוד', 'ותיעוד',
-        'לתעד', 'מתעד', 'מתעדת', 'מתעדים', 'מתעדות', 'תועד', 'אתעד', 'נתעד', 'תיעד', 'תיעדו'
+        'תיעוד', 'התיעוד', 'לתיעוד', 'בתיעוד', 'מתיעוד', 'מהתיעוד', 'כתיעוד',
+        'תיעודים', 'התיעודים', 'תיעודי', 'תיעודך', 'תיעודו', 'תיעודה',
+        'תיעודנו', 'תיעודכם', 'תיעודכן', 'תיעודם', 'תיעודן',
+        'לתעד', 'מתעד', 'מתעדת', 'מתעדים', 'מתעדות', 'אתעד', 'נתעד', 'תתעד', 'תתעדי',
+        'תתעדו', 'יתעד', 'יתעדו', 'תיעד', 'תיעדה', 'תיעדתי', 'תיעדת', 'תיעדתם', 'תיעדתן', 'תיעדנו', 'תיעדו',
+        'תעד', 'תעדי', 'תעדו',
+        'תועד', 'תועדה', 'תועדו', 'מתועד', 'מתועדת', 'מתועדים', 'מתועדות',
+        'יתועד', 'תתועד', 'יתועדו', 'תתועדו',
+        'רישום תצפיות', 'רישום ההתנהגות', 'רישום תוצאות האימון', 'רישום התגובה',
+        'לרשום אם', 'ארשום אם', 'נרשום אם', 'נרשום האם', 'נרשום מה', 'נרשום מתי', 'נרשום כמה',
+        'לרשום את התגובה', 'נרשום את התגובה', 'לרשום את תוצאות האימון', 'נרשום את תוצאות האימון'
     ]
 };
 
-function matchesHebrewTerm(text, term) {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const boundaryBefore = '(?:^|[\\s.,;:!?()"\'״׳\\-–—/])';
-    const boundaryAfter = '(?=$|[\\s.,;:!?()"\'״׳\\-–—/])';
-    return new RegExp(`${boundaryBefore}${escaped}${boundaryAfter}`).test(text);
-}
+const Q3_CONCEPT_MATCHERS = Object.entries(Q3_CONCEPT_DICTIONARY).map(([group, terms]) => {
+    const boundary = '[^\\p{L}\\p{M}\\p{N}_]';
+    const phraseSeparator = '(?:\\s+|\\s*[-־]\\s*)';
+    const alternatives = terms.map(term => term
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replaceAll(' ', phraseSeparator)).join('|');
+    // Accept conjunction and subordinate prefixes on curated terms, never partial words.
+    return [group, new RegExp(`(?:^|${boundary})ו?ש?(?:${alternatives})(?=$|${boundary})`, 'u')];
+});
 
 function evaluateQ3Response(rawText) {
     const text = typeof rawText === 'string' ? rawText : '';
@@ -1215,9 +1266,10 @@ function evaluateQ3Response(rawText) {
     const normalizedLength = text.trim().replace(/\s+/g, ' ').length;
     const isLengthValid = normalizedLength >= 55 && rawLength <= 255;
 
-    const matchedGroups = Object.keys(Q3_CONCEPT_DICTIONARY).filter(groupKey =>
-        Q3_CONCEPT_DICTIONARY[groupKey].some(term => matchesHebrewTerm(text, term))
-    );
+    // Ignore Hebrew vowel and cantillation marks for matching only.
+    const conceptText = text.replace(/(?=\p{M})\p{Script=Hebrew}/gu, '');
+    const matchedGroups = Q3_CONCEPT_MATCHERS.filter(([, matcher]) => matcher.test(conceptText))
+        .map(([group]) => group);
 
     const isConceptsValid = matchedGroups.length >= 2;
     return {
