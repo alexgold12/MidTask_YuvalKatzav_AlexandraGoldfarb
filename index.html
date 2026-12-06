@@ -219,14 +219,14 @@
             <div class="container">
                 <!-- Intro header row: right-aligned heading/text + treat bag on light-green circle -->
                 <div class="row align-items-center justify-content-between g-3 milo-intro">
-                    <div class="col-12 col-sm-9 text-start">
-                        <h2 id="section-milo-title" class="section-title mb-3">שלב 1: אימון אחד. מטרה אחת.</h2>
+                    <div class="col-12 col-sm-9 text-start milo-intro-copy">
+                        <h2 id="section-milo-title" class="section-title mb-0 mb-md-3">שלב 1: אימון אחד. מטרה אחת.</h2>
                         <p class="section-lead milo-intro-lead mb-0">
                             תוכנית אימון יכולה לכלול כמה נושאים, אבל בכל מפגש חשוב שתדעו במה אתם מתמקדים. מטרה ברורה
                             עוזרת לכם לתכנן את המפגש, לשים לב להתנהגויות רלוונטיות ולתעד בסיום מידע שאפשר ללמוד ממנו.
                         </p>
                     </div>
-                    <div class="col-12 col-sm-3 d-flex justify-content-center justify-content-sm-end">
+                    <div class="col-12 col-sm-3 d-flex justify-content-sm-end milo-intro-visual">
                         <div class="milo-intro-badge" aria-hidden="true">
                             <img src="assets/images/bagWithOneTreat.png" alt="" class="milo-intro-badge-img"
                                 width="512" height="341">
@@ -240,32 +240,29 @@
                         aria-hidden="true" focusable="false">
                         <path d="M3 228C5 151 108 78 247 36C379 -4 550 -14 691 24C828 54 985 126 997 219C1014 320 863 405 694 436C529 465 337 445 198 401C78 366 0 310 3 228Z" />
                     </svg>
-                    <div class="row align-items-center g-0 milo-scenario-content">
-                        <!-- Right side: speech bubble + clicker instruction -->
-                        <div class="col-12 col-md-7 milo-scenario-copy">
-                            <div class="milo-speech-bubble">
-                                <p class="mb-2 fw-bold">היי חברים, אני מילו</p>
-                                <p class="mb-0">
-                                    אני מכיר מסלולי אימון קודמים והיום מגיע לראשונה למסלול חדש, שבו יש מדרכה, פנייה
-                                    וצומת. במהלך ההליכה עשויים להופיע גירויים סביבתיים, כגון אנשים או רוכבי אופניים. יש
-                                    בתוכנית האימון שלי כמה נושאים, חשוב לדעת להתאים נושא לפגישה.
-                                </p>
-                            </div>
-
-                            <div class="milo-clicker-instruction d-flex align-items-center">
-                                <p class="mb-0 order-2 milo-clicker-text">
-                                    מתחתיי מופיעים הנושאים, <strong>לחצו</strong> על כל נושא לבחינת התאמתו למפגש היום
-                                </p>
-                                <img src="assets/images/clicker.png" alt="" aria-hidden="true"
-                                    class="milo-clicker-img flex-shrink-0" width="498" height="408">
-                            </div>
+                    <div class="milo-scenario-content">
+                        <div class="milo-speech-bubble">
+                            <p class="mb-2 fw-bold">היי חברים, אני מילו</p>
+                            <p class="mb-0">
+                                אני מכיר מסלולי אימון קודמים והיום מגיע לראשונה למסלול חדש, שבו יש מדרכה, פנייה
+                                וצומת. במהלך ההליכה עשויים להופיע גירויים סביבתיים, כגון אנשים או רוכבי אופניים. יש
+                                בתוכנית האימון שלי כמה נושאים, חשוב לדעת להתאים נושא לפגישה.
+                            </p>
                         </div>
 
                         <!-- Left side: Milo overlaps the backdrop -->
-                        <div class="col-12 col-md-5 text-center milo-figure-col">
+                        <div class="text-center milo-figure-col">
                             <img src="assets/images/miloTheDog.png"
                                 alt="איור של מילו, כלב נחייה מגזע גולדן רטריבר בהכשרה"
                                 class="milo-figure-img img-fluid" width="1032" height="1324">
+                        </div>
+
+                        <div class="milo-clicker-instruction d-flex align-items-center">
+                            <p class="mb-0 order-2 milo-clicker-text">
+                                מתחתיי מופיעים הנושאים, <strong>לחצו</strong> על כל נושא לבחינת התאמתו למפגש היום
+                            </p>
+                            <img src="assets/images/clicker.png" alt="" aria-hidden="true"
+                                class="milo-clicker-img flex-shrink-0" width="498" height="408">
                         </div>
                     </div>
                 </div>
@@ -441,7 +438,7 @@
                     <h3 id="mini-activity-title" class="h4 fw-bold text-start mb-2">
                         התנסות קצרה: ראו כיצד ניסוח המטרה משפיע על המפגש והתיעוד
                     </h3>
-                    <p class="text-start mb-4 focus-activity-subtitle">
+                    <p class="text-start mb-3 focus-activity-subtitle">
                         לחצו על כל אחד מהניסוחים כדי לראות איך הניסוח של המטרה משפיע.
                     </p>
 
@@ -449,12 +446,19 @@
                         <div class="target-stage">
                             <img src="assets/images/greenTarget.png" alt="לוח מטרה להדגמת דיוק ניסוח המטרה"
                                 class="target-stage-img" width="415" height="454">
+                            <div id="target-feedback-panel" class="target-feedback-panel" aria-live="polite" aria-atomic="true">
+                                <p class="target-feedback-label mb-1"></p>
+                                <p class="target-feedback-text mb-0"></p>
+                            </div>
                         </div>
 
                         <div class="target-options">
                             <button type="button" class="target-option-card text-start" data-goal="a"
                                 aria-pressed="false" aria-controls="target-feedback-panel">
-                                <span class="target-option-badge">אפשרות א׳</span>
+                                <span class="target-option-heading">
+                                    <span class="target-option-badge">אפשרות א׳</span>
+                                    <span class="target-selection-label" aria-hidden="true">נבחרה</span>
+                                </span>
                                 <span class="target-option-quote">
                                     “נבדוק את מילו בכל הצמתים, הפניות, העצירות והגירויים לאורך כל העיר.”
                                 </span>
@@ -473,7 +477,10 @@
 
                             <button type="button" class="target-option-card text-start" data-goal="b"
                                 aria-pressed="false" aria-controls="target-feedback-panel">
-                                <span class="target-option-badge">אפשרות ב׳</span>
+                                <span class="target-option-heading">
+                                    <span class="target-option-badge">אפשרות ב׳</span>
+                                    <span class="target-selection-label" aria-hidden="true">נבחרה</span>
+                                </span>
                                 <span class="target-option-quote">
                                     “שמילו ירגיש טוב במסלול החדש ויתנהג יפה.”
                                 </span>
@@ -492,7 +499,10 @@
 
                             <button type="button" class="target-option-card text-start" data-goal="c"
                                 aria-pressed="false" aria-controls="target-feedback-panel">
-                                <span class="target-option-badge">אפשרות ג׳</span>
+                                <span class="target-option-heading">
+                                    <span class="target-option-badge">אפשרות ג׳</span>
+                                    <span class="target-selection-label" aria-hidden="true">נבחרה</span>
+                                </span>
                                 <span class="target-option-quote">
                                     “במקטע החדש, נבחן אם מילו ממשיך בהליכה לאחר הופעת גירוי מתון, ונרשום אם נדרשה
                                     התערבות.”
@@ -509,11 +519,6 @@
                                     </span>
                                 </span>
                             </button>
-                        </div>
-
-                        <div id="target-feedback-panel" class="target-feedback-panel" aria-live="polite" aria-atomic="true">
-                            <p class="target-feedback-label mb-1"></p>
-                            <p class="target-feedback-text mb-0"></p>
                         </div>
 
                         <svg class="target-arrow-overlay" aria-hidden="true" focusable="false">
@@ -851,7 +856,7 @@
 
                                     <!-- Concept-group indicators + bagWithTreats.png on desktop left -->
                                     <div class="row align-items-center g-2 mt-2 mx-0">
-                                        <div class="col col-sm-8">
+                                        <div class="col-12 col-md-8">
                                             <div class="q3-concept-list" role="group" aria-label="סטטוס זיהוי מושגים">
                                                 <span class="q3-concept-pill" data-concept="goal" data-matched="false">
                                                     <span class="q3-concept-state" aria-hidden="true"></span>
@@ -872,7 +877,7 @@
                                                 </span>
                                             </div>
                                         </div>
-                                        <div class="col-auto col-sm-4 text-end">
+                                        <div class="col-md-4 d-none d-md-block text-end">
                                             <img src="assets/images/bagWithTreats.png" alt="" aria-hidden="true"
                                                 class="q3-treats-img img-fluid" width="591" height="394">
                                         </div>

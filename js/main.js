@@ -174,7 +174,8 @@ function initMiniActivity() {
     if (!layout) return;
 
     const options = [...layout.querySelectorAll('.target-option-card')];
-    const target = layout.querySelector('.target-stage-img');
+    const stage = layout.querySelector('.target-stage');
+    const target = stage.querySelector('.target-stage-img');
     const overlay = layout.querySelector('.target-arrow-overlay');
     const arrow = layout.querySelector('.target-arrow');
     const impactMark = layout.querySelector('.target-arrow-impact');
@@ -184,6 +185,7 @@ function initMiniActivity() {
     const sourceWidth = Number(target.getAttribute('width'));
     const sourceHeight = Number(target.getAttribute('height'));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobileLayout = window.matchMedia('(max-width: 767.98px)');
     const flightDuration = 600;
     let shot = null;
     let frameId = 0;
@@ -207,7 +209,7 @@ function initMiniActivity() {
     };
 
     function placeArrow(progress) {
-        // Read rendered geometry so resizing and the mobile sticky target stay in sync.
+        // Read rendered geometry to keep the arrow aligned when the layout resizes.
         const bounds = overlay.getBoundingClientRect();
         const source = shot.control.getBoundingClientRect();
         const destination = target.getBoundingClientRect();
@@ -230,9 +232,16 @@ function initMiniActivity() {
         feedback.setAttribute('data-visible', '');
         feedbackTitle.textContent = shot.data.label;
         feedbackText.textContent = shot.data.text;
-        // Inline feedback can change the sticky target geometry before the next paint.
         placeArrow(1);
         impactMark.classList.remove('d-none');
+
+        if (mobileLayout.matches) {
+            const { top, bottom } = stage.getBoundingClientRect();
+            const headerBottom = document.getElementById('site-header')?.getBoundingClientRect().bottom ?? 0;
+            if (top < headerBottom || bottom > window.innerHeight) {
+                stage.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+            }
+        }
     }
 
     function advanceShot(timestamp) {
@@ -251,7 +260,7 @@ function initMiniActivity() {
         if (shot?.landed) placeArrow(1);
     }
 
-    options.forEach((option, index) => {
+    options.forEach(option => {
         option.addEventListener('click', () => {
             cancelAnimationFrame(frameId);
             frameId = 0;
@@ -265,8 +274,6 @@ function initMiniActivity() {
             feedbackText.textContent = '';
             if (!selected) return;
 
-            // On narrow screens the same live region follows the selected card visually.
-            feedback.style.order = String(index * 2 + 3);
             shot = {
                 option,
                 control: option.querySelector('.target-option-arrow-circle'),

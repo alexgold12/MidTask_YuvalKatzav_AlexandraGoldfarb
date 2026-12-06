@@ -574,6 +574,19 @@ p {
   background-color: var(--bg-neutral);
 }
 
+@media (min-width: 992px) {
+  .milo-section {
+    --paw-width: clamp(35rem, 50vw, 46rem);
+    --paw-toe-width: clamp(9.25rem, 14vw, 12.5rem);
+    --paw-toe-rise: clamp(2rem, 3.8vw, 3.6rem);
+    --paw-pad-width: min(82%, 37rem);
+    --paw-pad-height: clamp(17rem, 21.5vw, 20rem);
+    --paw-pad-padding: 4.5rem 13% 3.5rem;
+    --paw-transition-spacing: 2rem 1.25rem;
+    --paw-reminder-spacing: clamp(2.5rem, 4vw, 3.5rem);
+  }
+}
+
 .milo-intro {
   margin-block-end: clamp(1.75rem, 3.4vw, 3.5rem);
 }
@@ -667,6 +680,60 @@ p {
   margin-block: -5% -14%;
 }
 
+@media (max-width: 767.98px) {
+  .milo-intro {
+    --milo-mobile-badge: clamp(2.65rem, 11vw, 3.4rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title badge" "lead lead";
+    gap: 0.55rem 0.65rem;
+    margin-inline: 0;
+    margin-block-start: 0;
+    margin-block-end: 1.25rem;
+  }
+
+  .milo-intro-copy {
+    display: contents;
+  }
+
+  .milo-intro-copy h2 {
+    grid-area: title;
+  }
+
+  .milo-intro-lead {
+    grid-area: lead;
+  }
+
+  .milo-intro-visual {
+    grid-area: badge;
+    inline-size: var(--milo-mobile-badge);
+    margin: 0;
+    padding: 0;
+  }
+
+  .milo-intro-badge {
+    inline-size: var(--milo-mobile-badge);
+  }
+
+  .milo-scenario-bg {
+    display: none;
+  }
+
+  .milo-scenario-content {
+    padding-block-start: 0;
+  }
+
+  .milo-figure-img {
+    inline-size: min(85%, 19rem);
+    margin-block: 0 -10%;
+  }
+
+  .milo-clicker-instruction {
+    margin-block-start: 0.4rem;
+    border-radius: var(--radius-lg);
+  }
+}
+
 @media (min-width: 768px) {
   .milo-scenario-bg {
     inset-block: 0 auto;
@@ -674,13 +741,21 @@ p {
   }
 
   .milo-scenario-content {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "speech milo" "instruction milo";
+    grid-template-rows: auto 1fr;
     padding: clamp(0.75rem, 2vw, 1.85rem) clamp(2.5rem, 11vw, 10rem) 0 clamp(1.5rem, 6.5vw, 6rem);
   }
 
-  .milo-scenario-copy {
-    align-self: start;
-    padding-block-start: clamp(0.5rem, 2vw, 2rem);
-    padding-block-end: clamp(1.5rem, 3vw, 3rem);
+  .milo-speech-bubble {
+    grid-area: speech;
+    margin-block-start: clamp(0.5rem, 2vw, 2rem);
+  }
+
+  .milo-figure-col {
+    grid-area: milo;
+    align-self: center;
   }
 
   .milo-speech-bubble::after {
@@ -692,8 +767,11 @@ p {
   }
 
   .milo-clicker-instruction {
+    grid-area: instruction;
+    align-self: start;
     max-inline-size: 96%;
     margin-inline-end: auto;
+    margin-block-end: clamp(1.5rem, 3vw, 3rem);
   }
 
   .milo-figure-img {
@@ -705,7 +783,7 @@ p {
 }
 
 .milo-down-arrow-wrap {
-  margin-block: clamp(2.25rem, 4vw, 3.5rem) clamp(1.1rem, 3vw, 2.4rem);
+  margin-block: var(--paw-transition-spacing, clamp(2.25rem, 4vw, 3.5rem) clamp(1.1rem, 3vw, 2.4rem));
   color: var(--color-green-secondary);
 }
 
@@ -718,7 +796,7 @@ p {
 }
 
 .milo-paw-activity {
-  max-inline-size: 55rem;
+  max-inline-size: var(--paw-width, 55rem);
   margin-inline: auto;
 }
 
@@ -735,7 +813,7 @@ p {
   place-items: center;
   justify-self: center;
   inline-size: 100%;
-  max-inline-size: clamp(9.75rem, 18.5vw, 16.5rem);
+  max-inline-size: var(--paw-toe-width, clamp(9.75rem, 18.5vw, 16.5rem));
   min-block-size: 44px;
   aspect-ratio: 1;
   padding: clamp(0.25rem, 1.25vw, 1.2rem);
@@ -758,7 +836,7 @@ p {
 }
 
 .paw-toe-center {
-  margin-block-end: clamp(0.65rem, 7.5vw, 7.25rem);
+  margin-block-end: var(--paw-toe-rise, clamp(0.65rem, 7.5vw, 7.25rem));
 }
 
 .paw-toe-btn:hover {
@@ -780,10 +858,10 @@ p {
   isolation: isolate;
   display: grid;
   place-items: center;
-  inline-size: min(100%, 49rem);
-  min-block-size: clamp(12rem, 38vw, 31rem);
+  inline-size: var(--paw-pad-width, min(100%, 49rem));
+  min-block-size: var(--paw-pad-height, clamp(12rem, 38vw, 31rem));
   margin-inline: auto;
-  padding: clamp(6.5rem, 10vw, 9rem) clamp(2.5rem, 7vw, 6rem) clamp(3.5rem, 7vw, 6.5rem);
+  padding: var(--paw-pad-padding, clamp(6.5rem, 10vw, 9rem) clamp(2.5rem, 7vw, 6rem) clamp(3.5rem, 7vw, 6.5rem));
 }
 
 .milo-paw-pad-bg {
@@ -823,7 +901,7 @@ p {
 .milo-notice-strip {
   position: relative;
   min-block-size: 3rem;
-  margin-block-start: clamp(2.75rem, 6vw, 5.5rem);
+  margin-block-start: var(--paw-reminder-spacing, clamp(2.75rem, 6vw, 5.5rem));
   margin-inline: auto;
   max-inline-size: 65rem;
   background-color: #EFECE3;
@@ -982,6 +1060,7 @@ p {
   font-size: clamp(1rem, 0.84rem + 0.65vw, 1.4rem);
   font-weight: 700;
   line-height: 1.6;
+  text-align: start;
 }
 
 .goal-example-parts {
@@ -1034,13 +1113,13 @@ p {
 
 @media (min-width: 768px) {
   .goal-example-parts {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    row-gap: 0.65rem;
+    grid-template-columns: fit-content(44%) minmax(0, max-content);
+    justify-content: start;
+    gap: 0.65rem 0.45em;
   }
 
   .goal-part-measure {
     grid-column: 1 / -1;
-    margin-inline-start: clamp(1rem, 12vw, 11rem);
   }
 }
 
@@ -1055,7 +1134,7 @@ p {
 }
 
 .target-layout {
-  --target-preview-size: clamp(7.5rem, 27vw, 11rem);
+  --target-preview-size: clamp(6.25rem, 28vw, 8rem);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1063,11 +1142,9 @@ p {
 }
 
 .target-stage {
-  z-index: 1;
-  position: sticky;
-  inset-block-start: var(--header-height, 70px);
+  position: relative;
   display: grid;
-  place-items: center;
+  place-items: start center;
   background-color: var(--bg-light-green);
   min-inline-size: 0;
 }
@@ -1080,28 +1157,25 @@ p {
 }
 
 .target-options {
-  display: contents;
+  display: grid;
+  gap: 0.65rem;
 }
 
 .target-option-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.55rem;
+  gap: 0.35rem;
   min-inline-size: 0;
   min-block-size: 44px;
-  padding: clamp(0.8rem, 1.8vw, 1.4rem);
+  padding: clamp(0.65rem, 1.1vw, 0.85rem) clamp(0.7rem, 1.35vw, 1rem);
   background-color: var(--surface-card);
   border: 1px solid color-mix(in srgb, var(--color-green-secondary) 50%, transparent);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  scroll-margin-block-start: calc(var(--target-preview-size) * 1.1 + 1rem);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  scroll-margin-block-start: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
-
-.target-option-card:nth-child(1) { order: 2; }
-.target-option-card:nth-child(2) { order: 4; }
-.target-option-card:nth-child(3) { order: 6; }
 
 .target-option-card:hover {
   border-color: var(--color-green-secondary);
@@ -1109,8 +1183,17 @@ p {
 }
 
 .target-option-card[aria-pressed="true"] {
+  background-color: var(--bg-light-green);
   border-color: var(--bg-hero-footer);
   box-shadow: inset 0 0 0 2px var(--bg-hero-footer);
+}
+
+.target-option-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  inline-size: 100%;
 }
 
 .target-option-badge {
@@ -1120,6 +1203,17 @@ p {
   font-weight: 700;
   padding: 0.15rem 0.55rem;
   border-radius: var(--radius-sm);
+}
+
+.target-selection-label {
+  visibility: hidden;
+  color: var(--text-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.target-option-card[aria-pressed="true"] .target-selection-label {
+  visibility: visible;
 }
 
 .target-option-quote {
@@ -1134,7 +1228,7 @@ p {
   gap: 0.5rem;
   inline-size: 100%;
   margin-block-start: auto;
-  padding-block-start: 0.25rem;
+  padding-block-start: 0.15rem;
 }
 
 .target-option-action-label {
@@ -1187,60 +1281,85 @@ p {
 }
 
 .target-feedback-panel[data-visible] {
-  z-index: 3;
+  position: relative;
+  inline-size: min(100%, 31rem);
   min-inline-size: 0;
-  padding: clamp(1rem, 2.4vw, 1.85rem);
-  background-color: var(--surface-card);
+  padding: clamp(0.7rem, 1.5vw, 1.15rem);
+  background-color: var(--surface-annotation);
+  color: var(--text-heading);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-subtle);
 }
 
 .target-feedback-label {
   font-weight: 700;
-  color: var(--text-heading);
 }
 
 .target-feedback-text {
-  color: var(--text-body);
   line-height: 1.6;
+}
+
+@media (max-width: 767.98px) {
+  .target-feedback-panel[data-visible] {
+    padding: 0.6rem 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  .target-feedback-text {
+    line-height: 1.45;
+  }
+}
+
+@media (min-width: 20rem) and (max-width: 767.98px) {
+  /* Keep the target in the same column even while the live region is empty. */
+  .target-stage {
+    grid-template-columns: minmax(0, 1fr) var(--target-preview-size);
+    column-gap: clamp(0.45rem, 2vw, 0.85rem);
+  }
+
+  .target-stage-img {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .target-feedback-panel[data-visible] {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: stretch;
+    inline-size: auto;
+  }
 }
 
 @media (min-width: 768px) {
   .target-layout {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+    --target-preview-size: clamp(15rem, 28vw, 25rem);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
     grid-template-areas: "options target";
     column-gap: clamp(2rem, 6vw, 6rem);
   }
 
   .target-options {
     grid-area: options;
-    display: grid;
     grid-auto-rows: 1fr;
-    gap: 0.65rem;
   }
 
   .target-stage {
     grid-area: target;
-    position: relative;
-    inset-block-start: auto;
+    align-content: start;
+    padding-block-start: clamp(0.5rem, 2vw, 1.5rem);
   }
 
-  .target-stage-img {
-    inline-size: min(100%, 34rem);
+  .target-stage-img,
+  .target-feedback-panel[data-visible] {
+    grid-area: 1 / 1;
   }
 
-  .target-option-card {
-    scroll-margin-block-start: 1rem;
+  .target-feedback-panel[data-visible] {
+    margin-block-start: calc(0.73 * var(--target-preview-size));
   }
 
   .target-option-arrow-circle {
     transform: none;
-  }
-
-  .target-feedback-panel[data-visible] {
-    grid-area: target;
-    align-self: center;
-    transform: translateY(clamp(2.5rem, 10vw, 8rem));
   }
 }
 
@@ -1630,6 +1749,19 @@ p {
   inline-size: clamp(4.8rem, 19vw, 15rem);
   height: auto;
   object-fit: contain;
+}
+
+@media (max-width: 767.98px) {
+  .q3-concept-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.6rem), 1fr));
+    gap: 0.3rem;
+  }
+
+  .q3-concept-pill {
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    padding-inline: 0.3rem;
+  }
 }
 
 .question-error-msg {
