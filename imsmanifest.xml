@@ -32,6 +32,8 @@
       <file href="index.html"/>
       <file href="SCORM_API_wrapper.js"/>
       <file href="js/main.js"/>
+      <file href="js/vendor/canvas-confetti-1.9.4.js"/>
+      <file href="LICENSE-canvas-confetti.txt"/>
       <file href="js/bootstrap.bundle.min.js"/>
       <file href="styles/bootstrap.rtl.min.css"/>
       <file href="styles/ourStyle.css"/>

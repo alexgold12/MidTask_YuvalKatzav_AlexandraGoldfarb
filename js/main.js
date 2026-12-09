@@ -1029,116 +1029,83 @@ function queueCompletionConfetti(panel) {
 
 function playCompletionConfetti(panel) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!panel.isConnected || document.hidden || reducedMotion.matches ||
-        document.querySelector('.completion-confetti')) return;
+    if (typeof window.confetti?.create !== 'function' || !panel.isConnected ||
+        document.hidden || reducedMotion.matches || document.querySelector('.completion-confetti')) return;
 
     const layer = document.createElement('canvas');
-    const context = layer.getContext('2d');
-    if (!context) return;
-
     layer.className = 'completion-confetti';
     layer.setAttribute('aria-hidden', 'true');
     document.body.append(layer);
 
     const theme = getComputedStyle(panel);
-    const palette = ['--bg-hero-footer', '--color-green-secondary', '--action-primary', '--focus-ring', '--bg-light-green']
+    const colors = ['--bg-hero-footer', '--color-green-secondary', '--action-primary', '--focus-ring', '--bg-light-green']
         .map(token => theme.getPropertyValue(token).trim());
-    const lightOutline = theme.getPropertyValue('--surface-card').trim();
+    const { width, height } = layer.getBoundingClientRect();
+    const density = Math.round(Math.min(220, Math.max(92, 70 + width * height / 7800)));
+    const narrowViewport = width < 600;
+    const launchAngle = narrowViewport ? 58 : 45;
     const duration = 4050;
-    let width;
-    let height;
-    let frame;
+    let fire;
+    let secondWave;
+    let deadline;
 
-    function resizeCanvas() {
-        ({ width, height } = layer.getBoundingClientRect());
-        if (!width || !height) return;
-        const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4000000 / (width * height)));
-        layer.width = Math.ceil(width * scale);
-        layer.height = Math.ceil(height * scale);
-        context.setTransform(layer.width / width, 0, 0, layer.height / height, 0, 0);
+    async function launchWave(particleCount, y, ticks) {
+        const options = {
+            particleCount,
+            colors,
+            ticks,
+            shapes: ['square', 'square', 'square', 'square', 'circle'],
+            scalar: narrowViewport ? 1.05 : 1.35,
+            spread: 70,
+            startVelocity: Math.min(155, Math.max(32, width * 0.085, height * 0.064)),
+            decay: 0.91,
+            gravity: Math.max(0.4, Math.min(0.85, height / 1300))
+        };
+        return Promise.all([
+            fire({ ...options, angle: launchAngle, origin: { x: 0, y } }),
+            fire({ ...options, angle: 180 - launchAngle, origin: { x: 1, y } })
+        ]);
     }
 
-    resizeCanvas();
-    const density = Math.round(Math.min(220, Math.max(92, 70 + width * height / 7800)));
-    const particles = Array.from({ length: density }, (_, index) => ({
-        direction: index % 2 === 0 ? 1 : -1,
-        launch: Math.random() * 0.26 + (index % 6 < 2 ? 0.36 : 0),
-        originY: 0.32 + Math.random() * 0.6,
-        reach: 0.15 + Math.random() * 0.83,
-        lift: 0.72 + Math.random() * 1.35,
-        fall: 0.28 + Math.random() * 0.36,
-        sway: 0.012 + Math.random() * 0.035,
-        phase: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 15,
-        tumble: 4 + Math.random() * 9,
-        size: 4 + Math.random() * 7,
-        round: index % 5 === 0,
-        fill: palette[index % palette.length],
-        outline: index % palette.length < 2 ? lightOutline : palette[0]
-    }));
-
-    function draw(timestamp) {
-        const elapsed = timestamp - startedAt;
-        if (elapsed >= duration || document.hidden || reducedMotion.matches) {
-            removeConfetti();
-            return;
-        }
-
-        context.clearRect(0, 0, width, height);
-        const fade = Math.min(1, (duration - elapsed) / 520);
-        const sizeScale = width < 600 ? 0.82 : 1;
-
-        for (const piece of particles) {
-            const age = elapsed / 1000 - piece.launch;
-            if (age < 0) continue;
-
-            // Launch energy decays while falling speed builds toward a limit.
-            const rise = (1 - Math.exp(-1.55 * age)) / 1.55;
-            const sweep = piece.reach * (1 - Math.exp(-2.75 * age));
-            const sway = piece.sway * (Math.sin(age * 3.5 + piece.phase) - Math.sin(piece.phase));
-            const x = ((piece.direction === 1 ? 0 : 1) + piece.direction * (sweep + sway)) * width;
-            const y = (piece.originY - piece.lift * rise + piece.fall * (age - rise)) * height;
-            const size = piece.size * sizeScale;
-            if (x < -size || x > width + size || y < -size || y > height + size) continue;
-
-            context.save();
-            context.translate(x, y);
-            context.rotate(piece.phase + age * piece.spin);
-            context.scale(1, 0.27 + 0.73 * Math.abs(Math.cos(age * piece.tumble + piece.phase)));
-            context.globalAlpha = fade * Math.min(1, age * 12);
-            context.fillStyle = piece.fill;
-            context.strokeStyle = piece.outline;
-            context.lineWidth = 0.8;
-            context.beginPath();
-            if (piece.round) {
-                context.ellipse(0, 0, size * 0.48, size * 0.48, 0, 0, Math.PI * 2);
-            } else {
-                context.rect(-size * 0.36, -size * 0.62, size * 0.72, size * 1.24);
-            }
-            context.fill();
-            context.stroke();
-            context.restore();
-        }
-
-        frame = requestAnimationFrame(draw);
+    function stopWhenHidden() {
+        if (document.hidden) removeConfetti();
     }
 
     function removeConfetti() {
-        cancelAnimationFrame(frame);
-        resizeObserver.disconnect();
+        if (!layer.isConnected) return;
+        clearTimeout(secondWave);
+        clearTimeout(deadline);
         reducedMotion.removeEventListener('change', removeConfetti);
+        document.removeEventListener('visibilitychange', stopWhenHidden);
         window.removeEventListener('pagehide', removeConfetti);
         layer.remove();
+        try {
+            fire?.reset();
+        } catch {
+            // Keep completion independent of the renderer, including during cleanup.
+        }
         layer.width = 0;
         layer.height = 0;
     }
 
-    const resizeObserver = new ResizeObserver(resizeCanvas);
-    resizeObserver.observe(layer);
     reducedMotion.addEventListener('change', removeConfetti, { once: true });
+    document.addEventListener('visibilitychange', stopWhenHidden);
     window.addEventListener('pagehide', removeConfetti, { once: true });
-    const startedAt = performance.now();
-    frame = requestAnimationFrame(draw);
+
+    try {
+        if (!layer.getContext('2d')) {
+            removeConfetti();
+            return;
+        }
+        fire = window.confetti.create(layer, { resize: true, useWorker: false, disableForReducedMotion: true });
+        secondWave = setTimeout(() => {
+            launchWave(Math.round(density * 0.14), 0.88, 245).then(removeConfetti, removeConfetti);
+        }, 360);
+        deadline = setTimeout(removeConfetti, duration);
+        launchWave(Math.round(density * 0.36), narrowViewport ? 0.68 : 0.74, 265).catch(removeConfetti);
+    } catch {
+        removeConfetti();
+    }
 }
 
 /* ==========================================================================
@@ -1434,7 +1401,7 @@ function readLessonMode() {
         const mode = window.pipwerks.SCORM.get('cmi.core.lesson_mode');
         if (mode === 'review') {
             scormState.lessonMode = 'review';
-            showStatusNotice('היחידה נפתחה לצפייה בלבד. תשובות חדשות לא יישמרו.');
+            showStatusNotice('מצב סקירה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה ולעריכה.');
         } else if (mode === 'browse' || mode === 'preview') {
             scormState.lessonMode = 'browse';
             showStatusNotice('מצב תצוגה מקדימה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
