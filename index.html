@@ -682,7 +682,7 @@
                                 </div>
                             </div>
 
-                            <form id="assessment-form" novalidate aria-labelledby="section-assessment-title">
+                            <form id="assessment-form" autocomplete="off" novalidate aria-labelledby="section-assessment-title">
                                 <!-- Question 1: Single choice (Radio) -->
                                 <fieldset class="assessment-fieldset" id="q1-fieldset"
                                     aria-describedby="q1-error q1-feedback">
@@ -1040,6 +1040,8 @@
                                     הנתונים לא נקלטו כראוי במערכת. אנא נסו ללחוץ שוב על כפתור ההגשה.
                                 </p>
                                 <p class="completion-panel-note">אם התקלה נמשכת, פנו למנהל המערכת.</p>
+                                <button type="button" id="retry-review-data-btn"
+                                    class="btn btn-outline-dark mt-2 d-none">ניסיון חוזר לשמירת נתוני העיון</button>
                             </div>
                         </div>
 

@@ -325,6 +325,7 @@ function initMiniActivity() {
 function initAssessment() {
     const form = document.getElementById('assessment-form');
     if (!form) return;
+    form.reset();
 
     const q1Fieldset = document.getElementById('q1-fieldset');
     const q1Error = document.getElementById('q1-error');
@@ -361,6 +362,7 @@ function initAssessment() {
     const moodleSuccessDetails = document.getElementById('moodle-success-details');
     const moodleSessionDetails = document.getElementById('moodle-session-details');
     const moodleErrorMsg = document.getElementById('moodle-submission-error-message');
+    const retryReviewDataBtn = document.getElementById('retry-review-data-btn');
     const assessmentModeNotice = document.getElementById('assessment-mode-notice');
     const assessmentModeNoticeTitle = document.getElementById('assessment-mode-notice-title');
     const assessmentModeNoticeText = document.getElementById('assessment-mode-notice-text');
@@ -368,6 +370,7 @@ function initAssessment() {
     // Track whether assessment has been checked and locked
     let isAssessmentSubmitted = false;
     let q3OverflowTimer = 0;
+    let pendingReviewSave = null;
 
     // Approved feedback texts
     const feedbackTexts = {
@@ -423,7 +426,7 @@ function initAssessment() {
         panel.replaceChildren(heading, body);
     }
 
-    function updateQ3Counter(announcements = [], count = q3Textarea.value.length) {
+    function updateQ3Counter(announcements = [], count = q3Textarea.value.length, announce = true) {
         const limit = q3Textarea.maxLength;
         const attemptedOverflow = q3OverflowTimer !== 0;
         q3CharCount.textContent = `${attemptedOverflow ? limit + 1 : count}/${limit}`;
@@ -441,7 +444,7 @@ function initAssessment() {
         }
 
         // Keep a single live region quiet when the retained count is the only change.
-        if (announcements.length || limitChanged) {
+        if (announce && (announcements.length || limitChanged)) {
             const announcement = announcements.join(' ');
             if (q3ProgressAnnouncement.textContent !== announcement) {
                 q3ProgressAnnouncement.textContent = announcement;
@@ -469,7 +472,7 @@ function initAssessment() {
     }
 
     // Update the visual counter separately from validation of the retained answer.
-    function updateQ3Indicators() {
+    function updateQ3Indicators(announce = true) {
         if (!q3Textarea) return { isValid: false };
 
         const evaluation = evaluateQ3Response(q3Textarea.value);
@@ -503,7 +506,7 @@ function initAssessment() {
             const name = pill.querySelector('.q3-concept-name').textContent;
             announcements.push(matched ? `זוהה מושג: ${name}.` : `המושג ${name} כבר אינו מזוהה.`);
         });
-        updateQ3Counter(announcements, evaluation.rawLength);
+        updateQ3Counter(announcements, evaluation.rawLength, announce);
         return evaluation;
     }
 
@@ -543,99 +546,105 @@ function initAssessment() {
         summaryLink?.classList.add('d-none');
     }
 
-    // נעילת שדות המבדק לאחר בדיקה תקינה
+    // Lock checked or restored answers while keeping the open response readable.
     function lockAssessmentFields() {
         isAssessmentSubmitted = true;
-
-        // נעילת שאלות 1 ו-2 (שמירה על קריאות וסימון נגיש)
-        const allInputs = form.querySelectorAll('input[name="question1"], input[name="question2"]');
-        allInputs.forEach(input => {
+        form.querySelectorAll('input[name="question1"], input[name="question2"]').forEach(input => {
             input.disabled = true;
             const label = input.closest('.choice-label');
-            if (label) {
-                label.classList.add('is-locked');
-            }
+            label?.classList.add('is-locked');
+            label?.classList.toggle('is-selected', input.checked);
         });
-
-        // נעילת שאלה 3 (קריאה בלבד)
-        if (q3Textarea) {
-            q3Textarea.readOnly = true;
-        }
-
-        // הסתרת כפתור הבדיקה והנחיית המילוי לאחר הגשה מוצלחת
+        if (q3Textarea) q3Textarea.readOnly = true;
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.setAttribute('aria-disabled', 'true');
             submitBtn.classList.add('d-none');
         }
-        const guidanceText = document.getElementById('submit-guidance-text');
-        if (guidanceText) {
-            guidanceText.classList.add('d-none');
+        document.getElementById('submit-guidance-text')?.classList.add('d-none');
+    }
+
+    function showAssessmentFeedback(q1, q2) {
+        if (q1Feedback) {
+            if (q1 === 'c') {
+                renderQuestionFeedback(q1Feedback, 'feedback-success', feedbackTexts.q1.correct);
+            } else {
+                const message = q1 === 'a' ? feedbackTexts.q1.errA : feedbackTexts.q1.errB;
+                renderQuestionFeedback(q1Feedback, 'feedback-error', message);
+            }
+        }
+
+        if (q2Feedback) {
+            if (q2.includes('c')) {
+                renderQuestionFeedback(q2Feedback, 'feedback-error', feedbackTexts.q2.distractorC);
+            } else if (q2.includes('a') && q2.includes('b') && q2.includes('d') && q2.length === 3) {
+                renderQuestionFeedback(q2Feedback, 'feedback-success', feedbackTexts.q2.correct);
+            } else {
+                renderQuestionFeedback(q2Feedback, 'feedback-partial', feedbackTexts.q2.partial);
+            }
+        }
+
+        if (q3Feedback) {
+            q3Feedback.querySelector('.question-feedback-message').textContent = 'תשובתך התקבלה בהצלחה.';
+            q3Feedback.classList.remove('d-none');
         }
     }
 
-    // נעילת המבדק וחשיפת הסיכום במצב צפייה בלבד (תצוגה מקדימה / סקירה)
-    function applyViewOnlyMode(mode) {
-        isAssessmentSubmitted = true;
+    function revealAssessmentSummary() {
+        summarySection?.classList.remove('d-none');
+        summaryLink?.classList.remove('d-none');
+        navItemSummary?.classList.remove('d-none');
+        window.dispatchEvent(new Event('scroll'));
+    }
 
-        // 1. הצגת הודעת מצב מותאמת בראש פרק ההערכה
+    function applyReadOnlyAssessment(access) {
+        const snapshot = access === 'submitted' ? readSubmittedAssessment(form, q3Textarea) : null;
+
         if (assessmentModeNotice && assessmentModeNoticeTitle && assessmentModeNoticeText) {
-            if (mode === 'browse') {
+            if (access === 'preview') {
                 assessmentModeNoticeTitle.textContent = 'מצב תצוגה מקדימה – צפייה בלבד';
                 assessmentModeNoticeText.textContent = 'במצב זה ניתן לצפות בתוכני היחידה ובשאלות ההערכה בלבד. כדי לענות על השאלות, לקבל משוב ולהגיש את הלומדה, יש להיכנס במצב למידה רגיל.';
-            } else if (mode === 'review') {
+            } else {
                 assessmentModeNoticeTitle.textContent = 'מצב סקירה – צפייה בלבד';
-                assessmentModeNoticeText.textContent = 'היחידה נפתחה במצב סקירה. במצב זה ניתן לעיין בתוכני הלמידה ובשאלות. לא ניתן לשנות תשובות או להגיש שוב.';
+                if (snapshot) {
+                    assessmentModeNoticeText.textContent = 'ניתן לעיין בתשובות שהוגשו ובמשוב. לא ניתן לערוך או להגיש שוב.';
+                } else if (access === 'submitted') {
+                    assessmentModeNoticeText.textContent = 'התשובות שהוגשו בעבר אינן זמינות לעיון.';
+                } else {
+                    assessmentModeNoticeText.textContent = 'אפשר לעיין בתוכני הלמידה ובשאלות. המבדק סגור למענה ולהגשה.';
+                }
             }
             assessmentModeNotice.classList.remove('d-none');
         }
 
-        // 2. נעילת שאלות 1 ו-2 (חסימת עכבר ומקלדת תוך שמירה על קריאות מלאה)
-        const allInputs = form.querySelectorAll('input[name="question1"], input[name="question2"]');
-        allInputs.forEach(input => {
-            input.disabled = true;
-            input.setAttribute('aria-disabled', 'true');
-            input.tabIndex = -1;
-            const label = input.closest('.choice-label');
-            if (label) {
-                label.classList.add('is-locked');
-            }
-        });
-
-        // נעילת שאלה 3 (חסימת עכבר ומקלדת)
-        if (q3Textarea) {
-            q3Textarea.disabled = true;
-            q3Textarea.readOnly = true;
-            q3Textarea.setAttribute('aria-disabled', 'true');
-            q3Textarea.tabIndex = -1;
+        if (snapshot) {
+            form.querySelectorAll('input[name="question1"]').forEach(input => {
+                input.checked = input.value === snapshot.q1;
+            });
+            form.querySelectorAll('input[name="question2"]').forEach(input => {
+                input.checked = snapshot.q2.includes(input.value);
+            });
+            q3Textarea.value = snapshot.q3;
         }
-
-        // 3. הסתרת כפתור הבדיקה והנחייתו
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.setAttribute('aria-disabled', 'true');
-            submitBtn.classList.add('d-none');
-        }
-        const guidanceText = document.getElementById('submit-guidance-text');
-        if (guidanceText) {
-            guidanceText.classList.add('d-none');
-        }
-
-        // 4. חשיפת הסיכום ופריט הניווט, והסתרת כפתור ההגשה
-        if (summarySection) {
-            summarySection.classList.remove('d-none');
-        }
-        if (navItemSummary) {
-            navItemSummary.classList.remove('d-none');
-        }
+        lockAssessmentFields();
         if (finalLmsSubmitBtn) {
             finalLmsSubmitBtn.disabled = true;
             finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
             finalLmsSubmitBtn.classList.add('d-none');
         }
 
-        // עדכון מד ההתקדמות בעקבות חשיפת הסיכום
-        window.dispatchEvent(new Event('scroll'));
+        if (!snapshot) {
+            if (q3Textarea) q3Textarea.disabled = true;
+            return;
+        }
+
+        const descriptions = q3Textarea.getAttribute('aria-describedby');
+        q3Textarea.setAttribute('aria-describedby', descriptions + ' q3-retained-count q3-length-state q3-concept-count');
+        updateQ3Indicators(false);
+        // Static review feedback can be read in place without startup announcements.
+        [q1Feedback, q2Feedback, q3Feedback].forEach(panel => panel?.setAttribute('aria-live', 'off'));
+        showAssessmentFeedback(snapshot.q1, snapshot.q2);
+        revealAssessmentSummary();
     }
 
     // ניקוי משוב ישן של שאלה 1 בעת שינוי בחירה
@@ -722,20 +731,17 @@ function initAssessment() {
         });
     }
 
-    // מצב התחלתי של כפתור הבדיקה ונעילה במצב צפייה בלבד בעת טעינת הדף
-    const isViewOnlyMode = (scormState.lessonMode === 'browse' || scormState.lessonMode === 'review');
-    if (isViewOnlyMode) {
-        applyViewOnlyMode(scormState.lessonMode);
+    if (scormState.assessmentAccess !== 'attempt') {
+        applyReadOnlyAssessment(scormState.assessmentAccess);
     } else {
         updateSubmitButtonState();
     }
 
-    // טיפול בהגשת הטופס
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
         // Prevent duplicate checking or view-only mode submission
-        if (isAssessmentSubmitted || scormState.lessonMode === 'browse' || scormState.lessonMode === 'review') {
+        if (isAssessmentSubmitted || scormState.assessmentAccess !== 'attempt') {
             return;
         }
 
@@ -792,61 +798,9 @@ function initAssessment() {
 
         if (validationAlert) validationAlert.classList.add('d-none');
 
-        // בדיקת שאלה 1
-        let isQ1Correct = false;
-        if (q1Feedback) {
-            if (selectedQ1.value === 'c') {
-                isQ1Correct = true;
-                renderQuestionFeedback(q1Feedback, 'feedback-success', feedbackTexts.q1.correct);
-            } else if (selectedQ1.value === 'a') {
-                renderQuestionFeedback(q1Feedback, 'feedback-error', feedbackTexts.q1.errA);
-            } else if (selectedQ1.value === 'b') {
-                renderQuestionFeedback(q1Feedback, 'feedback-error', feedbackTexts.q1.errB);
-            }
-        }
-
-        // בדיקת שאלה 2
-        let isQ2Correct = false;
-        const selectedQ2Values = selectedQ2Checkboxes.map(cb => cb.value);
-        const hasC = selectedQ2Values.includes('c');
-        const hasA = selectedQ2Values.includes('a');
-        const hasB = selectedQ2Values.includes('b');
-        const hasD = selectedQ2Values.includes('d');
-
-        if (q2Feedback) {
-            if (hasC) {
-                // מצב קצה: סומן מסיח ג' - תמיד שגוי
-                renderQuestionFeedback(q2Feedback, 'feedback-error', feedbackTexts.q2.distractorC);
-            } else if (hasA && hasB && hasD && selectedQ2Values.length === 3) {
-                // מענה מלא ותקין (א', ב', ד' בלבד)
-                isQ2Correct = true;
-                renderQuestionFeedback(q2Feedback, 'feedback-success', feedbackTexts.q2.correct);
-            } else {
-                // ללא ג', אך חסר אחד מתוך א', ב', ד'
-                renderQuestionFeedback(q2Feedback, 'feedback-partial', feedbackTexts.q2.partial);
-            }
-        }
-
-        // Acknowledge the open response without grading its meaning.
-        if (q3Feedback) {
-            q3Feedback.classList.remove('d-none');
-            q3Feedback.querySelector('.question-feedback-message').textContent = 'תשובתך התקבלה בהצלחה.';
-        }
-
-        // נעילת המבדק למניעת עריכה חוזרת או עיבוד משוב כפול
+        showAssessmentFeedback(selectedQ1.value, selectedQ2Checkboxes.map(input => input.value));
         lockAssessmentFields();
-
-        // Reveal the Summary and its links after checking, regardless of the score.
-        if (summarySection) {
-            summarySection.classList.remove('d-none');
-            summaryLink?.classList.remove('d-none');
-        }
-        if (navItemSummary) {
-            navItemSummary.classList.remove('d-none');
-        }
-
-        // עדכון מד ההתקדמות בעקבות שינוי גובה העמוד
-        window.dispatchEvent(new Event('scroll'));
+        revealAssessmentSummary();
 
         // גלילה חלקה לשאלה 1 וניהול פוקוס נגיש לקריאת המשוב לפי הסדר (אין לגלול לסיכום)
         if (q1Fieldset) {
@@ -860,210 +814,151 @@ function initAssessment() {
         }
     });
 
-    // כפתור סיום והגשת הלומדה (בתחתית הסיכום)
-    if (finalLmsSubmitBtn) {
-        finalLmsSubmitBtn.addEventListener('click', () => {
-            if (finalLmsSubmitBtn.disabled) return;
+    function showCompletionError(reviewDataOnly = false) {
+        if (!moodleErrorMsg) return;
+        if (reviewDataOnly) {
+            moodleErrorMsg.querySelector('.completion-panel-title').textContent =
+                'המבדק נשמר. השמירה לעיון חוזר טרם אושרה';
+            moodleErrorMsg.querySelector('.completion-panel-text').textContent =
+                'התשובות והציון נקלטו במערכת. אפשר לנסות שוב לשמור את הנתונים לעיון חוזר.';
+            retryReviewDataBtn?.classList.remove('d-none');
+        }
+        moodleErrorMsg.classList.remove('d-none');
+        moodleErrorMsg.focus();
+    }
 
-            // 1. מצב Standalone (מחוץ ל-LMS) — שימור ההתנהגות המאושרת במלואה
-            if (!scormState.isConnected) {
-                if (standaloneCompletionMsg) {
-                    standaloneCompletionMsg.classList.remove('d-none');
-                    standaloneCompletionMsg.focus();
-                }
-                finalLmsSubmitBtn.disabled = true;
-                finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
-                if (standaloneCompletionMsg && scormState.lessonMode === 'normal') {
-                    queueCompletionConfetti(standaloneCompletionMsg);
-                }
-                return;
+    function saveReviewData() {
+        if (!pendingReviewSave || !scormState.isConnected || retryReviewDataBtn?.disabled) return;
+        if (retryReviewDataBtn) retryReviewDataBtn.disabled = true;
+
+        const { snapshot, score, calculatedStatus, finalStatus } = pendingReviewSave;
+        // Moodle can cache a failed commit locally. Alternate insignificant JSON whitespace
+        // so a retry resends the same answers even when the player skips unchanged values.
+        const payload = pendingReviewSave.lastPayload === snapshot ? snapshot + ' ' : snapshot;
+        pendingReviewSave.lastPayload = payload;
+
+        let saved = false;
+        try {
+            if (safeScormSet('cmi.suspend_data', payload)) {
+                reportScormSessionTime();
+                saved = window.pipwerks.SCORM.save();
             }
+        } catch {
+            console.warn('[SCORM] Review data save did not complete.');
+        }
+        if (!saved) {
+            if (retryReviewDataBtn) retryReviewDataBtn.disabled = false;
+            showCompletionError(true);
+            return;
+        }
 
-            // 2. הגנה על מצבי צפייה (review) וסיור (browse) לפי מפרט SCORM
-            if (scormState.lessonMode === 'review' || scormState.lessonMode === 'browse') {
-                showStatusNotice('מצב צפייה/סיור: היחידה נפתחה לצפייה בלבד. תשובות חדשות אינן נשמרות.');
-                return;
+        pendingReviewSave = null;
+        moodleErrorMsg?.classList.add('d-none');
+        retryReviewDataBtn?.classList.add('d-none');
+        const quitSuccess = terminateScormSession();
+
+        if (!moodleM2SuccessMsg) return;
+        if (moodleSuccessTitle) {
+            moodleSuccessTitle.textContent = calculatedStatus === 'passed'
+                ? 'יחידת הלמידה הושלמה בהצלחה!'
+                : 'סיימתם את יחידת הלמידה!';
+        }
+        if (moodleSuccessDetails) {
+            const passNotice = calculatedStatus === 'passed'
+                ? 'עברתם את רף המעבר בהצלחה.'
+                : `הציון אינו עובר את רף המעבר (${ASSESSMENT_PASS_SCORE}).`;
+            const preservedStatusNotice = finalStatus !== calculatedStatus
+                ? ' סטטוס המעבר שנשמר קודם נשאר בתוקף.' : '';
+            moodleSuccessDetails.textContent = `ציונכם במבדק: ${score} מתוך 100. ${passNotice}${preservedStatusNotice} הנתונים נשמרו במערכת.`;
+        }
+        if (moodleSessionDetails && !quitSuccess) {
+            moodleSessionDetails.textContent = 'לא התקבל אישור שהסשן נסגר.';
+        }
+
+        moodleM2SuccessMsg.classList.remove('d-none');
+        moodleM2SuccessMsg.focus();
+        if (quitSuccess && calculatedStatus === 'passed' && scormState.lessonMode === 'normal') {
+            queueCompletionConfetti(moodleM2SuccessMsg);
+        }
+    }
+
+    function commitAssessment(q1, q2, q3, score, status) {
+        if (!scormState.isInteractionsReported) {
+            if (!reportAssessmentInteractions(q1, q2, q3)) return false;
+            scormState.isInteractionsReported = true;
+        }
+
+        const rawSaved = safeScormSet('cmi.core.score.raw', score);
+        const minSaved = safeScormSet('cmi.core.score.min', '0');
+        const maxSaved = safeScormSet('cmi.core.score.max', '100');
+        if (!rawSaved || !minSaved || !maxSaved || !safeScormSet('cmi.core.lesson_status', status)) return false;
+        reportScormSessionTime();
+        return window.pipwerks.SCORM.save();
+    }
+
+    retryReviewDataBtn?.addEventListener('click', saveReviewData);
+
+    finalLmsSubmitBtn?.addEventListener('click', () => {
+        if (finalLmsSubmitBtn.disabled || !isAssessmentSubmitted || scormState.assessmentAccess !== 'attempt' ||
+            scormState.isFinalSubmitted || scormState.isSubmitting) return;
+
+        const q1 = form.querySelector('input[name="question1"]:checked')?.value;
+        const q2 = Array.from(form.querySelectorAll('input[name="question2"]:checked'), input => input.value);
+        const q3 = q3Textarea?.value ?? '';
+        const q3Evaluation = evaluateQ3Response(q3);
+        if (!q1 || q2.length === 0 || !q3Evaluation.isValid) return;
+
+        const score = calculateAssessmentScore(q1, q2, q3Evaluation.isValid);
+        const calculatedStatus = score >= ASSESSMENT_PASS_SCORE ? 'passed' : 'failed';
+
+        if (!scormState.isConnected) {
+            if (standaloneCompletionMsg) {
+                standaloneCompletionMsg.classList.remove('d-none');
+                standaloneCompletionMsg.focus();
             }
-
-            // 3. מניעת הגשה חוזרת אם הלומדה כבר הוגשה סופית בהצלחה, או כשהגשה בתהליך
-            if (scormState.isFinalSubmitted || scormState.isSubmitting) {
-                return;
-            }
-
-            // 4. Retrieve locked answers and validate Q3
-            const selectedQ1 = form.querySelector('input[name="question1"]:checked');
-            const selectedQ2Checkboxes = Array.from(form.querySelectorAll('input[name="question2"]:checked'));
-            const q3RawVal = q3Textarea ? q3Textarea.value : '';
-            const q3Eval = evaluateQ3Response(q3RawVal);
-
-            if (!selectedQ1 || selectedQ2Checkboxes.length === 0 || !q3Eval.isValid) {
-                console.warn('[SCORM M3] Cannot report submission: locked answers are missing or invalid.');
-                return;
-            }
-
-            const q1Val = selectedQ1.value;
-            const q2Vals = selectedQ2Checkboxes.map(cb => cb.value);
-
-            // ניקוי הודעת שגיאה קודמת בעת ניסיון חוזר
-            if (moodleErrorMsg) {
-                moodleErrorMsg.classList.add('d-none');
-            }
-
-            // נעילת כפתור למניעת לחיצות כפולות במקביל
-            scormState.isSubmitting = true;
             finalLmsSubmitBtn.disabled = true;
             finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
-
-            let isInteractionsSuccess = scormState.isInteractionsReported;
-            let isScoreSuccess = false;
-            let isStatusSuccess = false;
-            let isSavedSuccessfully = false;
-
-            try {
-                // 5. Report interactions (preserving original Q3 response)
-                if (!isInteractionsSuccess) {
-                    isInteractionsSuccess = reportAssessmentInteractions(q1Val, q2Vals, q3RawVal);
-                    if (!isInteractionsSuccess) {
-                        scormState.isSubmitting = false;
-                        finalLmsSubmitBtn.disabled = false;
-                        finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
-                        if (moodleErrorMsg) {
-                            moodleErrorMsg.classList.remove('d-none');
-                            moodleErrorMsg.focus();
-                        }
-                        return;
-                    }
-                    scormState.isInteractionsReported = true;
-                }
-
-                // 6. Calculate and report score (SCORM 1.2: cmi.core.score.raw, min, max)
-                const finalScore = calculateAssessmentScore(q1Val, q2Vals, q3Eval.isValid);
-                const isScoreRawOk = safeScormSet('cmi.core.score.raw', finalScore);
-                const isScoreMinOk = safeScormSet('cmi.core.score.min', '0');
-                const isScoreMaxOk = safeScormSet('cmi.core.score.max', '100');
-
-                if (isScoreRawOk && isScoreMinOk && isScoreMaxOk) {
-                    isScoreSuccess = true;
-                } else {
-                    scormState.isSubmitting = false;
-                    finalLmsSubmitBtn.disabled = false;
-                    finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
-                    if (moodleErrorMsg) {
-                        moodleErrorMsg.classList.remove('d-none');
-                        moodleErrorMsg.focus();
-                    }
-                    return;
-                }
-
-                // 7. קביעת סטטוס הלמידה (cmi.core.lesson_status):
-                // ציון >= 60 מזכה ב-passed, אחרת failed.
-                // שימור סטטוס: אם הניסיון כבר הוגדר כ-passed, לעולם לא מורידים ל-failed.
-                let calculatedStatus = (finalScore >= 60) ? 'passed' : 'failed';
-                let finalStatus = calculatedStatus;
-                if (scormState.initialLessonStatus === 'passed' && calculatedStatus === 'failed') {
-                    finalStatus = 'passed';
-                }
-
-                isStatusSuccess = safeScormSet('cmi.core.lesson_status', finalStatus);
-                if (!isStatusSuccess) {
-                    scormState.isSubmitting = false;
-                    finalLmsSubmitBtn.disabled = false;
-                    finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
-                    if (moodleErrorMsg) {
-                        moodleErrorMsg.classList.remove('d-none');
-                        moodleErrorMsg.focus();
-                    }
-                    return;
-                }
-
-                // 8. שמירת הנתונים ב-LMS (Commit) ובדיקת הצלחת ה-save()
-                isSavedSuccessfully = window.pipwerks.SCORM.save();
-                if (!isSavedSuccessfully) {
-                    scormState.isSubmitting = false;
-                    finalLmsSubmitBtn.disabled = false;
-                    finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
-                    if (moodleErrorMsg) {
-                        moodleErrorMsg.classList.remove('d-none');
-                        moodleErrorMsg.focus();
-                    }
-                    return;
-                }
-
-                // שמירה הצליחה ב-LMS! ננעל את ההגשה סופית
-                scormState.isFinalSubmitted = true;
-                scormState.isSubmitting = false;
-                finalLmsSubmitBtn.disabled = true;
-                finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
-
-                // 9. סיום סשן SCORM יזום (quit) לאחר שמירה מוצלחת
-                let quitSuccess = false;
-                try {
-                    quitSuccess = window.pipwerks.SCORM.quit();
-                    if (quitSuccess) {
-                        scormState.isTerminated = true;
-                        scormState.isConnected = false;
-                    }
-                } catch (qErr) {
-                    console.warn('[SCORM M3] quit() encountered an error, but data was saved:', qErr);
-                }
-
-                // 10. הצגת משוב סיום נגיש בהתאם לסטטוס ולציון
-                if (moodleM2SuccessMsg) {
-                    if (moodleSuccessTitle) {
-                        if (calculatedStatus === 'passed') {
-                            moodleSuccessTitle.textContent = 'יחידת הלמידה הושלמה בהצלחה!';
-                        } else {
-                            moodleSuccessTitle.textContent = 'סיימתם את יחידת הלמידה!';
-                        }
-                    }
-
-                    if (moodleSuccessDetails) {
-                        const passNotice = (calculatedStatus === 'passed')
-                            ? 'עברתם את רף המעבר בהצלחה.'
-                            : 'הציון אינו עובר את רף המעבר (60).';
-                        const preservedStatusNotice = finalStatus !== calculatedStatus
-                            ? ' סטטוס המעבר שנשמר קודם נשאר בתוקף.' : '';
-                        moodleSuccessDetails.textContent = `ציונכם במבדק: ${finalScore} מתוך 100. ${passNotice}${preservedStatusNotice} הנתונים נשמרו במערכת.`;
-                    }
-
-                    if (moodleSessionDetails && !quitSuccess) {
-                        moodleSessionDetails.textContent = 'לא התקבל אישור שהסשן נסגר.';
-                    }
-
-                    moodleM2SuccessMsg.classList.remove('d-none');
-                    moodleM2SuccessMsg.focus();
-
-                    const isRevisitedAttempt = ['passed', 'failed', 'completed'].includes(scormState.initialLessonStatus);
-                    if (quitSuccess && scormState.lessonMode === 'normal' && !isRevisitedAttempt) {
-                        queueCompletionConfetti(moodleM2SuccessMsg);
-                    }
-                }
-            } catch (err) {
-                console.error('[SCORM M3] Unexpected error during final submission sequence:', err);
-
-                // אם השמירה ב-LMS כבר הצליחה וקרתה תקלת ממשק לאחריה, נשמור על נעילת ההגשה למניעת כפילויות
-                if (isSavedSuccessfully) {
-                    scormState.isFinalSubmitted = true;
-                    scormState.isSubmitting = false;
-                    finalLmsSubmitBtn.disabled = true;
-                    finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
-                    if (moodleM2SuccessMsg) {
-                        moodleM2SuccessMsg.classList.remove('d-none');
-                        moodleM2SuccessMsg.focus();
-                    }
-                } else {
-                    // השמירה ב-LMS לא הצליחה: אפשר ניסיון חוזר והצג שגיאה
-                    scormState.isSubmitting = false;
-                    finalLmsSubmitBtn.disabled = false;
-                    finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
-                    if (moodleErrorMsg) {
-                        moodleErrorMsg.classList.remove('d-none');
-                        moodleErrorMsg.focus();
-                    }
-                }
+            if (standaloneCompletionMsg && calculatedStatus === 'passed' && scormState.lessonMode === 'normal') {
+                queueCompletionConfetti(standaloneCompletionMsg);
             }
-        });
-    }
+            return;
+        }
+
+        const snapshot = serializeSubmittedAssessment(q1, q2, q3);
+        // Reserve one byte for the alternate retry representation.
+        if (snapshot.length >= SCORM_SUSPEND_DATA_LIMIT) {
+            showCompletionError();
+            return;
+        }
+        const finalStatus = scormState.initialLessonStatus === 'passed' ? 'passed' : calculatedStatus;
+
+        moodleErrorMsg?.classList.add('d-none');
+        scormState.isSubmitting = true;
+        finalLmsSubmitBtn.disabled = true;
+        finalLmsSubmitBtn.setAttribute('aria-disabled', 'true');
+
+        let saved = false;
+        try {
+            saved = commitAssessment(q1, q2, q3, score, finalStatus);
+        } catch {
+            console.error('[SCORM] Assessment save did not complete.');
+        } finally {
+            scormState.isSubmitting = false;
+        }
+
+        if (!saved) {
+            finalLmsSubmitBtn.disabled = false;
+            finalLmsSubmitBtn.setAttribute('aria-disabled', 'false');
+            showCompletionError();
+            return;
+        }
+
+        // From this point on, retries can only save review data.
+        scormState.isFinalSubmitted = true;
+        pendingReviewSave = { snapshot, score, calculatedStatus, finalStatus };
+        saveReviewData();
+    });
+
 }
 
 function queueCompletionConfetti(panel) {
@@ -1166,20 +1061,63 @@ function playCompletionConfetti(panel) {
    and Milestone 2 assessment interaction reporting (cmi.interactions.*)
    ========================================================================== */
 
-/**
- * Global state object for SCORM integration
- */
+// Version 1 identifies both the snapshot format and the current assessment.
+const ASSESSMENT_SNAPSHOT_VERSION = 1;
+const SCORM_SUSPEND_DATA_LIMIT = 4096;
+const ASSESSMENT_PASS_SCORE = 60;
+
+function serializeSubmittedAssessment(q1, q2, q3) {
+    return JSON.stringify({ v: ASSESSMENT_SNAPSHOT_VERSION, q1, q2, q3 })
+        .replace(/[\u007f-\uffff]/g, unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+
+function readSubmittedAssessment(form, textarea) {
+    const { initialLessonStatus } = scormState;
+    if (!textarea || !['passed', 'failed'].includes(initialLessonStatus)) return null;
+
+    const raw = readScormValue('cmi.suspend_data');
+    if (!raw || raw.length > SCORM_SUSPEND_DATA_LIMIT || /[^\x00-\x7f]/.test(raw)) return null;
+
+    let snapshot;
+    try {
+        snapshot = JSON.parse(raw);
+    } catch {
+        return null;
+    }
+    if (!snapshot || snapshot.v !== ASSESSMENT_SNAPSHOT_VERSION ||
+        Object.keys(snapshot).length !== 4 || typeof snapshot.q1 !== 'string' ||
+        !Array.isArray(snapshot.q2) || typeof snapshot.q3 !== 'string') return null;
+
+    const q1Options = Array.from(form.elements.namedItem('question1'), option => option.value);
+    const q2Options = Array.from(form.elements.namedItem('question2'), option => option.value);
+    const { q1, q2, q3 } = snapshot;
+    if (!q1Options.includes(q1) || !q2.length || new Set(q2).size !== q2.length ||
+        !q2.every(option => q2Options.includes(option)) ||
+        q3.length > textarea.maxLength || q3.includes('\r')) return null;
+
+    const evaluation = evaluateQ3Response(q3);
+    if (!evaluation.isValid) return null;
+    const score = calculateAssessmentScore(q1, q2, evaluation.isValid);
+    const savedScore = readScormValue('cmi.core.score.raw')?.trim();
+    if (!/^\d+(?:\.\d+)?$/.test(savedScore ?? '') || Number(savedScore) !== score) return null;
+
+    // A previously preserved pass can have a lower raw score. A failed status cannot have a passing score.
+    return initialLessonStatus === 'failed' && score >= ASSESSMENT_PASS_SCORE ? null : snapshot;
+}
+
 const scormState = {
     isInitialized: false,
     isConnected: false,
     isTerminated: false,
     isTerminationInProgress: false, // Guard against concurrent termination attempts
-    lessonMode: 'normal', // 'normal' | 'review' | 'browse'
+    sessionStartedAt: null,
+    lessonMode: 'normal',
+    assessmentAccess: 'attempt',
     learnerName: '',
     initialLessonStatus: '', // Preserves initial cmi.core.lesson_status to protect passed status from being downgraded
     interactionBaseIndex: null, // Preserves and reuses assigned indices to prevent duplicate records during retries
     isInteractionsReported: false, // Tracks whether interactions were reported to prevent duplicate calls on retry
-    isFinalSubmitted: false, // Tracks whether the full submission sequence completed successfully
+    isFinalSubmitted: false, // Locks assessment reporting after its commit is acknowledged
     isSubmitting: false // In-flight submission guard
 };
 
@@ -1191,7 +1129,9 @@ function safeScormSet(parameter, value) {
     if (!scormState.isConnected || !window.pipwerks || !window.pipwerks.SCORM || typeof window.pipwerks.SCORM.set !== 'function') {
         return false;
     }
-    const success = window.pipwerks.SCORM.set(parameter, String(value));
+    const setValue = () => window.pipwerks.SCORM.set(parameter, String(value));
+    const isPrivate = parameter === 'cmi.suspend_data' || parameter.endsWith('.student_response');
+    const success = isPrivate ? withoutScormValueTrace(setValue) : setValue();
     if (!success) {
         const code = (window.pipwerks.SCORM.debug && typeof window.pipwerks.SCORM.debug.getCode === 'function')
             ? window.pipwerks.SCORM.debug.getCode()
@@ -1199,7 +1139,7 @@ function safeScormSet(parameter, value) {
         const info = (window.pipwerks.SCORM.debug && typeof window.pipwerks.SCORM.debug.getInfo === 'function')
             ? window.pipwerks.SCORM.debug.getInfo(code)
             : '';
-        console.warn(`[SCORM] set failed for '${parameter}' = '${value}'. Error code: ${code}, info: ${info}`);
+        console.warn(`[SCORM] set failed for '${parameter}'. Error code: ${code}, info: ${info}`);
     }
     return success;
 }
@@ -1404,79 +1344,87 @@ function reportAssessmentInteractions(q1Val, q2Vals, q3Val) {
  * Initializes the SCORM connection once and manages early session setup
  */
 function initScormSession() {
-    if (scormState.isInitialized) {
-        return;
-    }
+    if (scormState.isInitialized) return;
     scormState.isInitialized = true;
 
-    // Check if pipwerks wrapper is loaded
-    const isWrapperAvailable = typeof window.pipwerks !== 'undefined' &&
-        window.pipwerks.SCORM &&
-        typeof window.pipwerks.SCORM.init === 'function';
-
-    if (!isWrapperAvailable) {
+    const scorm = window.pipwerks?.SCORM;
+    if (typeof scorm?.init !== 'function') {
         handleStandaloneMode();
         return;
     }
 
+    // The wrapper must not set lesson status before we know the launch mode.
+    scorm.handleCompletionStatus = false;
     try {
-        const initSuccess = window.pipwerks.SCORM.init();
-        if (initSuccess) {
-            scormState.isConnected = true;
-
-            // Read lesson mode
-            readLessonMode();
-
-            // Read initial lesson status to protect existing 'passed' status from being downgraded
-            readInitialLessonStatus();
-
-            // Read and display learner name
-            readLearnerName();
-
-            // Setup idempotent beforeunload and pagehide listeners to terminate session gracefully
-            setupSessionTermination();
-        } else {
-            handleStandaloneMode();
-        }
-    } catch (err) {
+        scormState.isConnected = scorm.init();
+    } catch {
+        scormState.isConnected = false;
+    }
+    if (!scormState.isConnected) {
         handleStandaloneMode();
+        return;
+    }
+
+    scormState.sessionStartedAt = performance.now();
+    readLessonMode();
+    scormState.initialLessonStatus = readScormValue('cmi.core.lesson_status')?.trim().toLowerCase() ?? '';
+    scormState.assessmentAccess = getAssessmentAccess();
+    readLearnerName();
+    setupSessionTermination();
+
+    if (scormState.assessmentAccess === 'attempt' && scormState.initialLessonStatus === 'not attempted') {
+        try {
+            if (safeScormSet('cmi.core.lesson_status', 'incomplete')) scorm.save();
+        } catch {
+            console.warn('[SCORM] Initial attempt status could not be saved.');
+        }
     }
 }
 
-/**
- * Reads cmi.core.lesson_mode and updates UI if in review or browse mode
- */
 function readLessonMode() {
-    if (!scormState.isConnected) return;
-
-    try {
-        const mode = window.pipwerks.SCORM.get('cmi.core.lesson_mode');
-        if (mode === 'review') {
-            scormState.lessonMode = 'review';
-            showStatusNotice('מצב סקירה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה ולעריכה.');
-        } else if (mode === 'browse' || mode === 'preview') {
-            scormState.lessonMode = 'browse';
-            showStatusNotice('מצב תצוגה מקדימה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
-        } else {
-            scormState.lessonMode = 'normal';
-        }
-    } catch (e) {
-        scormState.lessonMode = 'normal';
+    const mode = readScormValue('cmi.core.lesson_mode')?.trim().toLowerCase();
+    if (mode === 'review') {
+        scormState.lessonMode = 'review';
+        showStatusNotice('מצב סקירה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה ולעריכה.');
+    } else if (mode === 'browse' || mode === 'preview') {
+        scormState.lessonMode = 'browse';
+        showStatusNotice('מצב תצוגה מקדימה: היחידה נפתחה לצפייה בלבד. שאלות ההערכה חסומות למענה.');
+    } else {
+        scormState.lessonMode = mode === 'normal' ? mode : 'unknown';
     }
 }
 
-/**
- * Reads initial cmi.core.lesson_status to preserve an existing 'passed' status across retries in the same attempt
- */
-function readInitialLessonStatus() {
-    if (!scormState.isConnected) return;
+function getAssessmentAccess() {
+    const { lessonMode, initialLessonStatus } = scormState;
+    if (lessonMode === 'browse') return 'preview';
+    if (lessonMode !== 'normal' && lessonMode !== 'review') return 'locked';
+    if (['passed', 'failed', 'completed'].includes(initialLessonStatus)) return 'submitted';
+    if (lessonMode === 'normal' && ['not attempted', 'incomplete', 'browsed'].includes(initialLessonStatus)) {
+        return 'attempt';
+    }
+    return 'locked';
+}
+
+function readScormValue(parameter) {
+    const scorm = window.pipwerks.SCORM;
     try {
-        const status = window.pipwerks.SCORM.get('cmi.core.lesson_status');
-        if (typeof status === 'string') {
-            scormState.initialLessonStatus = status.trim().toLowerCase();
-        }
-    } catch (e) {
-        scormState.initialLessonStatus = '';
+        const getValue = () => scorm.get(parameter);
+        const value = parameter === 'cmi.suspend_data' ? withoutScormValueTrace(getValue) : getValue();
+        return scorm.debug.getCode() === 0 && typeof value === 'string' ? value : null;
+    } catch {
+        return null;
+    }
+}
+
+// The wrapper's trace includes values, so suppress it only for private data calls.
+function withoutScormValueTrace(operation) {
+    const debug = window.pipwerks.debug;
+    const wasActive = debug.isActive;
+    debug.isActive = false;
+    try {
+        return operation();
+    } finally {
+        debug.isActive = wasActive;
     }
 }
 
@@ -1586,6 +1534,27 @@ function handleStandaloneMode() {
     displayGenericGreeting();
 }
 
+function reportScormSessionTime() {
+    const { isConnected, assessmentAccess, sessionStartedAt } = scormState;
+    if (!isConnected || assessmentAccess !== 'attempt' || sessionStartedAt === null) return;
+
+    // CMITimespan supports up to four hour digits. Each write replaces the elapsed session total.
+    const centisecondsPerHour = 360_000;
+    const maxCentiseconds = 10_000 * centisecondsPerHour - 1;
+    const elapsed = Math.floor((performance.now() - sessionStartedAt) / 10);
+    const duration = Math.min(Math.max(elapsed, 0), maxCentiseconds);
+    const hours = Math.floor(duration / centisecondsPerHour);
+    const minutes = Math.floor(duration / 6_000) % 60;
+    const seconds = Math.floor(duration / 100) % 60;
+    const hundredths = duration % 100;
+    const time = [String(hours).padStart(4, '0'), ...[minutes, seconds].map(value => String(value).padStart(2, '0'))];
+    try {
+        safeScormSet('cmi.core.session_time', time.join(':') + '.' + String(hundredths).padStart(2, '0'));
+    } catch {
+        console.warn('[SCORM] Session time could not be reported.');
+    }
+}
+
 /**
  * Centralized, idempotent termination handler
  * Marks session as terminated only after quit() succeeds.
@@ -1594,7 +1563,7 @@ function handleStandaloneMode() {
  */
 function terminateScormSession() {
     if (!scormState.isConnected || scormState.isTerminated || scormState.isTerminationInProgress) {
-        return;
+        return false;
     }
     scormState.isTerminationInProgress = true;
 
@@ -1602,17 +1571,20 @@ function terminateScormSession() {
         if (typeof window.pipwerks !== 'undefined' &&
             window.pipwerks.SCORM &&
             typeof window.pipwerks.SCORM.quit === 'function') {
+            reportScormSessionTime();
             const quitSuccess = window.pipwerks.SCORM.quit();
             if (quitSuccess) {
                 scormState.isTerminated = true;
                 scormState.isConnected = false;
             }
+            return quitSuccess;
         }
-    } catch (e) {
-        // Silently catch error on window exit
+    } catch {
+        // An unconfirmed closure leaves the session eligible for the exit handler.
     } finally {
         scormState.isTerminationInProgress = false;
     }
+    return false;
 }
 
 /**
