@@ -336,10 +336,14 @@ function initAssessment() {
 
     const q3Textarea = document.getElementById('q3-open-answer');
     const q3CharCount = document.getElementById('q3-char-count');
-    const q3LimitStatus = document.getElementById('q3-limit-status');
+    const q3RetainedCount = document.getElementById('q3-retained-count');
+    const q3LimitMessage = document.getElementById('q3-limit-message');
+    const q3ProgressAnnouncement = document.getElementById('q3-progress-announcement');
     const q3LenIndicator = document.getElementById('q3-len-indicator');
+    const q3LengthState = document.getElementById('q3-length-state');
     const q3ConceptsIndicator = document.getElementById('q3-concepts-indicator');
     const q3ConceptsIndicatorText = document.getElementById('q3-concepts-indicator-text');
+    const q3ConceptCount = document.getElementById('q3-concept-count');
     const q3ConceptPills = document.querySelectorAll('.q3-concept-pill');
     const q3Error = document.getElementById('q3-error');
     const q3Feedback = document.getElementById('q3-feedback');
@@ -419,16 +423,30 @@ function initAssessment() {
         panel.replaceChildren(heading, body);
     }
 
-    function updateQ3Counter() {
-        const count = q3Textarea.value.length;
+    function updateQ3Counter(announcements = [], count = q3Textarea.value.length) {
         const limit = q3Textarea.maxLength;
         const attemptedOverflow = q3OverflowTimer !== 0;
         q3CharCount.textContent = `${attemptedOverflow ? limit + 1 : count}/${limit}`;
         q3CharCount.classList.toggle('is-over-limit', attemptedOverflow);
 
+        const retainedCount = `ספירת תווים: ${count} מתוך ${limit}.`;
+        if (q3RetainedCount.textContent !== retainedCount) q3RetainedCount.textContent = retainedCount;
+
         const status = attemptedOverflow ? 'לא ניתן להוסיף תווים מעבר למגבלה.' :
             count === limit ? 'הגעתם למגבלת 255 התווים.' : '';
-        if (q3LimitStatus.textContent !== status) q3LimitStatus.textContent = status;
+        const limitChanged = q3LimitMessage.textContent !== status;
+        if (limitChanged) {
+            q3LimitMessage.textContent = status;
+            if (status) announcements.push(status);
+        }
+
+        // Keep a single live region quiet when the retained count is the only change.
+        if (announcements.length || limitChanged) {
+            const announcement = announcements.join(' ');
+            if (q3ProgressAnnouncement.textContent !== announcement) {
+                q3ProgressAnnouncement.textContent = announcement;
+            }
+        }
     }
 
     function resetQ3Overflow() {
@@ -455,22 +473,37 @@ function initAssessment() {
         if (!q3Textarea) return { isValid: false };
 
         const evaluation = evaluateQ3Response(q3Textarea.value);
-        updateQ3Counter();
-        if (q3LenIndicator) {
-            q3LenIndicator.setAttribute('data-valid', evaluation.isLengthValid ? 'true' : 'false');
+        const announcements = [];
+        if (q3LenIndicator.dataset.valid !== String(evaluation.isLengthValid)) {
+            q3LenIndicator.dataset.valid = String(evaluation.isLengthValid);
             const icon = q3LenIndicator.querySelector('.q3-status-icon');
-            if (icon) icon.textContent = evaluation.isLengthValid ? '✓' : '○';
+            icon.textContent = evaluation.isLengthValid ? '✓' : '○';
+            const lengthState = evaluation.isLengthValid ? 'דרישת המינימום של 55 תווים הושלמה.' :
+                'דרישת המינימום של 55 תווים טרם הושלמה.';
+            q3LengthState.textContent = lengthState;
+            announcements.push(lengthState);
         }
-        if (q3ConceptsIndicator && q3ConceptsIndicatorText) {
-            q3ConceptsIndicator.setAttribute('data-valid', evaluation.isConceptsValid ? 'true' : 'false');
+        if (q3ConceptsIndicator.dataset.valid !== String(evaluation.isConceptsValid)) {
+            q3ConceptsIndicator.dataset.valid = String(evaluation.isConceptsValid);
             const icon = q3ConceptsIndicator.querySelector('.q3-status-icon');
-            if (icon) icon.textContent = evaluation.isConceptsValid ? '✓' : '○';
-            q3ConceptsIndicatorText.textContent = `לפחות 2 מושגים מהרשימה (${Math.min(evaluation.matchedGroups.length, 4)}/2)`;
+            icon.textContent = evaluation.isConceptsValid ? '✓' : '○';
+        }
+        const matchedCount = evaluation.matchedGroups.length;
+        const conceptCount = `זוהו ${matchedCount} מושגים מתוך ${q3ConceptPills.length}. נדרשים לפחות 2.`;
+        if (q3ConceptCount.textContent !== conceptCount) {
+            q3ConceptCount.textContent = conceptCount;
+            q3ConceptsIndicatorText.textContent = `לפחות 2 מושגים מהרשימה (${matchedCount}/2)`;
         }
         q3ConceptPills.forEach(pill => {
-            const groupKey = pill.getAttribute('data-concept');
-            pill.setAttribute('data-matched', evaluation.matchedGroups.includes(groupKey) ? 'true' : 'false');
+            const matched = evaluation.matchedGroups.includes(pill.dataset.concept);
+            if (pill.dataset.matched === String(matched)) return;
+
+            pill.dataset.matched = String(matched);
+            pill.querySelector('.q3-concept-status').textContent = matched ? '— זוהה.' : '— טרם זוהה.';
+            const name = pill.querySelector('.q3-concept-name').textContent;
+            announcements.push(matched ? `זוהה מושג: ${name}.` : `המושג ${name} כבר אינו מזוהה.`);
         });
+        updateQ3Counter(announcements, evaluation.rawLength);
         return evaluation;
     }
 

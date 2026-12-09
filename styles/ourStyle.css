@@ -33,6 +33,7 @@
   /* Interactive & functional feedback states */
   --state-disabled-bg: #E2E8F0;
   --state-disabled-text: #475569;
+  --focus-ring-primary: #B45309;
   --focus-ring: #D97706;
 
   --feedback-success-bg: #E6F4EA;
@@ -144,19 +145,12 @@ body {
 
 .skip-link:focus {
   top: 1rem;
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 3px;
 }
 
 /* Visible focus indicator for all interactive elements */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-[tabindex]:focus-visible {
-  outline: 3px solid var(--focus-ring-color, var(--focus-ring)) !important;
-  outline-offset: var(--focus-outline-offset, 3px) !important;
+:is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring-color, var(--focus-ring-primary));
+  outline-offset: var(--focus-outline-offset, 3px);
 }
 
 /* --------------------------------------------------------------------------
@@ -303,7 +297,6 @@ p {
 
 .navbar-toggler:focus {
   box-shadow: none;
-  outline: 3px solid var(--focus-ring) !important;
 }
 
 /* Horizontal scroll progress bar */
@@ -417,6 +410,7 @@ p {
 
 .hero-actions {
   --cta-edge: color-mix(in srgb, var(--action-primary-border) 62%, var(--text-body));
+  --focus-ring-color: var(--focus-ring);
 }
 
 .hero-greeting,
@@ -1201,7 +1195,6 @@ p {
 }
 
 .target-option-card {
-  --focus-ring-color: var(--bg-hero-footer);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1608,10 +1601,6 @@ p {
   scroll-margin-top: calc(var(--header-height, 70px) + 1.5rem);
 }
 
-.assessment-fieldset:focus {
-  outline: none;
-}
-
 /* Choice options (Q1 & Q2) */
 .assessment-choice-item .choice-label {
   border: 1px solid color-mix(in srgb, var(--color-green-secondary) 55%, transparent);
@@ -1631,7 +1620,6 @@ p {
 }
 
 .assessment-choice-item .form-check-input {
-  --focus-ring-color: var(--bg-hero-footer);
   cursor: pointer;
   width: 1.2rem;
   height: 1.2rem;
@@ -1639,7 +1627,6 @@ p {
 }
 
 .assessment-choice-item .form-check-input:focus {
-  border-color: var(--bg-hero-footer);
   box-shadow: none;
 }
 
@@ -1701,6 +1688,10 @@ p {
   border-radius: 0.35rem;
   padding: 0.85rem 1rem;
   color: var(--text-body);
+}
+
+.q3-textarea:focus {
+  box-shadow: none;
 }
 
 .q3-textarea[readonly],

@@ -824,7 +824,7 @@
                                             </p>
                                         </div>
                                         <div class="q3-instruction-bottom">
-                                            <p class="mb-0">
+                                            <p id="q3-concept-instruction" class="mb-0">
                                                 נסחו מטרה אחת למפגש ובתשובתכם ציינו לפחות 2 מהמושגים הבאים:
                                                 <strong>מטרה, סביבה חדשה, תוכנית, תיעוד</strong>.
                                             </p>
@@ -835,25 +835,29 @@
                                     <label for="q3-open-answer" class="form-label fw-bold">התשובה שלכם:</label>
                                     <textarea id="q3-open-answer" name="question3" class="form-control q3-textarea"
                                         rows="4" maxlength="255" placeholder="כתבו את תשובתכם כאן..."
-                                        aria-describedby="q3-len-indicator q3-concepts-indicator q3-limit-status q3-error q3-feedback"></textarea>
+                                        aria-describedby="q3-minimum-hint q3-concept-instruction q3-error q3-feedback"></textarea>
 
                                     <!-- Real-time validation indicators & character counter -->
                                     <div class="q3-response-meta mt-2">
                                         <ul class="q3-validation-list list-unstyled mb-0">
                                             <li id="q3-len-indicator" class="q3-validation-item" data-valid="false">
                                                 <span class="q3-status-icon" aria-hidden="true">○</span>
-                                                <span>מינימום 55 תווים</span>
+                                                <span id="q3-minimum-hint">מינימום 55 תווים</span>
+                                                <span id="q3-length-state" class="visually-hidden">דרישת המינימום טרם הושלמה.</span>
                                             </li>
-                                            <li id="q3-concepts-indicator" class="q3-validation-item" data-valid="false"
-                                                aria-live="polite">
+                                            <li id="q3-concepts-indicator" class="q3-validation-item" data-valid="false">
                                                 <span class="q3-status-icon" aria-hidden="true">○</span>
-                                                <span id="q3-concepts-indicator-text">לפחות 2 מושגים מהרשימה (0/2)</span>
+                                                <span id="q3-concepts-indicator-text" aria-hidden="true">לפחות 2 מושגים מהרשימה (0/2)</span>
+                                                <span id="q3-concept-count" class="visually-hidden">זוהו 0 מושגים מתוך 4. נדרשים לפחות 2.</span>
                                             </li>
                                         </ul>
                                         <span id="q3-char-count" class="q3-char-count small" dir="ltr" aria-hidden="true">0/255</span>
+                                        <span id="q3-retained-count" class="visually-hidden">ספירת תווים: 0 מתוך 255.</span>
                                     </div>
 
-                                    <p id="q3-limit-status" class="q3-limit-status small mb-0" role="status"></p>
+                                    <p id="q3-limit-status" class="q3-limit-status small mb-0" role="status">
+                                        <span id="q3-limit-message" aria-hidden="true"></span><span id="q3-progress-announcement" class="visually-hidden"></span>
+                                    </p>
 
                                     <!-- Concept-group indicators + bagWithTreats.png on desktop left -->
                                     <div class="row align-items-center g-2 mt-2 mx-0">
@@ -861,20 +865,24 @@
                                             <div class="q3-concept-list" role="group" aria-label="סטטוס זיהוי מושגים">
                                                 <span class="q3-concept-pill" data-concept="goal" data-matched="false">
                                                     <span class="q3-concept-state" aria-hidden="true"></span>
-                                                    <span>מטרה</span>
+                                                    <span class="q3-concept-name">מטרה</span>
+                                                    <span class="q3-concept-status visually-hidden">— טרם זוהה.</span>
                                                 </span>
                                                 <span class="q3-concept-pill" data-concept="newEnv" data-matched="false">
                                                     <span class="q3-concept-state" aria-hidden="true"></span>
-                                                    <span>סביבה חדשה</span>
+                                                    <span class="q3-concept-name">סביבה חדשה</span>
+                                                    <span class="q3-concept-status visually-hidden">— טרם זוהה.</span>
                                                 </span>
                                                 <span class="q3-concept-pill" data-concept="plan" data-matched="false">
                                                     <span class="q3-concept-state" aria-hidden="true"></span>
-                                                    <span>תוכנית</span>
+                                                    <span class="q3-concept-name">תוכנית</span>
+                                                    <span class="q3-concept-status visually-hidden">— טרם זוהה.</span>
                                                 </span>
                                                 <span class="q3-concept-pill" data-concept="documentation"
                                                     data-matched="false">
                                                     <span class="q3-concept-state" aria-hidden="true"></span>
-                                                    <span>תיעוד</span>
+                                                    <span class="q3-concept-name">תיעוד</span>
+                                                    <span class="q3-concept-status visually-hidden">— טרם זוהה.</span>
                                                 </span>
                                             </div>
                                         </div>
