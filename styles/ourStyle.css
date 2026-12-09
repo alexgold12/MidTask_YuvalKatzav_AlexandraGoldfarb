@@ -155,7 +155,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--focus-ring) !important;
+  outline: 3px solid var(--focus-ring-color, var(--focus-ring)) !important;
   outline-offset: var(--focus-outline-offset, 3px) !important;
 }
 
@@ -1201,6 +1201,7 @@ p {
 }
 
 .target-option-card {
+  --focus-ring-color: var(--bg-hero-footer);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1213,7 +1214,7 @@ p {
   border-radius: var(--radius-sm);
   cursor: pointer;
   scroll-margin-block-start: 1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .target-option-card:hover {
@@ -1222,7 +1223,6 @@ p {
 }
 
 .target-option-card[aria-pressed="true"] {
-  background-color: var(--bg-light-green);
   border-color: var(--bg-hero-footer);
   box-shadow: inset 0 0 0 2px var(--bg-hero-footer);
 }
@@ -1620,17 +1620,18 @@ p {
   border-radius: 0.35rem;
   padding: 0.5rem clamp(0.55rem, 1.2vw, 0.95rem);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   min-block-size: 44px;
   width: 100%;
 }
 
-.assessment-choice-item .choice-label:hover {
-  background-color: var(--bg-light-green);
+.assessment-choice-item .choice-label:hover:where(:not(.is-locked)) {
   border-color: var(--color-green-secondary);
+  box-shadow: var(--shadow-subtle);
 }
 
 .assessment-choice-item .form-check-input {
+  --focus-ring-color: var(--bg-hero-footer);
   cursor: pointer;
   width: 1.2rem;
   height: 1.2rem;
@@ -1647,29 +1648,13 @@ p {
   border-color: var(--bg-hero-footer);
 }
 
-.assessment-choice-item .form-check-input:checked + span {
-  font-weight: 700;
-}
-
 .assessment-choice-item .choice-label.is-selected {
-  background-color: var(--bg-light-green);
-  border-color: var(--bg-hero-footer);
-  color: var(--text-heading);
+  border-color: var(--text-body);
 }
 
 /* Locked fields after checking */
 .assessment-choice-item .choice-label.is-locked {
   cursor: default;
-}
-
-.assessment-choice-item .choice-label.is-locked:hover {
-  background-color: var(--bg-neutral);
-  border-color: color-mix(in srgb, var(--color-green-secondary) 55%, transparent);
-}
-
-.assessment-choice-item .choice-label.is-selected.is-locked:hover {
-  background-color: var(--bg-light-green);
-  border-color: var(--bg-hero-footer);
 }
 
 .assessment-choice-item .form-check-input:disabled {
@@ -1835,15 +1820,11 @@ p {
   margin-block-start: clamp(0.85rem, 1.8vw, 1.25rem);
   padding: clamp(0.85rem, 1.6vw, 1.35rem);
   border-radius: var(--radius-md);
-  background-color: var(--bg-neutral);
+  background-color: var(--bg-light-green);
   color: var(--text-heading);
   font-size: 0.95rem;
   line-height: 1.6;
   text-align: start;
-}
-
-.question-feedback-box.feedback-success {
-  background-color: var(--bg-light-green);
 }
 
 .question-feedback-box.feedback-error,
