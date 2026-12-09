@@ -6,9 +6,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     initScormSession();
     initScrollProgress();
-    initNavbarAutoClose();
-    initNavHighlight();
-    initHeroCta();
+    initNavigation();
     initMiloTopics();
     initMiniActivity();
     initAssessment();
@@ -44,73 +42,94 @@ function initScrollProgress() {
     updateProgress();
 }
 
-/**
- * סגירה אוטומטית של תפריט המבורגר במובייל בעת בחירת קישור
- */
-function initNavbarAutoClose() {
-    const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
-    const navbarCollapse = document.getElementById('navbarMainContent');
-    if (!navbarCollapse) return;
+function initNavigation() {
+    const header = document.getElementById('site-header');
+    const menu = document.getElementById('navbarMainContent');
+    const toggle = header.querySelector('.navbar-toggler');
+    const navLinks = header.querySelectorAll('.navbar-nav .nav-link');
+    const sections = [...document.querySelectorAll('main > section[id]')];
+    const scrollingElement = document.scrollingElement;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const collapse = window.bootstrap?.Collapse.getOrCreateInstance(menu, { toggle: false });
+    let pendingNavigation = null;
 
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (navbarCollapse.classList.contains('show') && typeof bootstrap !== 'undefined') {
-                const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse) || new bootstrap.Collapse(navbarCollapse, { toggle: false });
-                bsCollapse.hide();
-            }
-        });
-    });
-}
+    function isMobileMenuOpen() {
+        return toggle.getClientRects().length > 0 &&
+            (menu.classList.contains('show') || menu.classList.contains('collapsing'));
+    }
 
-/**
- * הדגשת פריט הניווט הפעיל בהתאם למיקום הגלילה (Scrollspy)
- */
-function initNavHighlight() {
-    const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
-    const sections = document.querySelectorAll('main > section[id]');
+    function navigationInset() {
+        const scrollPadding = parseFloat(getComputedStyle(scrollingElement).scrollPaddingTop) || 0;
+        return Math.max(header.getBoundingClientRect().bottom, scrollPadding);
+    }
 
     function highlightCurrentSection() {
-        const scrollPos = (window.scrollY || document.documentElement.scrollTop) + 120; // קיזוז גובה הסרגל
+        if (isMobileMenuOpen()) return;
 
-        sections.forEach(section => {
-            if (section.classList.contains('d-none')) return;
-            const top = section.offsetTop;
-            const height = section.offsetHeight;
-            const id = section.getAttribute('id');
+        const visibleSections = sections.filter(section => section.getClientRects().length > 0);
+        const inset = navigationInset();
+        const { scrollTop, scrollHeight, clientHeight } = scrollingElement;
+        // At the scroll limit, the last section may never reach the header.
+        const atBottom = scrollTop > 0 && scrollHeight - clientHeight - scrollTop <= 1;
+        const current = atBottom ? visibleSections.at(-1) :
+            visibleSections.findLast(section => section.getBoundingClientRect().top <= inset + 1) ??
+            visibleSections[0];
 
-            if (scrollPos >= top && scrollPos < top + height) {
-                navLinks.forEach(link => {
-                    if (link.getAttribute('href') === `#${id}`) {
-                        link.classList.add('active');
-                        link.setAttribute('aria-current', 'page');
-                    } else {
-                        link.classList.remove('active');
-                        link.removeAttribute('aria-current');
-                    }
-                });
+        navLinks.forEach(link => {
+            const isCurrent = link.hash === `#${current?.id}`;
+            link.classList.toggle('active', isCurrent);
+            if (isCurrent) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
             }
         });
     }
 
-    window.addEventListener('scroll', highlightCurrentSection, { passive: true });
-}
+    function navigate({ target, hash }) {
+        if (hash && window.location.hash !== hash) window.history.pushState(null, '', hash);
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+        window.scrollTo({
+            top: window.scrollY + target.getBoundingClientRect().top - navigationInset(),
+            behavior: reducedMotion.matches ? 'instant' : 'smooth'
+        });
+    }
 
-/**
- * ניווט נגיש וחלק מכפתור ההנעה לפעולה בפתיחה אל שלב 1
- */
-function initHeroCta() {
-    const ctaBtn = document.getElementById('hero-cta-btn');
-    if (!ctaBtn) return;
+    document.addEventListener('click', event => {
+        const link = event.target.closest('#site-header a[href^="#"], #hero-cta-btn, #assessment-summary-link');
+        if (!link || event.defaultPrevented || event.button !== 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
-    ctaBtn.addEventListener('click', (e) => {
-        const targetSection = document.getElementById('section-milo-card');
-        if (targetSection) {
-            e.preventDefault();
-            targetSection.scrollIntoView({ behavior: 'smooth' });
-            targetSection.setAttribute('tabindex', '-1');
-            targetSection.focus({ preventScroll: true });
+        const target = document.getElementById(link.hash.slice(1));
+        if (!target?.getClientRects().length) return;
+
+        event.preventDefault();
+        const navigation = { target, hash: link.id === 'hero-cta-btn' ? '' : link.hash };
+        if (collapse && isMobileMenuOpen()) {
+            // The expanded menu changes both the header height and the destination position.
+            pendingNavigation = navigation;
+            collapse.hide();
+        } else {
+            pendingNavigation = null;
+            navigate(navigation);
         }
     });
+
+    menu.addEventListener('shown.bs.collapse', () => {
+        if (pendingNavigation) collapse.hide();
+    });
+    menu.addEventListener('hidden.bs.collapse', () => {
+        if (pendingNavigation) {
+            const navigation = pendingNavigation;
+            pendingNavigation = null;
+            navigate(navigation);
+        }
+        highlightCurrentSection();
+    });
+    window.addEventListener('scroll', highlightCurrentSection, { passive: true });
+    window.addEventListener('resize', highlightCurrentSection, { passive: true });
+    highlightCurrentSection();
 }
 
 /**
@@ -132,7 +151,7 @@ function initMiloTopics() {
         },
         '3': {
             title: 'הנושא לא נבחר למפגש היום',
-            content: 'תגובה לעצירות ולשינויים בדרך תיבחן לעומק במפגשים הבאים לאחר שמילו יכיר את תוואי המסלול החדש. מיקוד בנושא אחד מונע עומס על הכלב ועליכם.'
+            content: 'תגובה לעצירות ולשינויים בדרך תיבחן לעומק במפגשים הבאים לאחר שמילו יכיר את תוואי המסלול החדש. מיקוד בנושא אחד מונע עומס על הכלב ועליך.'
         }
     };
 
