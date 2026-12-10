@@ -1441,7 +1441,7 @@ function readLearnerName() {
     if (!scormState.isConnected) return;
 
     try {
-        const rawName = window.pipwerks.SCORM.get('cmi.core.student_name');
+        const rawName = withoutScormValueTrace(() => window.pipwerks.SCORM.get('cmi.core.student_name'));
         const firstName = parseLearnerFirstName(rawName);
 
         if (firstName) {
