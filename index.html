@@ -9,51 +9,51 @@
     <title>מגדירים מטרה לאימון יומי — המרכז הישראלי לכלבי נחייה</title>
 
     <link rel="icon" type="image/png" href="./assets/images/favicon.png">
-    <!-- Google Fonts: Rubik (גופן יחיד לכל האתר) -->
+    <!-- Rubik from Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <!-- Bootstrap 5.3 RTL מקומי -->
+    <!-- Local Bootstrap RTL stylesheet -->
     <link href="styles/bootstrap.rtl.min.css" rel="stylesheet" />
 
-    <!-- קובץ עיצוב ראשי של הפרויקט -->
+    <!-- Project stylesheet -->
     <link href="styles/ourStyle.css" rel="stylesheet" />
 
-    <!-- Bootstrap 5 JS מקומי -->
+    <!-- Local Bootstrap JavaScript bundle -->
     <script src="js/bootstrap.bundle.min.js" defer></script>
-    <!-- SCORM 1.2 Wrapper (pipwerks) - נטען לפני main.js -->
+    <!-- Load the pipwerks SCORM wrapper before the application script. -->
     <script src="SCORM_API_wrapper.js" defer></script>
     <script src="js/vendor/canvas-confetti-1.9.4.js" defer></script>
-    <!-- סקריפט ראשי של הפרויקט -->
+    <!-- Project JavaScript -->
     <script src="js/main.js" defer></script>
 
 </head>
 
 <body>
-    <!-- קישור דילוג נגיש לתוכן המרכזי (WCAG 2.1 AA) -->
+    <!-- Keyboard skip link to the main content -->
     <a href="#main-content" class="skip-link">דילוג לתוכן המרכזי</a>
 
-    <!-- סרגל ניווט עליון דביק ומד התקדמות -->
+    <!-- Sticky navigation and reading progress -->
     <header id="site-header" class="site-header sticky-top">
         <nav class="navbar navbar-expand-lg navbar-light bg-white" aria-label="תפריט ניווט ראשי">
             <div class="container">
-                <!-- לוגו הארגון מימין (RTL) -->
+                <!-- Organization logo -->
                 <a class="navbar-brand d-flex align-items-center" href="#section-hero">
                     <img src="assets/images/projectLogo.png" alt="לוגו המרכז הישראלי לכלבי נחייה" class="site-logo"
                         height="44">
                 </a>
 
-                <!-- כפתור המבורגר למובייל -->
+                <!-- Mobile menu toggle -->
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarMainContent" aria-controls="navbarMainContent" aria-expanded="false"
                     aria-label="פתיחת תפריט הניווט">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <!-- קישורי התפריט משמאל (RTL: ms-auto) -->
+                <!-- Section navigation links -->
                 <div class="collapse navbar-collapse" id="navbarMainContent">
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-1 align-items-lg-center">
                         <li class="nav-item">
@@ -71,7 +71,7 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#section-assessment">תרגול והערכה</a>
                         </li>
-                        <!-- קישור לסיכום מוסתר כברירת מחדל ויוצג באופן אוטומטי לאחר בדיקת התשובות במבדק -->
+                        <!-- Reveal the Summary link after answer checking or valid submission restoration. -->
                         <li class="nav-item d-none" id="nav-item-summary">
                             <a class="nav-link" href="#section-summary">סיכום היחידה</a>
                         </li>
@@ -83,13 +83,13 @@
         <!-- Horizontal progress bar at the bottom of the sticky header -->
         <div class="header-progress-container">
             <div id="scroll-progress" class="header-progress-bar" role="progressbar" aria-label="התקדמות ביחידת הלמידה"
-                aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
     </header>
 
-    <!-- תוכן ראשי -->
+    <!-- Main learning content -->
     <main id="main-content">
-        <!-- הודעת סטטוס מערכת / מחוץ ל-LMS / מצב צפייה -->
+        <!-- LMS mode and standalone notices -->
         <div id="scorm-status-banner-container" class="container pt-3 d-none" aria-live="polite">
             <div id="scorm-status-alert" class="alert alert-info d-flex align-items-center mb-0" role="status">
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"

@@ -7,13 +7,13 @@
     http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
     http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
 
-  <!-- מידע כללי על הקורס -->
+  <!-- Course metadata -->
   <metadata>
     <schema>ADL SCORM</schema>
     <schemaversion>1.2</schemaversion>
   </metadata>
 
-  <!-- מבנה הקורס -->
+  <!-- Course organization -->
   <organizations default="org1">
     <organization identifier="org1">
       <title>מגדירים מטרה לאימון יומי — המרכז הישראלי לכלבי נחייה</title>
@@ -23,7 +23,7 @@
     </organization>
   </organizations>
 
-  <!-- משאבים -->
+  <!-- SCO and supporting files -->
   <resources>
     <resource identifier="resource1"
               type="webcontent"
@@ -33,7 +33,7 @@
       <file href="SCORM_API_wrapper.js"/>
       <file href="js/main.js"/>
       <file href="js/vendor/canvas-confetti-1.9.4.js"/>
-      <file href="LICENSE-canvas-confetti.txt"/>
+      <file href="Licenses/LICENSE-canvas-confetti.txt"/>
       <file href="js/bootstrap.bundle.min.js"/>
       <file href="styles/bootstrap.rtl.min.css"/>
       <file href="styles/ourStyle.css"/>

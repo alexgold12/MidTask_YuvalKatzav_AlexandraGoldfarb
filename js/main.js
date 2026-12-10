@@ -1,6 +1,5 @@
 /**
- * המרכז הישראלי לכלבי נחייה — יחידת למידה "מגדירים מטרה לאימון יומי"
- * קובץ התנהגות ראשי (Vanilla JavaScript ES6+)
+ * Application behavior for the guide dog training goals learning unit.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,9 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initAssessment();
 });
 
-/**
- * עדכון מד ההתקדמות האופקי בסרגל העליון בהתאם לאחוז הגלילה בעמוד
- */
+/** Updates reading progress from the current scroll position. */
 function initScrollProgress() {
     const progressBar = document.getElementById('scroll-progress');
     if (!progressBar) return;
@@ -132,9 +129,7 @@ function initNavigation() {
     highlightCurrentSection();
 }
 
-/**
- * בחירה אינטראקטיבית של נושאים בכרטיס האימון של מילו (שלב 1)
- */
+/** Manages topic selection and feedback in Milo's training activity. */
 function initMiloTopics() {
     const topicButtons = document.querySelectorAll('.topic-choice-btn');
     const explanationPanel = document.getElementById('topic-explanation-panel');
@@ -318,9 +313,7 @@ function initMiniActivity() {
 }
 
 /**
- * טופס תרגול והערכה (שלב 4)
- * בדיקת 3 שאלות (שאלה 1 בחירה יחידה, שאלה 2 בחירה מרובה, שאלה 3 שאלה פתוחה)
- * השבתת כפתור בדיקה עד מענה מלא, אישור ניטרלי לשאלה 3, משובים צמודי שאלות ו-CTA מותנה
+ * Manages assessment validation, feedback, submission, and read-only review.
  */
 function initAssessment() {
     const form = document.getElementById('assessment-form');
@@ -331,7 +324,6 @@ function initAssessment() {
     const q1Error = document.getElementById('q1-error');
     const q1Feedback = document.getElementById('q1-feedback');
 
-    const q2Fieldset = document.getElementById('q2-fieldset');
     const q2Error = document.getElementById('q2-error');
     const q2Feedback = document.getElementById('q2-feedback');
 
@@ -530,7 +522,7 @@ function initAssessment() {
         if (isAssessmentSubmitted) return;
 
         if (summarySection && !summarySection.classList.contains('d-none')) {
-            // ניהול פוקוס: אם הפוקוס נמצא כרגע בתוך הסיכום, מועבר לפקד בטוח בטופס
+            // Move focus out of the Summary before hiding it.
             if (summarySection.contains(document.activeElement) || document.activeElement === summarySection) {
                 if (submitBtn && !submitBtn.disabled) {
                     submitBtn.focus();
@@ -647,7 +639,7 @@ function initAssessment() {
         revealAssessmentSummary();
     }
 
-    // ניקוי משוב ישן של שאלה 1 בעת שינוי בחירה
+    // Clear stale feedback when the learner changes Q1.
     const q1Radios = form.querySelectorAll('input[name="question1"]');
     q1Radios.forEach(radio => {
         radio.addEventListener('change', () => {
@@ -659,7 +651,6 @@ function initAssessment() {
             if (validationAlert) validationAlert.classList.add('d-none');
             invalidateCompletion();
 
-            // עדכון מחלקת is-selected לתוויות
             q1Radios.forEach(r => {
                 const label = r.closest('.choice-label');
                 if (label) label.classList.toggle('is-selected', r.checked);
@@ -669,7 +660,7 @@ function initAssessment() {
         });
     });
 
-    // ניקוי משוב ישן של שאלה 2 בעת שינוי בחירה
+    // Clear stale feedback when the learner changes Q2.
     const q2Checkboxes = form.querySelectorAll('input[name="question2"]');
     q2Checkboxes.forEach(cb => {
         cb.addEventListener('change', () => {
@@ -681,7 +672,6 @@ function initAssessment() {
             if (validationAlert) validationAlert.classList.add('d-none');
             invalidateCompletion();
 
-            // עדכון מחלקת is-selected לתווית
             const label = cb.closest('.choice-label');
             if (label) label.classList.toggle('is-selected', cb.checked);
 
@@ -747,7 +737,7 @@ function initAssessment() {
 
         let hasValidationErrors = false;
 
-        // 1. ולידציה לשאלה 1 (נבחרה תשובה כלשהי - שדה חובה)
+        // Q1 requires one selected answer.
         const selectedQ1 = form.querySelector('input[name="question1"]:checked');
         if (!selectedQ1) {
             hasValidationErrors = true;
@@ -757,7 +747,7 @@ function initAssessment() {
             if (q1Error) q1Error.classList.add('d-none');
         }
 
-        // 2. ולידציה לשאלה 2 (נבחרה לפחות תשובה אחת - שדה חובה)
+        // Q2 requires at least one selected answer.
         const selectedQ2Checkboxes = Array.from(form.querySelectorAll('input[name="question2"]:checked'));
         if (selectedQ2Checkboxes.length === 0) {
             hasValidationErrors = true;
@@ -802,7 +792,7 @@ function initAssessment() {
         lockAssessmentFields();
         revealAssessmentSummary();
 
-        // גלילה חלקה לשאלה 1 וניהול פוקוס נגיש לקריאת המשוב לפי הסדר (אין לגלול לסיכום)
+        // Start reading feedback at Q1 after checking the answers.
         if (q1Fieldset) {
             const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             q1Fieldset.scrollIntoView({
@@ -827,6 +817,7 @@ function initAssessment() {
         moodleErrorMsg.focus();
     }
 
+    // Retry only the captured review snapshot. The assessment result has already been committed.
     function saveReviewData() {
         if (!pendingReviewSave || !scormState.isConnected || retryReviewDataBtn?.disabled) return;
         if (retryReviewDataBtn) retryReviewDataBtn.disabled = true;
@@ -953,7 +944,7 @@ function initAssessment() {
             return;
         }
 
-        // From this point on, retries can only save review data.
+        // Write the review snapshot only after Moodle acknowledges the assessment commit.
         scormState.isFinalSubmitted = true;
         pendingReviewSave = { snapshot, score, calculatedStatus, finalStatus };
         saveReviewData();
@@ -1056,9 +1047,7 @@ function playCompletionConfetti(panel) {
 }
 
 /* ==========================================================================
-   SCORM 1.2 Integration - Milestones 1 & 2
-   Lifecycle management, learner name retrieval, lesson mode, standalone logic
-   and Milestone 2 assessment interaction reporting (cmi.interactions.*)
+   SCORM 1.2 Integration, Assessment Data, and Session Lifecycle
    ========================================================================== */
 
 // Version 1 identifies both the snapshot format and the current assessment.
@@ -1113,7 +1102,6 @@ const scormState = {
     sessionStartedAt: null,
     lessonMode: 'normal',
     assessmentAccess: 'attempt',
-    learnerName: '',
     initialLessonStatus: '', // Preserves initial cmi.core.lesson_status to protect passed status from being downgraded
     interactionBaseIndex: null, // Preserves and reuses assigned indices to prevent duplicate records during retries
     isInteractionsReported: false, // Tracks whether interactions were reported to prevent duplicate calls on retry
@@ -1271,7 +1259,7 @@ function calculateAssessmentScore(q1Val, q2Vals, isQ3Valid = false) {
 }
 
 /**
- * Reports the three assessment interactions to Moodle according to SCORM_SPEC.md (Milestone 2).
+ * Reports the three assessment interactions to Moodle according to SCORM_SPEC.md.
  * Verifies that cmi.interactions._count is a valid non-negative integer before proceeding.
  * Verifies the return value of every set() operation and reuses assigned interaction indices on retries.
  */
@@ -1456,7 +1444,7 @@ function parseLearnerFirstName(rawName) {
         return null;
     }
 
-    // Single word name (e.g. "ישראל")
+    // Accept a single name without requiring a comma.
     const words = trimmed.split(/\s+/);
     if (words.length === 1 && words[0].length > 0) {
         return words[0];
@@ -1477,7 +1465,6 @@ function readLearnerName() {
         const firstName = parseLearnerFirstName(rawName);
 
         if (firstName) {
-            scormState.learnerName = firstName;
             displayLearnerName(firstName);
         } else {
             displayGenericGreeting();

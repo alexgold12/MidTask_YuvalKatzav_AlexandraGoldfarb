@@ -1,7 +1,6 @@
 /* ==========================================================================
-   המרכז הישראלי לכלבי נחייה — יחידת למידה "מגדירים מטרה לאימון יומי"
-   קובץ עיצוב ראשי (ourStyle.css)
-   נבנה על פי חוברת הנחיות העיצוב (Design Guidelines) ותקן נגישות WCAG 2.1 AA
+   Guide Dog Training Goals Learning Unit
+   Project styles and WCAG 2.1 AA design targets
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -38,8 +37,6 @@
 
   --feedback-success-bg: #E6F4EA;
   --feedback-success-border: #2E7D32;
-  --feedback-warning-bg: #FEF7E0;
-  --feedback-warning-border: #D97706;
   --feedback-error-bg: #FCE8E6;
   --feedback-error-border: #C5221F;
 
@@ -56,45 +53,15 @@
   /* Subtle elevations */
   --shadow-subtle: 0 2px 10px rgba(24, 62, 55, 0.06);
   --shadow-card: 0 4px 16px rgba(24, 62, 55, 0.08);
-  --shadow-hover: 0 8px 24px rgba(24, 62, 55, 0.12);
-
-  /* Legacy token aliases for sections not yet redesigned */
-  --igdcb-navy: var(--text-heading);
-  --igdcb-teal: var(--color-green-secondary);
-  --igdcb-teal-dark: var(--color-green-secondary);
-  --igdcb-teal-soft: var(--bg-light-green);
-  --igdcb-orange: var(--focus-ring);
-  --igdcb-bg: var(--bg-neutral);
-  --igdcb-surface: var(--surface-card);
-  --igdcb-text: var(--text-body);
-  --igdcb-text-muted: var(--text-secondary);
-  --igdcb-border: #CBD5E1;
-
-  --color-success: var(--feedback-success-border);
-  --color-success-bg: var(--feedback-success-bg);
-  --color-warning: var(--feedback-warning-border);
-  --color-warning-bg: var(--feedback-warning-bg);
-  --color-danger: var(--feedback-error-border);
-  --color-danger-bg: var(--feedback-error-bg);
-
-  /* Documentation highlight tokens (Stage 3) */
-  --mark-context-bg: #DBEAFE;
-  --mark-context-text: #1E40AF;
-  --mark-behavior-bg: #FEF3C7;
-  --mark-behavior-text: #92400E;
-  --mark-intervention-bg: #FCE7F3;
-  --mark-intervention-text: #9D174D;
-  --mark-conclusion-bg: #D1FAE5;
-  --mark-conclusion-text: #065F46;
 }
 
 /* --------------------------------------------------------------------------
-   2. איפוס בסיסי, גלילה והגדרות עמוד ראשיות
+   2. Base Styles and Scrolling
    -------------------------------------------------------------------------- */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
-  /* קיזוז גובה הסרגל הדביק בעת ניווט עוגנים */
+  /* Reserve space above anchor destinations for the sticky header. */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,9 +92,9 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   3. נגישות: פוקוס מקלדת וקישור דילוג (WCAG 2.1 AA)
+   3. Keyboard Focus and Skip Link
    -------------------------------------------------------------------------- */
-/* קישור דילוג לתוכן המרכזי */
+/* Skip link to the main content */
 .skip-link {
   position: absolute;
   top: -100px;
@@ -196,7 +163,7 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   5. רכיבי מעטפת וכרטיסים כלליים
+   5. Shared Section Spacing
    -------------------------------------------------------------------------- */
 .section-padding {
   padding-top: 4rem;
@@ -208,31 +175,6 @@ p {
     padding-top: 2.75rem;
     padding-bottom: 2.75rem;
   }
-}
-
-.content-card {
-  background-color: var(--igdcb-surface);
-  border: 1px solid var(--igdcb-border);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem 2rem;
-  box-shadow: var(--shadow-subtle);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-@media (max-width: 575.98px) {
-  .content-card {
-    padding: 1.25rem 1rem;
-  }
-}
-
-/* תיבת דגש רגועה "שימו לב" */
-.notice-box {
-  background-color: var(--color-warning-bg);
-  border-right: 4px solid var(--igdcb-orange);
-  border-radius: var(--radius-sm);
-  padding: 1rem 1.25rem;
-  color: var(--igdcb-text);
-  margin-top: 1.25rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -1848,7 +1790,7 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   12. חלק 6: סיכום וסיום היחידה
+   12. Summary and Completion
    -------------------------------------------------------------------------- */
 .summary-section,
 .site-footer {
@@ -2061,7 +2003,7 @@ p {
 }
 
 /* --------------------------------------------------------------------------
-   13. חלק 7: תחתית העמוד (Footer)
+   13. Footer
    -------------------------------------------------------------------------- */
 .site-footer {
   background-color: var(--bg-hero-footer);
