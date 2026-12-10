@@ -517,27 +517,6 @@ function initAssessment() {
         }
     }
 
-    // Hide the Summary and its links when a response changes before checking.
-    function invalidateCompletion() {
-        if (isAssessmentSubmitted) return;
-
-        if (summarySection && !summarySection.classList.contains('d-none')) {
-            // Move focus out of the Summary before hiding it.
-            if (summarySection.contains(document.activeElement) || document.activeElement === summarySection) {
-                if (submitBtn && !submitBtn.disabled) {
-                    submitBtn.focus();
-                } else if (q3Textarea) {
-                    q3Textarea.focus();
-                }
-            }
-            summarySection.classList.add('d-none');
-        }
-        if (navItemSummary) {
-            navItemSummary.classList.add('d-none');
-        }
-        summaryLink?.classList.add('d-none');
-    }
-
     // Lock checked or restored answers while keeping the open response readable.
     function lockAssessmentFields() {
         isAssessmentSubmitted = true;
@@ -558,7 +537,7 @@ function initAssessment() {
 
     function showAssessmentFeedback(q1, q2) {
         if (q1Feedback) {
-            if (q1 === 'c') {
+            if (q1 === Q1_CORRECT_OPTION) {
                 renderQuestionFeedback(q1Feedback, 'feedback-success', feedbackTexts.q1.correct);
             } else {
                 const message = q1 === 'a' ? feedbackTexts.q1.errA : feedbackTexts.q1.errB;
@@ -567,9 +546,9 @@ function initAssessment() {
         }
 
         if (q2Feedback) {
-            if (q2.includes('c')) {
+            if (q2.includes(Q2_DISTRACTOR_OPTION)) {
                 renderQuestionFeedback(q2Feedback, 'feedback-error', feedbackTexts.q2.distractorC);
-            } else if (q2.includes('a') && q2.includes('b') && q2.includes('d') && q2.length === 3) {
+            } else if (hasCompleteQ2Selection(q2)) {
                 renderQuestionFeedback(q2Feedback, 'feedback-success', feedbackTexts.q2.correct);
             } else {
                 renderQuestionFeedback(q2Feedback, 'feedback-partial', feedbackTexts.q2.partial);
@@ -582,6 +561,7 @@ function initAssessment() {
         }
     }
 
+    // Both reveal paths lock the assessment before showing the Summary.
     function revealAssessmentSummary() {
         summarySection?.classList.remove('d-none');
         summaryLink?.classList.remove('d-none');
@@ -639,17 +619,19 @@ function initAssessment() {
         revealAssessmentSummary();
     }
 
-    // Clear stale feedback when the learner changes Q1.
+    function clearChoiceFeedback(error, feedback) {
+        error?.classList.add('d-none');
+        if (feedback) {
+            feedback.classList.add('d-none');
+            feedback.replaceChildren();
+        }
+        validationAlert?.classList.add('d-none');
+    }
+
     const q1Radios = form.querySelectorAll('input[name="question1"]');
     q1Radios.forEach(radio => {
         radio.addEventListener('change', () => {
-            if (q1Error) q1Error.classList.add('d-none');
-            if (q1Feedback) {
-                q1Feedback.classList.add('d-none');
-                q1Feedback.innerHTML = '';
-            }
-            if (validationAlert) validationAlert.classList.add('d-none');
-            invalidateCompletion();
+            clearChoiceFeedback(q1Error, q1Feedback);
 
             q1Radios.forEach(r => {
                 const label = r.closest('.choice-label');
@@ -660,17 +642,10 @@ function initAssessment() {
         });
     });
 
-    // Clear stale feedback when the learner changes Q2.
     const q2Checkboxes = form.querySelectorAll('input[name="question2"]');
     q2Checkboxes.forEach(cb => {
         cb.addEventListener('change', () => {
-            if (q2Error) q2Error.classList.add('d-none');
-            if (q2Feedback) {
-                q2Feedback.classList.add('d-none');
-                q2Feedback.innerHTML = '';
-            }
-            if (validationAlert) validationAlert.classList.add('d-none');
-            invalidateCompletion();
+            clearChoiceFeedback(q2Error, q2Feedback);
 
             const label = cb.closest('.choice-label');
             if (label) label.classList.toggle('is-selected', cb.checked);
@@ -716,7 +691,6 @@ function initAssessment() {
             if (q3Feedback) q3Feedback.classList.add('d-none');
             if (validationAlert) validationAlert.classList.add('d-none');
 
-            invalidateCompletion();
             updateSubmitButtonState();
         });
     }
@@ -771,7 +745,6 @@ function initAssessment() {
         // Handle missing/invalid answers
         if (hasValidationErrors) {
             if (validationAlert) validationAlert.classList.remove('d-none');
-            invalidateCompletion();
             updateSubmitButtonState();
 
             if (!selectedQ1) {
@@ -1054,6 +1027,9 @@ function playCompletionConfetti(panel) {
 const ASSESSMENT_SNAPSHOT_VERSION = 1;
 const SCORM_SUSPEND_DATA_LIMIT = 4096;
 const ASSESSMENT_PASS_SCORE = 60;
+const Q1_CORRECT_OPTION = 'c';
+const Q2_CORRECT_OPTIONS = ['a', 'b', 'd'];
+const Q2_DISTRACTOR_OPTION = 'c';
 
 function serializeSubmittedAssessment(q1, q2, q3) {
     return JSON.stringify({ v: ASSESSMENT_SNAPSHOT_VERSION, q1, q2, q3 })
@@ -1229,10 +1205,15 @@ function evaluateQ3Response(rawText) {
     };
 }
 
+function hasCompleteQ2Selection(options) {
+    return options.length === Q2_CORRECT_OPTIONS.length &&
+        Q2_CORRECT_OPTIONS.every(option => options.includes(option));
+}
+
 /**
  * Calculates raw assessment score based on SCORM_SPEC.md:
- * - Q1 correct ('c') = 45 points; otherwise 0.
- * - Q2: 15 points per correct option ('a', 'b', 'd'), up to 45 points; distractor 'c' = 0 points.
+ * - Q1: 45 points for the correct option.
+ * - Q2: 15 points per correct option, unless the distractor is selected.
  * - Q3: 10 points for a valid response (without semantic evaluation).
  * Possible valid total scores: 10, 25, 40, 55, 70, 85, 100. Passing threshold: 60.
  */
@@ -1240,13 +1221,12 @@ function calculateAssessmentScore(q1Val, q2Vals, isQ3Valid = false) {
     let score = 0;
 
     // Q1 scoring (45 points)
-    if (q1Val === 'c') {
+    if (q1Val === Q1_CORRECT_OPTION) {
         score += 45;
     }
 
-    // Q2 scoring (15 points per correct option up to 45; 0 if 'c' is selected)
-    if (!q2Vals.includes('c')) {
-        const correctPicks = q2Vals.filter(v => ['a', 'b', 'd'].includes(v));
+    if (!q2Vals.includes(Q2_DISTRACTOR_OPTION)) {
+        const correctPicks = q2Vals.filter(option => Q2_CORRECT_OPTIONS.includes(option));
         score += correctPicks.length * 15;
     }
 
@@ -1293,22 +1273,22 @@ function reportAssessmentInteractions(q1Val, q2Vals, q3Val) {
     let allSetSuccessful = true;
 
     // Interaction 1: Q1_milo_goal (choice, single)
-    const q1Result = (q1Val === 'c') ? 'correct' : 'wrong';
+    const q1Result = q1Val === Q1_CORRECT_OPTION ? 'correct' : 'wrong';
     allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.id`, 'Q1_milo_goal') && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.type`, 'choice') && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.student_response`, q1Val) && allSetSuccessful;
-    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.correct_responses.0.pattern`, 'c') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.correct_responses.0.pattern`, Q1_CORRECT_OPTION) && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.result`, q1Result) && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${baseIdx}.time`, timeStr) && allSetSuccessful;
 
     // Interaction 2: Q2_milo_documentation (choice, multiple - sorted letters joined by comma)
     const sortedQ2 = [...q2Vals].sort().join(',');
-    const q2Result = (sortedQ2 === 'a,b,d') ? 'correct' : 'wrong';
+    const q2Result = hasCompleteQ2Selection(q2Vals) ? 'correct' : 'wrong';
     const q2Idx = baseIdx + 1;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.id`, 'Q2_milo_documentation') && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.type`, 'choice') && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.student_response`, sortedQ2) && allSetSuccessful;
-    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.correct_responses.0.pattern`, 'a,b,d') && allSetSuccessful;
+    allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.correct_responses.0.pattern`, Q2_CORRECT_OPTIONS.join(',')) && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.result`, q2Result) && allSetSuccessful;
     allSetSuccessful = safeScormSet(`cmi.interactions.${q2Idx}.time`, timeStr) && allSetSuccessful;
 

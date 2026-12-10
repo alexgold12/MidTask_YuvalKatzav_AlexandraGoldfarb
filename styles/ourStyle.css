@@ -1323,12 +1323,12 @@ p {
     padding-block-start: clamp(0.5rem, 2vw, 1.5rem);
   }
 
-  .target-stage-img,
-  .target-feedback-panel[data-visible] {
+  .target-stage-img {
     grid-area: 1 / 1;
   }
 
   .target-feedback-panel[data-visible] {
+    grid-area: 1 / 1;
     margin-block-start: calc(0.73 * var(--target-preview-size));
   }
 
@@ -1540,7 +1540,7 @@ p {
   border: none;
   padding: 0;
   margin: 0;
-  scroll-margin-top: calc(var(--header-height, 70px) + 1.5rem);
+  scroll-margin-top: calc(70px + 1.5rem);
 }
 
 /* Choice options (Q1 & Q2) */
@@ -1812,7 +1812,7 @@ p {
 .summary-section {
   background-color: var(--bg-summary);
   color: var(--text-heading);
-  scroll-margin-top: calc(var(--header-height, 70px) + 2rem);
+  scroll-margin-top: calc(70px + 2rem);
 }
 
 .summary-scene {
