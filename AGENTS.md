@@ -1,86 +1,40 @@
 # Project Development Instructions
 
-These instructions apply to all AI-assisted development work in this repository. Follow them alongside the approved project specification, content, wireframes, and design guidelines. If requirements conflict or essential information is missing, explain the conflict and ask before making a consequential decision.
+These instructions govern AI-assisted work in this shared academic repository. Use the [functional specification](docs/specification_updated.md) for learning requirements, the [design guidelines](docs/design_guidelines_md.md) and [implemented screen descriptions](docs/wireframes/wireframes_updated.md) for the interface, and the [SCORM specification](SCORM_SPEC.md) for LMS behavior. The historical wireframe PDF preserves design evidence. If requirements conflict or essential information is missing, explain the conflict and ask before making a consequential decision.
 
-## 1. Technology and Libraries
+## 1. Runtime, dependencies and packaging
 
-- Use semantic HTML5, CSS3, and vanilla JavaScript (ES6+). Do not introduce React, Vue, or other application frameworks without explicit approval.
-- Use Bootstrap 5 for responsive layouts, utilities, and appropriate interface components. Prefer its existing grid and utilities instead of recreating equivalent functionality.
-- Keep a downloaded, local copy of Bootstrap in the repository; do not use a CDN. For Hebrew pages, use the Bootstrap RTL CSS distribution and the locally hosted Bootstrap JavaScript bundle where needed.
-- Keep application CSS and JavaScript in external files. Use CSS custom properties for recurring design values.
-- You may recommend additional established libraries when they would materially improve reliability or avoid reinventing complex functionality. Explain their purpose, trade-offs, and how they would be included, and obtain approval **before** adding or installing them.
-- Prefer simple, maintainable solutions appropriate for a university web project; avoid unnecessary dependencies or build tooling.
+- Use semantic HTML5 in `index.html`, CSS3 in `styles/ourStyle.css`, and vanilla JavaScript (ES6+) in `js/main.js`. Keep presentation and behavior in their external files. Use CSS custom properties for repeated design values.
+- Prefer Bootstrap RTL's existing layout grid and utilities. Use the bundled Bootstrap 5.3.2 CSS and JavaScript, including Popper 2.11.8, and the local pipwerks and canvas-confetti scripts. The [README](README.md) records dependencies, notices, and the existing remote Rubik font and fallback.
+- Preserve vendor files byte-for-byte, including `SCORM_API_wrapper.js`. Keep the complete notices for bundled third-party libraries in `Licenses/`. Obtain approval before adding or installing a library, framework, testing package, or build tool. Explain its purpose, trade-offs and local packaging. Keep CSS and JavaScript dependencies local.
+- Put approved images in `assets/images/`. Declare each new runtime asset or approved local dependency in `imsmanifest.xml` with its exact path and capitalization. Verify the single-SCO launch and runtime inventory before packaging.
+- Preserve academic documentation, QA evidence and historical design references. Keep historical archives and QA ZIPs outside the runtime package. Raise the XSD packaging decision separately when resolving final package validation.
 
-## 2. Responsive Design
+## 2. Preserve assessment and SCORM behavior
 
-- Follow a mobile-first, responsive approach rather than creating unrelated fixed layouts for each device.
-- Avoid duplicating markup or behavior for desktop and mobile when a shared responsive implementation is possible.
-- Use Bootstrap containers, grid, flex utilities, and breakpoints when appropriate. Supplement with focused custom CSS only when needed.
-- Use flexible sizing where appropriate; avoid unintended horizontal scrolling and ensure media scales within its container.
-- Adapt layout, spacing, sizing, and arrangement across mobile, tablet, desktop, and intermediate viewport widths.
-- You may independently adjust the placement and arrangement of components to make layouts responsive, while preserving content, functionality, and information hierarchy.
-- **Ask for approval before significant changes to navigation, interactions, user flows, or the intended user experience**, even if proposed for mobile usability.
+- Use the [SCORM specification](SCORM_SPEC.md) as the source of truth for scoring, validation, the three interaction records, launch modes, save/retry behavior, snapshots, and session timing.
+- Preserve centralized correct answers and score rules, Q3 length and concept validation, original Hebrew response reporting, and the boundary between local checking and final submission.
+- Preserve version 1 snapshot compatibility, exact answer and feedback restoration for eligible submitted attempts, and a safe fallback for unavailable data. Preview and review remain read-only. Preserve terminal-attempt protection and standalone operation.
+- Keep sensitive values out of diagnostics with the existing scoped helper. Preserve the separate assessment and snapshot commits, stable retry indices, duplicate-submission guards and session lifecycle. Keep session time attached to existing saves and termination as specified. Moodle owns total time and separate attempts.
+- Keep completion visible for valid saved or standalone attempts, including failing scores. Preserve passing-score-only confetti, the additional successful save and closure requirements in normal LMS mode, reduced motion, and replay prevention.
 
-## 3. Accessibility and Hebrew Support
+## 3. Responsive design, accessibility and Hebrew
 
-- Target WCAG 2.1 Level AA and incorporate accessibility from the beginning. Do not claim full compliance without appropriate verification.
-- Use semantic HTML, meaningful document landmarks, and a logical heading hierarchy.
-- Ensure interactive controls are keyboard operable, with visible focus indicators and a logical focus order.
-- Provide accessible names and labels, clear instructions, and understandable error feedback.
-- Meet applicable contrast targets (generally 4.5:1 for normal text and 3:1 for large text), and never rely on color alone to convey meaning.
-- Provide useful alternative text for informative images; use empty alt text for purely decorative images.
-- Support text resizing, browser zoom, and reduced-motion preferences where relevant.
-- Prefer native HTML controls; use ARIA only when necessary and correctly implemented.
-- For Hebrew pages, use `lang="he"` and `dir="rtl"`, and handle mixed-direction content appropriately.
-- Fix small accessibility issues independently when the fix does not materially change the approved design or interactions. **Explain the issue and request approval before substantial visual or interaction changes.**
+- Use a mobile-first shared layout, flexible sizes, and the existing Bootstrap grid and breakpoints. Preserve reading order, information hierarchy and intended behavior as the layout adapts. Avoid horizontal overflow and duplicate markup. Obtain approval before significant changes to navigation, interaction, or the user flow.
+- Target WCAG 2.1 AA. Use semantic landmarks and headings, native controls, programmatic labels and descriptions, understandable feedback, keyboard operation and visible focus. Convey state with more than color. Check applicable contrast, typically 4.5:1 for normal text and 3:1 for large text. Use 44×44 CSS pixels as the project's interaction-target guideline.
+- Give informative images meaningful alternative text and mark decorative images appropriately. Support resizing, browser zoom, reflow and reduced motion. Use `lang="he"`, `dir="rtl"` and suitable handling of mixed-direction text.
+- Fix small accessibility issues independently when they leave the approved design and interaction intact. Obtain approval before substantial visual or interaction changes. Use verified evidence when reporting accessibility results.
 
-## 4. Code Quality and Architecture
+## 4. Code quality and change workflow
 
-- Separate HTML structure, CSS presentation, and JavaScript behavior into appropriate files.
-- Use clear, consistent English names, readable, appropriately scoped functions, and concise English code comments. Prefer `addEventListener` over inline event handlers.
-- Avoid unnecessary duplication and complexity. Maintain a single source of truth for content, component state, validation rules, and scoring logic. Keep the code simple, concise, readable, and appropriate for a university web development project; do not overengineer.
-- Prefer Bootstrap utilities for standard layout and spacing; keep custom CSS organized and use variables for repeated values.
-- Update existing CSS rules and functions where appropriate rather than creating unnecessary overrides or duplicate functions. Avoid unnecessary `!important` declarations, excessive specificity, temporary patches, and redundant CSS overrides; resolve issues at their source.
-- Preserve existing verified functionality—especially SCORM communication, interaction reporting, session management, review mode, standalone behavior, navigation, and progress tracking—except for explicitly approved requirement changes, and avoid modifying unrelated files.
-- You may make small, local improvements such as clarifying names, simplifying functions, or removing minor duplication within the task's scope.
-- **Request approval before major file reorganizations, substantial refactoring, splitting modules extensively, or changing the project's architecture.**
+- Inspect the affected HTML, CSS, JavaScript, event listeners, dependencies and project documents before editing. Check the baseline of affected behavior before regressions can be introduced. Work in focused, verifiable increments.
+- Use meaningful English identifiers and concise English comments in authored source code. Prefer `addEventListener` and keep related logic together. Use one source of truth for content, state, validation and scoring.
+- Update existing rules and functions in place. Avoid duplicated selectors or behavior, unnecessary overrides, specificity and `!important`. Remove obsolete code and references within scope after confirming that they are unused.
+- Proceed independently on small, clearly scoped tasks. For risky operations, major reorganization, substantial refactoring or architecture changes, first present a concise plan and affected files and wait for approval. Seek clarification when a choice could materially change behavior, layout or accessibility.
+- Preserve other people's work and important project files. Ask before destructive operations. Warn before editing central shared files and flag conflicts for the students to resolve.
 
-## 5. AI Development Workflow
+## 5. Verification and collaboration
 
-- Before starting a task or replacing a component, inspect its existing HTML, CSS, JavaScript, event listeners, dependencies, and approved project documents. Treat the specification, content, wireframes, and design guidelines as the sources for what to build; do not invent major features or content.
-- Replace obsolete implementations instead of adding new implementations alongside them, and remove obsolete markup, styles, functions, event listeners, and references within the approved task scope after verifying that they are no longer needed.
-- Include new runtime assets and approved local dependencies in `imsmanifest.xml`.
-- Work in small, focused, verifiable increments rather than attempting to implement the entire website at once.
-- For small, clearly scoped tasks, proceed independently within these rules.
-- For complex tasks, significant changes, or potentially risky operations, first present a concise implementation plan, identify affected files, and **wait for approval**.
-- Ask for clarification when missing information could materially change functionality, layout, accessibility, or user experience.
-- Do not overwrite unrelated changes, delete important project files, or execute destructive operations without explicit approval.
-- After each development task, check the affected code for duplication, obsolete code, unused references, and regressions, then summarize what changed, which files were affected, and any limitations or unresolved questions.
-
-## 6. Testing and Verification
-
-- Use testing and validation tools already available in the environment when appropriate. **Do not install or add new testing tools, packages, or dependencies without approval.**
-- Check for relevant JavaScript errors, broken references, missing assets, and regressions in affected functionality.
-- Verify responsive behavior at representative mobile, tablet, desktop, and intermediate widths when tooling permits.
-- Check relevant accessibility concerns, including semantic structure, labels, keyboard access, focus behavior, and contrast. Automated checks do not replace manual accessibility testing.
-- Compare implemented behavior and layout against the approved specification and wireframes.
-- For checks requiring a person or unavailable tools, provide clear manual testing steps, expected results, and what to inspect if a test fails.
-- Report exactly which checks were performed, their outcomes, and what remains untested. **Never claim that accessibility, responsive behavior, or functional tests have passed unless they were actually executed.**
-- Consider browser caching when investigating apparently unchanged CSS or JavaScript.
-
-## 7. GitHub Collaboration
-
-- This repository is shared by two students, each working on a local copy of the project.
-- **Never perform Git operations on the students' behalf.** This includes creating or switching branches, committing, fetching, pulling, pushing, merging, rebasing, resetting, or resolving merge conflicts. The students will perform these actions manually in GitHub Desktop.
-- You may recommend a branch strategy, suggest when to sync or commit, explain GitHub Desktop steps, and propose concise commit messages.
-- Recommend separate feature branches for substantial independent work when appropriate; coordinate shared files to reduce conflicts.
-- Warn before modifying central files or shared structures that could affect the other student's work.
-- Never discard or overwrite either student's changes. If a conflict is detected, explain the options and let the students resolve it themselves.
-
-## 8. Project Documents and Design Fidelity
-
-- Refer to the project's approved specification, content, wireframes, and design guidelines when they become available. Do not assume these files exist until verified.
-- Prioritize usability, readability, clear hierarchy, and low cognitive load.
-- Follow approved designs while applying the permitted responsive and accessibility adjustments described above.
-- If the documents disagree, identify the discrepancy and request clarification rather than silently choosing one.
-- Keep these permanent development rules separate from project-specific content and visual design details.
+- Use available tools. Check relevant parse errors, asset references, responsive layouts, accessibility, keyboard operation, contrast and behavior. For SCORM changes, exercise affected normal, read-only and standalone paths. Distinguish a local mock from live Moodle and consider browser caching when investigating differences.
+- Review duplication, unused references and regressions after each change. Report the files changed, checks actually run, outcomes and limitations. For unavailable tests, provide manual steps and expected results. Automated checks support accessibility review, and manual findings should be reported separately.
+- The two students manage Git operations in GitHub Desktop. You may inspect repository state without changing it. Never create or switch branches, stage, commit, fetch, pull, push, merge, rebase, reset or resolve conflicts on the students' behalf. You may suggest coordination, branches, and concise commit messages.
